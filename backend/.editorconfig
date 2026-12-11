@@ -119,3 +119,7 @@ csharp_style_expression_bodied_accessors = false:warning
 # Les méthodes de test suivent Method_ShouldXxx_WhenYyy, sans suffixe Async
 [**Tests/**.cs]
 dotnet_naming_rule.async_methods_suffix.severity = none
+
+# Code généré par EF Core : hors des règles de style
+[**/Migrations/*.cs]
+generated_code = true
