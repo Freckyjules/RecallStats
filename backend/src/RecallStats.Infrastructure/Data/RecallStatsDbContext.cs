@@ -1,0 +1,24 @@
+using Microsoft.EntityFrameworkCore;
+using RecallStats.Domain.Entities;
+
+namespace RecallStats.Infrastructure.Data;
+
+/// <summary>Base locale SQLite de l'application, stockée sur la machine du joueur.</summary>
+public class RecallStatsDbContext : DbContext
+{
+    /// <summary>Compte suivi ; la table ne contient jamais plus d'une ligne.</summary>
+    public DbSet<TrackedAccount> TrackedAccounts => Set<TrackedAccount>();
+
+    /// <summary>Initialise le contexte avec ses options (chaîne de connexion, fournisseur).</summary>
+    /// <param name="options">Les options du contexte.</param>
+    public RecallStatsDbContext(DbContextOptions<RecallStatsDbContext> options)
+        : base(options)
+    {
+    }
+
+    /// <inheritdoc />
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(RecallStatsDbContext).Assembly);
+    }
+}

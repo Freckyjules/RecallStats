@@ -1,0 +1,125 @@
+# Modèle .editorconfig de Jules : à copier à la racine de chaque solution C#.
+# Traduit en règles d'outil ce qui est vérifiable dans la skill csharp-conventions.
+# Le reste (doc XML, logs, ordre des membres, pas de record…) reste du ressort de la skill.
+
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,json,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+indent_size = 4
+
+# --- §1 Principes généraux ---------------------------------------------------
+
+# using hors du namespace, System en premier
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+
+# namespace X.Y; (portée de fichier)
+csharp_style_namespace_declarations = file_scoped:warning
+
+# Accolades Allman
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# Accolades obligatoires, même pour une ligne
+csharp_prefer_braces = true:warning
+
+# --- §3 Types ------------------------------------------------------------------
+
+# Jamais var (les types anonymes ne sont pas signalés)
+csharp_style_var_for_built_in_types = false:warning
+csharp_style_var_when_type_is_apparent = false:warning
+csharp_style_var_elsewhere = false:warning
+
+# new() ciblé et [] : empêche seulement l'IDE de les PROPOSER.
+# Il ne signale pas ceux déjà écrits : la skill reste la référence.
+csharp_style_implicit_object_creation_when_type_is_apparent = false:warning
+dotnet_style_prefer_collection_expression = never:warning
+
+# --- §4 Nommage ---------------------------------------------------------------
+
+# Pas de this. inutile
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+
+# Interfaces : préfixe I
+dotnet_naming_rule.interfaces_start_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_start_with_i.style = prefix_i
+dotnet_naming_rule.interfaces_start_with_i.severity = warning
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.required_prefix = I
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+
+# Constantes et static readonly : PascalCase (plus spécifiques que la règle des champs privés)
+dotnet_naming_rule.constants_pascal.symbols = constants
+dotnet_naming_rule.constants_pascal.style = pascal
+dotnet_naming_rule.constants_pascal.severity = warning
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_pascal.style = pascal
+dotnet_naming_rule.static_readonly_pascal.severity = warning
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+# Champs privés : _camelCase
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# Méthodes async : suffixe Async
+dotnet_naming_rule.async_methods_suffix.symbols = async_methods
+dotnet_naming_rule.async_methods_suffix.style = suffix_async
+dotnet_naming_rule.async_methods_suffix.severity = warning
+dotnet_naming_symbols.async_methods.applicable_kinds = method
+dotnet_naming_symbols.async_methods.required_modifiers = async
+dotnet_naming_style.suffix_async.required_suffix = Async
+dotnet_naming_style.suffix_async.capitalization = pascal_case
+
+# --- §5 Champs, propriétés, constructeurs -------------------------------------
+
+# Visibilité toujours écrite
+dotnet_style_require_accessibility_modifiers = always:warning
+
+# readonly quand le champ ne change plus après le constructeur
+dotnet_style_readonly_field = true:warning
+
+# Primary constructor : empêche seulement l'IDE de le PROPOSER (pas de détection).
+csharp_style_prefer_primary_constructors = false:warning
+
+# Propriétés en forme longue : ne pas proposer les auto-propriétés
+dotnet_style_prefer_auto_properties = false:warning
+
+# => pour les méthodes d'une ligne, jamais pour les constructeurs ni les get/set
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_constructors = false:warning
+csharp_style_expression_bodied_accessors = false:warning
+
+# --- Tests ---------------------------------------------------------------------
+
+# Les méthodes de test suivent Method_ShouldXxx_WhenYyy, sans suffixe Async
+[**Tests/**.cs]
+dotnet_naming_rule.async_methods_suffix.severity = none
+
+# Code généré par EF Core : hors des règles de style
+[**/Migrations/*.cs]
+generated_code = true

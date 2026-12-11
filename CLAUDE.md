@@ -39,6 +39,7 @@ Particularité du projet : les branches de tâche liées à une US portent son n
 - [Écrire une user story](docs/guides/ecrire-une-user-story.md)
 - [Écrire du Gherkin](docs/guides/ecrire-du-gherkin.md)
 - [Conventions Git](docs/guides/conventions-git.md)
+- [Lancer le projet](docs/guides/lancer-le-projet.md) : prérequis, clé Riot, lancement et tests
 - [Charte graphique (Nocturne)](docs/design/charte-graphique.md) : à respecter pour tout écran du front et du desktop
 
 ## Décisions d'architecture

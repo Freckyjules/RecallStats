@@ -1,0 +1,45 @@
+@switch (etat()) {
+  @case ('chargement') {
+    <p class="aide">Chargement…</p>
+  }
+
+  @case ('erreur') {
+    <section class="carte">
+      <p class="erreur" role="alert">{{ erreur() }}</p>
+      <button type="button" class="secondaire" (click)="charger()">Réessayer</button>
+    </section>
+  }
+
+  @case ('formulaire') {
+    <section class="carte declaration">
+      <h1>{{ compte() ? 'Changer de compte' : 'Quel est ton compte ?' }}</h1>
+      <p class="aide">
+        Saisis ton Riot ID tel qu'il apparaît dans le jeu, puis ton serveur. Les majuscules n'ont pas d'importance.
+      </p>
+      <app-formulaire-compte
+        [serveurs]="serveurs()"
+        [serveurInitial]="compte()?.region ?? null"
+        [enCours]="enCours()"
+        [erreur]="erreur()"
+        [annulable]="compte() !== null"
+        (declarer)="declarer($event)"
+        (annuler)="annuler()"
+      />
+    </section>
+  }
+
+  @case ('compte') {
+    @if (compte(); as c) {
+      <section class="carte compte">
+        <div>
+          <span class="libelle">Compte suivi</span>
+          <p class="riot-id">
+            {{ c.gameName }}<span class="tag">#{{ c.tagLine }}</span>
+          </p>
+          <span class="serveur">{{ c.region }}</span>
+        </div>
+        <button type="button" class="secondaire" (click)="changerDeCompte()">Changer de compte</button>
+      </section>
+    }
+  }
+}
