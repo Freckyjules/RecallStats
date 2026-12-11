@@ -50,3 +50,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0002](0002-gestion-de-projet-github-et-gherkin.md) | Gestion de projet : épiques et US sur GitHub, Gherkin en français | Acceptée |
 | [0003](0003-living-documentation-reqnroll-github-pages.md) | Living Documentation générée par Reqnroll et publiée sur GitHub Pages | Acceptée |
 | [0004](0004-style-graphique-nocturne.md) | Style graphique Nocturne | Acceptée |
+| [0005](0005-base-locale-sqlite.md) | Base de données locale SQLite avec EF Core | Acceptée |
