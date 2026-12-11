@@ -3,9 +3,14 @@ import { CODE_SERVICE_INDISPONIBLE, ProblemDetails } from '../../../core/api/pro
 /** Code renvoyé quand aucun compte n'est encore déclaré. */
 export const CODE_AUCUN_COMPTE = 'TrackedAccount.NoneTracked';
 
+/** Codes d'une période refusée : le message va sous le choix des dates. */
+export const CODES_PERIODE = ['PlayerStats.InvalidPeriod', 'PlayerStats.MissingDates'];
+
 const MESSAGES: Record<string, string> = {
   'TrackedAccount.PlayerNotFound': 'Aucun joueur trouvé avec ce Riot ID sur ce serveur',
   'TrackedAccount.UnknownRegion': "Ce serveur n'existe pas",
+  'PlayerStats.InvalidPeriod': 'La date de fin doit être après la date de début',
+  'PlayerStats.MissingDates': 'Choisissez une date de début et une date de fin',
   [CODE_SERVICE_INDISPONIBLE]: 'Service Riot indisponible, réessayez dans quelques instants',
 };
 

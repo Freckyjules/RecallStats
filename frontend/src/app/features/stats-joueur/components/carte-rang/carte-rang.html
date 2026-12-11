@@ -1,0 +1,31 @@
+<article class="carte" [attr.aria-label]="'File ' + file().queueLabel">
+  <span class="libelle-section">{{ file().queueLabel }}</span>
+
+  <div class="rang">
+    <div class="embleme" aria-hidden="true">{{ file().isRanked ? initiale() : '–' }}</div>
+    @if (file().isRanked) {
+      <div>
+        <p class="titre-rang">{{ file().rankLabel }}</p>
+        <p class="lp num">{{ file().leaguePoints }} LP</p>
+      </div>
+    } @else {
+      <p class="non-classe">{{ file().rankLabel }}</p>
+    }
+  </div>
+
+  @if (file().games > 0) {
+    <p class="bilan num">
+      <span class="victoires">{{ file().wins }} V</span> · <span class="defaites">{{ file().losses }} D</span> ·
+      <span class="pourcentage">{{ pourcentage() }}</span>
+    </p>
+    <div
+      class="barre"
+      role="img"
+      [attr.aria-label]="file().wins + ' victoires, ' + file().losses + ' défaites'"
+    >
+      <span class="part-victoires" [style.width.%]="(file().wins / file().games) * 100"></span>
+    </div>
+  } @else {
+    <p class="aucune-partie">Aucune partie sur cette période</p>
+  }
+</article>
