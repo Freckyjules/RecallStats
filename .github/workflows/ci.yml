@@ -1,0 +1,54 @@
+# Vérifie chaque pull request avant sa fusion : le back et le front doivent compiler et leurs tests passer.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+# Un nouveau push sur la PR annule la vérification précédente, devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  back:
+    name: Back (build et tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Compilation
+        run: dotnet build backend/RecallStats.slnx --configuration Release
+
+      # Tests unitaires et scénarios Gherkin (Reqnroll) ; aucun appel à Riot, aucune clé nécessaire.
+      - name: Tests
+        run: dotnet test backend/RecallStats.slnx --configuration Release --no-build
+
+  front:
+    name: Front (build et tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installation
+        run: npm ci
+
+      - name: Compilation
+        run: npx ng build
+
+      - name: Tests
+        run: npx ng test --watch=false
