@@ -1,7 +1,10 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using RecallStats.Api.ExceptionHandling;
 using RecallStats.Application.Interfaces;
+using RecallStats.Application.PlayerStats;
 using RecallStats.Application.Services;
 using RecallStats.Domain.Repositories;
 using RecallStats.Infrastructure.Data;
@@ -10,7 +13,8 @@ using RecallStats.Infrastructure.Riot;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 
@@ -27,14 +31,14 @@ builder.Services.AddDbContext<RecallStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("RecallStats")));
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<PlayerStatsRefreshLock>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
+builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsRepository>();
+builder.Services.AddScoped<IRankedMatchRepository, EfRankedMatchRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
-builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>((services, client) =>
-{
-    RiotOptions riot = services.GetRequiredService<IOptions<RiotOptions>>().Value;
-    client.DefaultRequestHeaders.Add("X-Riot-Token", riot.ApiKey);
-    client.Timeout = TimeSpan.FromSeconds(riot.TimeoutSeconds);
-});
+builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
+AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
+AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());
 
 WebApplication app = builder.Build();
 
@@ -55,6 +59,29 @@ if (app.Environment.IsDevelopment())
 app.MapControllers();
 
 app.Run();
+
+// Clé et délais communs aux clients Riot. Les nouvelles tentatives respectent l'en-tête Retry-After :
+// une clé de développement est limitée à 100 appels toutes les 2 minutes, et une première synchronisation des parties peut l'atteindre.
+static void AddRiotClient(IHttpClientBuilder client)
+{
+    client.ConfigureHttpClient((services, http) =>
+    {
+        RiotOptions riot = services.GetRequiredService<IOptions<RiotOptions>>().Value;
+        http.DefaultRequestHeaders.Add("X-Riot-Token", riot.ApiKey);
+
+        // Le délai total est porté par la stratégie de résilience, qui inclut les attentes entre deux tentatives.
+        http.Timeout = Timeout.InfiniteTimeSpan;
+    });
+    client.AddStandardResilienceHandler().Configure((HttpStandardResilienceOptions options, IServiceProvider services) =>
+    {
+        RiotOptions riot = services.GetRequiredService<IOptions<RiotOptions>>().Value;
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(riot.TimeoutSeconds);
+        options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(riot.TimeoutSeconds * 3);
+        options.Retry.MaxRetryAttempts = 4;
+        options.Retry.MaxDelay = TimeSpan.FromMinutes(2);
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(5);
+    });
+}
 
 /// <summary>Point d'entrée, rendu public pour les tests d'intégration (<c>WebApplicationFactory</c>).</summary>
 public partial class Program
