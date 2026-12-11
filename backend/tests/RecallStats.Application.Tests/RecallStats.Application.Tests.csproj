@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\RecallStats.Application\RecallStats.Application.csproj" />
+    <ProjectReference Include="..\..\src\RecallStats.Domain\RecallStats.Domain.csproj" />
   </ItemGroup>
 
 </Project>

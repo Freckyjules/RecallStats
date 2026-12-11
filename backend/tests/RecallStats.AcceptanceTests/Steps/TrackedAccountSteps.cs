@@ -83,7 +83,7 @@ public class TrackedAccountSteps
     [Then("le compte suivi est toujours {string} sur le serveur {string}")]
     public async Task ThenTrackedAccountIsAsync(string riotId, string region)
     {
-        TrackedAccountDto? account = await _context.Client.GetFromJsonAsync<TrackedAccountDto>(TrackedAccountUrl);
+        TrackedAccountDto? account = await _context.Client.GetFromJsonAsync<TrackedAccountDto>(TrackedAccountUrl, ScenarioContextApi.JsonOptions);
 
         Assert.NotNull(account);
         Assert.Equal(riotId, account.RiotId);
@@ -96,7 +96,7 @@ public class TrackedAccountSteps
     public async Task ThenRegionIsPreselectedAsync(string region)
     {
         Assert.Equal(HttpStatusCode.NotFound, _context.LastResponse.StatusCode);
-        List<RegionDto>? regions = await _context.Client.GetFromJsonAsync<List<RegionDto>>($"{TrackedAccountUrl}/regions");
+        List<RegionDto>? regions = await _context.Client.GetFromJsonAsync<List<RegionDto>>($"{TrackedAccountUrl}/regions", ScenarioContextApi.JsonOptions);
 
         Assert.NotNull(regions);
         Assert.Equal(region, Assert.Single(regions, r => r.IsDefault).Code);
