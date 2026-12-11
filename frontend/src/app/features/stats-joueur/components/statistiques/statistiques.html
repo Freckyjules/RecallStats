@@ -36,6 +36,7 @@
         <app-carte-rang [file]="file" />
       }
     </div>
+    <app-evolution-rang [periode]="periodeAppliquee()" [version]="version()" />
   } @else if (erreur()) {
     <div class="carte">
       <p class="message-erreur erreur-chargement" role="alert">{{ erreur() }}</p>

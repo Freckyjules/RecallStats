@@ -6,6 +6,7 @@ import { PlayerStats, PlayerStatsQuery, StatsPeriod } from '../../models/player-
 import { CODES_PERIODE, messagePour } from '../../services/messages-erreur';
 import { Statistiques as StatistiquesApi } from '../../services/statistiques';
 import { CarteRang } from '../carte-rang/carte-rang';
+import { EvolutionRang } from '../evolution-rang/evolution-rang';
 
 /** Délai entre deux mises à jour automatiques, en attendant la détection de fin de partie (ADR 0006). */
 export const DELAI_MISE_A_JOUR_MS = 2 * 60 * 1000;
@@ -13,7 +14,7 @@ export const DELAI_MISE_A_JOUR_MS = 2 * 60 * 1000;
 /** Statistiques du compte suivi : choix de la période, cartes des files, actualisation. */
 @Component({
   selector: 'app-statistiques',
-  imports: [CarteRang, Filtres],
+  imports: [CarteRang, EvolutionRang, Filtres],
   templateUrl: './statistiques.html',
   styleUrl: './statistiques.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +40,11 @@ export class Statistiques {
   protected readonly erreurPeriode = signal<string | null>(null);
   protected readonly echecMiseAJour = signal(false);
   private readonly maintenant = signal(new Date());
+
+  /** Période appliquée : celle des dernières statistiques reçues, partagée avec la courbe. */
+  protected readonly periodeAppliquee = signal<PlayerStatsQuery>({ period: 'Season' });
+  /** Compteur de mises à jour réussies : la courbe se recharge après chacune. */
+  protected readonly version = signal(0);
 
   protected readonly derniereMiseAJour = computed(() => {
     const stats = this.stats();
@@ -81,10 +87,13 @@ export class Statistiques {
   /** Charge les statistiques de la période choisie ; garde les précédentes si la mise à jour échoue. */
   protected charger(): void {
     this.enCours.set(true);
-    this.api.lire(this.demande()).subscribe({
+    const demande = this.demande();
+    this.api.lire(demande).subscribe({
       next: (stats) => {
         this.enCours.set(false);
         this.stats.set(stats);
+        this.periodeAppliquee.set(demande);
+        this.version.update((v) => v + 1);
         this.erreur.set(null);
         this.erreurPeriode.set(null);
         this.echecMiseAJour.set(stats.refreshFailed);

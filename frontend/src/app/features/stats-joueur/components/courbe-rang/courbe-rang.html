@@ -1,0 +1,70 @@
+<div class="courbe">
+  <svg
+    [attr.viewBox]="'0 0 ' + largeur + ' ' + hauteur"
+    role="img"
+    aria-label="Évolution du rang ; flèches gauche et droite pour parcourir les points"
+    tabindex="0"
+    (pointermove)="suivre($event)"
+    (pointerleave)="quitter()"
+    (keydown)="naviguer($event)"
+    (focus)="survole.set(places().length - 1)"
+    (blur)="quitter()"
+  >
+    @for (repere of reperes(); track repere.score) {
+      <line class="grille" [attr.x1]="marge.gauche" [attr.x2]="largeur - marge.droite" [attr.y1]="repere.y" [attr.y2]="repere.y" />
+      <text class="texte-axe" [attr.x]="marge.gauche - 10" [attr.y]="repere.y + 4" text-anchor="end">{{ repere.label }}</text>
+    }
+
+    <text class="texte-axe" [attr.x]="places()[0].x" [attr.y]="hauteur - 8" text-anchor="start">
+      {{ dateFrancaise(places()[0].point.date) }}
+    </text>
+    <text class="texte-axe" [attr.x]="places()[places().length - 1].x" [attr.y]="hauteur - 8" text-anchor="end">
+      {{ dateFrancaise(places()[places().length - 1].point.date) }}
+    </text>
+
+    <path class="aire" [attr.d]="aire()" />
+    <path class="ligne" [attr.d]="ligne()" />
+
+    @if (placeSurvolee(); as p) {
+      <line class="reticule" [attr.x1]="p.x" [attr.x2]="p.x" [attr.y1]="marge.haut" [attr.y2]="hauteur - marge.bas" />
+    }
+
+    @for (place of places(); track $index) {
+      <circle class="point" [class.actif]="survole() === $index" [attr.cx]="place.x" [attr.cy]="place.y" [attr.r]="survole() === $index ? 6 : 4" />
+    }
+  </svg>
+
+  @if (placeSurvolee(); as p) {
+    <div class="infobulle" role="status" [class.dessous]="positionInfobulle()?.dessous" [style.left.%]="positionInfobulle()?.gauche" [style.top.%]="positionInfobulle()?.haut">
+      <span class="texte-aide">{{ dateFrancaise(p.point.date) }}</span>
+      <strong class="num">{{ rangDuPoint(p.point) }}</strong>
+      @if (ecartDuPoint(p.point)) {
+        <span class="num">{{ ecartDuPoint(p.point) }}</span>
+      }
+      @if (resultatDuPoint(p.point)) {
+        <span [class.victoire]="p.point.win" [class.defaite]="!p.point.win">{{ resultatDuPoint(p.point) }}</span>
+      }
+      @if (p.point.championName) {
+        <span>{{ p.point.championName }}</span>
+      }
+    </div>
+  }
+
+  <table class="lecteur-ecran">
+    <caption>Évolution du rang, point par point</caption>
+    <thead>
+      <tr><th>Date</th><th>Rang</th><th>Écart</th><th>Résultat</th><th>Champion</th></tr>
+    </thead>
+    <tbody>
+      @for (point of points(); track $index) {
+        <tr>
+          <td>{{ dateFrancaise(point.date) }}</td>
+          <td>{{ rangDuPoint(point) }}</td>
+          <td>{{ ecartDuPoint(point) }}</td>
+          <td>{{ resultatDuPoint(point) }}</td>
+          <td>{{ point.championName }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
