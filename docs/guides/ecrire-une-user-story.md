@@ -19,17 +19,22 @@ Exemple :
 
 ## Dans GitHub
 
-- **Titre** : `US-001 : Chercher un joueur par Riot ID`
+- **Titre** : `US-1.1 : Déclarer mon compte avec mon Riot ID`
 - **Description** : la phrase « En tant que… » et, si besoin, quelques précisions ou questions ouvertes.
 - **Épique** : la US est ajoutée comme sous-issue de son épique (voir [Écrire une épique](ecrire-une-epique.md)).
-- **Milestone** : l'étape du produit (MVP 1, MVP 2…).
 - **Project** : l'issue est ajoutée au kanban (À faire / En cours / Fait).
 
-La numérotation est continue et ne change jamais, même si une US est abandonnée.
+Le numéro est `US-X.Y` :
+
+- **X** : le numéro de l'épique (`EPIC-01` → `1`) ;
+- **Y** : le numéro de la US dans cette épique, qui recommence à 1 pour chaque épique.
+
+Exemples : `US-1.1`, `US-1.2` (épique 1), `US-2.1` (épique 2). Pas de zéro devant : `US-1.12`, pas `US-1.012`.
+Un numéro ne change jamais et n'est jamais réutilisé, même si la US est abandonnée.
 
 ## Les critères d'acceptation
 
-Ils ne sont **pas** écrits dans l'issue : ce sont les scénarios Gherkin, rangés dans `docs/features/` et reliés à la US par le tag `@US-001`.
+Ils ne sont **pas** écrits dans l'issue : ce sont les scénarios Gherkin, rangés dans `docs/features/` et reliés à la US par le tag `@US-1.1`.
 Voir [Écrire du Gherkin](ecrire-du-gherkin.md).
 
 ## Quand la US est-elle « Fait » ?

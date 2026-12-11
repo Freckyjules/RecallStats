@@ -1,0 +1,51 @@
+# Décisions d'architecture
+
+Ce dossier garde la trace des **décisions importantes** du projet : ce qu'on a choisi, pourquoi, et ce que ça implique. Chaque décision est un ADR (*Architecture Decision Record*).
+
+Un ADR répond à la question qu'on se pose six mois plus tard : « pourquoi on a fait comme ça ? ».
+
+## Quand écrire un ADR ?
+
+Quand une décision :
+
+- est difficile ou coûteuse à changer plus tard (technologie, architecture, organisation du projet) ;
+- a été prise en comparant plusieurs options ;
+- surprendrait quelqu'un qui découvre le projet.
+
+Les règles métier ne vont pas ici : elles vont dans les issues (US) et les `.feature`.
+
+## Format
+
+Un fichier par décision : `NNNN-titre-court.md` (numéro sur 4 chiffres, nom en français, minuscules, sans accents, avec des tirets).
+
+```markdown
+# NNNN. Titre de la décision
+
+- **Date** : JJ/MM/AAAA
+- **Statut** : Proposée | Acceptée | Remplacée par [NNNN](NNNN-…md) | Abandonnée
+
+## Contexte
+Le problème à résoudre et les contraintes.
+
+## Options envisagées
+Les choix possibles, avec leurs avantages et inconvénients.
+
+## Décision
+Ce qu'on a choisi.
+
+## Conséquences
+Ce que ça implique, en bien comme en moins bien.
+```
+
+## Règles
+
+- Un ADR accepté **ne se modifie pas** : si la décision change, on écrit un nouvel ADR et on passe l'ancien en « Remplacée par … ».
+- La numérotation est continue et ne change jamais.
+
+## Liste des décisions
+
+| N° | Décision | Statut |
+|---|---|---|
+| [0001](0001-application-desktop-electron-angular-aspnet.md) | Application desktop Electron + Angular, back ASP.NET Core | Acceptée |
+| [0002](0002-gestion-de-projet-github-et-gherkin.md) | Gestion de projet : épiques et US sur GitHub, Gherkin en français | Acceptée |
+| [0003](0003-living-documentation-reqnroll-github-pages.md) | Living Documentation générée par Reqnroll et publiée sur GitHub Pages | Acceptée |

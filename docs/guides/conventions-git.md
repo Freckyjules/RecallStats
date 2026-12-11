@@ -61,8 +61,8 @@ docs: ajout des conventions git
 ```
 main                             code livré
   └─ dev                         branche d'intégration
-       ├─ feat/us-001-recherche-joueur
-       └─ fix/us-002-rang-non-affiche
+       ├─ feat/us-1.1-compte-joueur
+       └─ fix/us-1.2-rang-non-affiche
 ```
 
 ### Branche d'intégration
@@ -102,7 +102,7 @@ C'est la branche où arrive le travail en cours, avant d'aller sur `main`. Un pr
 
 **2. La US : la tâche vient-elle d'une user story ?**
 
-- **Oui** → `us-` suivi de son numéro **toujours sur 3 chiffres** : `us-001`, `us-012`, `us-120`.
+- **Oui** → `us-` suivi de son numéro `X.Y` (numéro de l'épique, point, numéro de la US dans l'épique), sans zéro devant : `us-1.1`, `us-2.3`, `us-1.12`.
 - **Non** → rien. On n'invente jamais de numéro.
 
 **3. La description : de quoi parle la branche ?**
@@ -113,7 +113,7 @@ C'est la branche où arrive le travail en cours, avant d'aller sur `main`. Un pr
 **Résultat :**
 
 ```
-type/us-001-description-courte     tâche liée à une US
+type/us-1.1-description-courte     tâche liée à une US
 type/description-courte            tâche sans US
 ```
 
@@ -121,10 +121,10 @@ type/description-courte            tâche sans US
 
 | Situation | Règle | Exemple |
 |---|---|---|
-| La tâche touche plusieurs US | La tâche est trop grosse : **une branche par US**. | `feat/us-002-…` puis `feat/us-003-…` |
-| On écrit les scénarios d'une US avant le code | Type `docs`, avec le numéro de la US. | `docs/us-001-scenarios-recherche-joueur` |
-| On automatise les scénarios d'une US | Type `test`, avec le numéro de la US. | `test/us-001-steps-recherche-joueur` |
-| On corrige un bug sur une fonctionnalité déjà livrée | Type `fix`, avec le numéro de la US d'origine si on la connaît. | `fix/us-002-rang-non-affiche` |
+| La tâche touche plusieurs US | La tâche est trop grosse : **une branche par US**. | `feat/us-1.2-…` puis `feat/us-1.3-…` |
+| On écrit les scénarios d'une US avant le code | Type `docs`, avec le numéro de la US. | `docs/us-1.1-scenarios-compte-joueur` |
+| On automatise les scénarios d'une US | Type `test`, avec le numéro de la US. | `test/us-1.1-steps-compte-joueur` |
+| On corrige un bug sur une fonctionnalité déjà livrée | Type `fix`, avec le numéro de la US d'origine si on la connaît. | `fix/us-1.2-rang-non-affiche` |
 | On travaille sur une épique sans US précise | Interdit : on rattache le travail à une US, ou on en crée une. | |
 | On initialise une partie du projet | Type `chore`, sans numéro. | `chore/initialisation-backend` |
 
@@ -132,12 +132,12 @@ type/description-courte            tâche sans US
 
 | ✅ | ❌ | Pourquoi |
 |---|---|---|
-| `feat/us-001-recherche-joueur` | `feature/us-001-recherche` | `feature` n'est pas un type |
-| `fix/us-002-rang-non-affiche` | `fix/US-002-Rang` | majuscules, trop vague |
-| `feat/us-012-graphique-rang` | `feat/us-12-graphique-rang` | numéro pas sur 3 chiffres |
-| `feat/us-002-affichage-rang` | `feat/us-002-us-003-rang-et-roles` | deux US : une branche par US |
-| `feat/us-007-ecrire-note-matchup` | `feat/us-007-écrire-note` | accents |
-| `chore/initialisation-solution` | `chore/us-000-init` | pas de US : pas de numéro inventé |
+| `feat/us-1.1-compte-joueur` | `feature/us-1.1-recherche` | `feature` n'est pas un type |
+| `fix/us-1.2-rang-non-affiche` | `fix/US-1.2-Rang` | majuscules, trop vague |
+| `feat/us-1.4-graphique-rang` | `feat/us-004-graphique-rang` | ancien format : le numéro est `X.Y` |
+| `feat/us-1.2-affichage-rang` | `feat/us-1.2-us-1.3-rang-et-roles` | deux US : une branche par US |
+| `feat/us-3.1-ecrire-note-matchup` | `feat/us-3.1-écrire-note` | accents |
+| `chore/initialisation-solution` | `chore/us-0.0-init` | pas de US : pas de numéro inventé |
 | `docs/conventions-git` | `docs/maj` | description trop vague |
 
 Branches de sprint (si le modèle par sprint est utilisé) : `sprint-` + numéro, sans espace (`sprint-1`, jamais `sprint 1` ni `Sprint1`).
@@ -161,9 +161,9 @@ Jamais de push, de PR ou de fusion sans l'un de ces mots. Jamais de fusion direc
 
 ```bash
 git switch dev && git pull
-git switch -c feat/us-001-recherche-joueur
+git switch -c feat/us-1.1-compte-joueur
 # petits commits cohérents : chacun doit compiler et respecter le §1
-git push -u origin feat/us-001-recherche-joueur
+git push -u origin feat/us-1.1-compte-joueur
 # pull request vers dev, titre au format d'un message de commit
 ```
 
@@ -173,7 +173,7 @@ git push -u origin feat/us-001-recherche-joueur
 
 ### Livrer une version
 
-1. Ouvrir une pull request `dev` → `main`, titre au format d'un commit (ex. `chore: livraison du MVP 1`).
+1. Ouvrir une pull request `dev` → `main`, titre au format d'un commit (ex. `chore: livraison de la version 1.0`).
 2. Fusionner en merge commit, sans supprimer `dev`.
 
 ### Modèle par sprint (non utilisé ici)
@@ -196,6 +196,6 @@ Puis remplacer le numéro dans la phrase « Branche d'intégration Git » du `CL
 
 ## 4. Le lien avec la gestion de projet
 
-**📌 RecallStats** : la US `US-001` (issue GitHub) → la branche `feat/us-001-…` → la pull request vers `dev` → les scénarios tagués `@US-001`.
+**📌 RecallStats** : la US `US-1.1` (issue GitHub) → la branche `feat/us-1.1-…` → la pull request vers `dev` → les scénarios tagués `@US-1.1`.
 
 Voir aussi [Écrire une user story](ecrire-une-user-story.md).
