@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecallStats · Propositions de style graphique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Thèmes : chaque proposition ne change que ces variables
+   et quelques règles propres à son style (fin du fichier).
+   ============================================================ */
+body[data-theme="hextech"] {
+  --bg: #010a13; --surface: #0a1428; --surface-2: #0f1e33; --border: #785a28;
+  --text: #f0e6d2; --text-muted: #a09b8c; --accent: #c8aa6e; --accent-2: #0ac8b9;
+  --win: #0ac8b9; --loss: #e84057; --radius: 2px;
+  --font-title: "Cinzel", Georgia, serif; --font-body: "Inter", system-ui, sans-serif; --font-num: "Inter", system-ui, sans-serif;
+  --title-transform: uppercase; --title-spacing: .08em; --shadow: none;
+}
+body[data-theme="nocturne"] {
+  --bg: #0e1014; --surface: #16191f; --surface-2: #1d2129; --border: transparent;
+  --text: #e8eaf0; --text-muted: #8b91a1; --accent: #8b7bff; --accent-2: #5eead4;
+  --win: #4ade80; --loss: #f87171; --radius: 14px;
+  --font-title: "Inter", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; --font-num: "Inter", system-ui, sans-serif;
+  --title-transform: none; --title-spacing: -.01em; --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.25);
+}
+body[data-theme="analytique"] {
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #f0f3f7; --border: #dfe4ec;
+  --text: #182032; --text-muted: #5f6b80; --accent: #2563eb; --accent-2: #0891b2;
+  --win: #16a34a; --loss: #dc2626; --radius: 8px;
+  --font-title: "IBM Plex Sans", system-ui, sans-serif; --font-body: "IBM Plex Sans", system-ui, sans-serif; --font-num: "IBM Plex Mono", ui-monospace, monospace;
+  --title-transform: none; --title-spacing: 0; --shadow: 0 1px 2px rgba(16,24,40,.06);
+}
+body[data-theme="arcade"] {
+  --bg: #07060d; --surface: #0f0d1a; --surface-2: #161327; --border: #2a2350;
+  --text: #f3f0ff; --text-muted: #9a93c0; --accent: #00e5ff; --accent-2: #ff2e88;
+  --win: #00ffa3; --loss: #ff2e63; --radius: 6px;
+  --font-title: "Rajdhani", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; --font-num: "JetBrains Mono", ui-monospace, monospace;
+  --title-transform: uppercase; --title-spacing: .06em; --shadow: 0 0 0 1px rgba(0,229,255,.08), 0 0 24px rgba(0,229,255,.06);
+}
+
+/* ============================================================
+   Mise en page commune
+   ============================================================ */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.5; transition: background .2s, color .2s; }
+h1, h2, h3 { font-family: var(--font-title); text-transform: var(--title-transform); letter-spacing: var(--title-spacing); margin: 0; font-weight: 700; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.muted { color: var(--text-muted); }
+
+/* Barre de choix du style : volontairement neutre, hors proposition */
+.switcher { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 24px; background: #1b1b1f; color: #ddd; font: 13px/1.4 system-ui, sans-serif; border-bottom: 1px solid #333; }
+.switcher strong { margin-right: 8px; }
+.switcher button { font: inherit; color: #ddd; background: #2a2a30; border: 1px solid #3a3a42; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.switcher button[aria-pressed="true"] { background: #f2f2f2; color: #111; border-color: #f2f2f2; }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+.intro { margin-bottom: 32px; }
+.intro h1 { font-size: 30px; }
+.intro p { max-width: 760px; margin: 8px 0 0; color: var(--text-muted); }
+.section-title { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .12em; font-family: var(--font-body); font-weight: 600; margin: 40px 0 12px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.grid { display: grid; gap: 16px; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: 1.1fr 1fr 1fr; }
+@media (max-width: 860px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
+
+/* Palette et typographie */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.swatch { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.swatch div { height: 56px; }
+.swatch span { display: block; padding: 6px 10px; font-size: 12px; color: var(--text-muted); }
+.type-sample h2 { font-size: 26px; }
+.type-sample h3 { font-size: 17px; margin-top: 8px; }
+.type-sample .big { font-size: 34px; font-weight: 700; margin-top: 8px; }
+
+/* Boutons et filtres */
+.btn { font-family: var(--font-body); font-size: 13px; font-weight: 600; border-radius: var(--radius); padding: 8px 14px; cursor: pointer; border: 1px solid var(--accent); }
+.btn-primary { background: var(--accent); color: var(--bg); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface); }
+.chip.active { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+/* Écran statistiques */
+.app { background: var(--bg); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); padding: 20px; }
+.app-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo { width: 34px; height: 34px; border-radius: var(--radius); background: var(--accent); color: var(--bg); display: grid; place-items: center; font-family: var(--font-title); font-weight: 700; }
+.brand h2 { font-size: 18px; }
+.account { font-size: 13px; color: var(--text-muted); }
+.refresh { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.rank-card h3 { font-size: 13px; color: var(--text-muted); font-family: var(--font-body); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+.rank { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.rank-emblem { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; font-family: var(--font-title); font-weight: 700; color: var(--accent); background: var(--surface-2); }
+.rank-name { font-size: 22px; font-weight: 700; font-family: var(--font-title); letter-spacing: var(--title-spacing); }
+.rank-lp { color: var(--text-muted); }
+.wl { display: flex; gap: 16px; margin-top: 14px; font-size: 13px; }
+.win { color: var(--win); font-weight: 600; }
+.loss { color: var(--loss); font-weight: 600; }
+.wl-bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; margin-top: 8px; background: var(--surface-2); }
+.wl-bar .w { background: var(--win); }
+.wl-bar .l { background: var(--loss); }
+.unranked { margin-top: 18px; font-size: 18px; color: var(--text-muted); }
+
+.roles table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.roles td { padding: 7px 0; border-bottom: 1px solid var(--surface-2); }
+.roles td:last-child, .roles td:nth-child(2) { text-align: right; }
+.roles .bar { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; width: 90px; margin-left: auto; }
+.roles .bar span { display: block; height: 100%; background: var(--accent); }
+
+.chart svg { width: 100%; height: 170px; display: block; }
+.chart .axis { fill: var(--text-muted); font-size: 10px; font-family: var(--font-body); }
+.chart .grid-line { stroke: var(--surface-2); stroke-width: 1; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .area { fill: var(--accent); opacity: .12; }
+.chart .dot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.tooltip { display: inline-block; margin-top: 8px; font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; }
+
+/* Écran partie en cours */
+.ingame { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+@media (max-width: 860px) { .ingame { grid-template-columns: 1fr; } }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--accent-2); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
+.matchup { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 22px 0 14px; }
+.champ { text-align: center; }
+.champ-portrait { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-title); font-size: 26px; font-weight: 700; background: var(--surface-2); border: 2px solid var(--accent); color: var(--text); }
+.champ.enemy .champ-portrait { border-color: var(--loss); }
+.champ-name { margin-top: 8px; font-weight: 600; }
+.vs { font-family: var(--font-title); font-size: 22px; color: var(--text-muted); }
+.history { text-align: center; font-size: 13px; color: var(--text-muted); }
+.history strong { color: var(--text); }
+.notes { display: flex; flex-direction: column; gap: 10px; }
+.note { background: var(--surface-2); border-radius: var(--radius); padding: 12px 14px; border-left: 3px solid var(--accent); }
+.note.defaite { border-left-color: var(--loss); }
+.note.victoire { border-left-color: var(--win); }
+.note.libre { border-left-color: var(--accent-2); }
+.note-head { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.see-all { font-size: 13px; color: var(--accent); font-weight: 600; margin-top: 4px; }
+
+/* Note après partie */
+.postgame textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.postgame textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.postgame-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.actions { display: flex; gap: 8px; }
+
+.error { font-size: 12px; color: var(--loss); }
+
+/* ============================================================
+   Touches propres à chaque style
+   ============================================================ */
+/* Hextech : angles coupés, liserés dorés, dégradés discrets */
+body[data-theme="hextech"] .card { background: linear-gradient(180deg, #0c1a30 0%, #091428 100%); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+body[data-theme="hextech"] .btn-primary { background: linear-gradient(180deg, #c8aa6e, #785a28); color: #010a13; border-color: #c8aa6e; }
+body[data-theme="hextech"] .chip.active { background: transparent; color: var(--accent); border-color: var(--accent); }
+body[data-theme="hextech"] .rank-emblem, body[data-theme="hextech"] .champ-portrait { box-shadow: 0 0 0 3px #010a13, 0 0 0 4px #785a28; }
+body[data-theme="hextech"] .brand-logo { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+
+/* Nocturne : surfaces douces, aucun liseré, accent violet doux */
+body[data-theme="nocturne"] .app { border-color: #1d2129; }
+body[data-theme="nocturne"] .brand-logo { background: linear-gradient(135deg, #8b7bff, #5eead4); }
+body[data-theme="nocturne"] .note { border-left-width: 0; position: relative; padding-left: 22px; }
+body[data-theme="nocturne"] .note::before { content: ""; position: absolute; left: 10px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+body[data-theme="nocturne"] .note.defaite::before { background: var(--loss); }
+body[data-theme="nocturne"] .note.victoire::before { background: var(--win); }
+body[data-theme="nocturne"] .note.libre::before { background: var(--accent-2); }
+
+/* Analytique : clair, dense, chiffres en mono, lisibilité avant tout */
+body[data-theme="analytique"] .app { background: #eef1f6; }
+body[data-theme="analytique"] .chip.active { color: #fff; }
+body[data-theme="analytique"] .btn-primary { color: #fff; }
+body[data-theme="analytique"] .brand-logo { color: #fff; }
+body[data-theme="analytique"] .rank-emblem { border-width: 0; background: #e8eefc; color: var(--accent); }
+body[data-theme="analytique"] .champ-portrait { border-radius: 10px; }
+
+/* Arcade : néon, lueurs, typo condensée */
+body[data-theme="arcade"] .card { border-color: #2a2350; }
+body[data-theme="arcade"] .btn-primary { background: transparent; color: var(--accent); box-shadow: 0 0 12px rgba(0,229,255,.45), inset 0 0 8px rgba(0,229,255,.25); }
+body[data-theme="arcade"] .chip.active { background: transparent; color: var(--accent-2); border-color: var(--accent-2); box-shadow: 0 0 10px rgba(255,46,136,.45); }
+body[data-theme="arcade"] .chart .line { filter: drop-shadow(0 0 6px rgba(0,229,255,.8)); }
+body[data-theme="arcade"] .champ-portrait { box-shadow: 0 0 18px rgba(0,229,255,.5); }
+body[data-theme="arcade"] .champ.enemy .champ-portrait { box-shadow: 0 0 18px rgba(255,46,99,.55); }
+body[data-theme="arcade"] .rank-name { text-shadow: 0 0 12px rgba(0,229,255,.55); }
+body[data-theme="arcade"] .brand-logo { background: transparent; border: 1px solid var(--accent); color: var(--accent); box-shadow: 0 0 10px rgba(0,229,255,.5); }
+</style>
+</head>
+<body data-theme="hextech">
+
+<nav class="switcher" aria-label="Choix du style">
+  <strong>Proposition :</strong>
+  <button type="button" data-theme="hextech" aria-pressed="true">1 · Hextech</button>
+  <button type="button" data-theme="nocturne" aria-pressed="false">2 · Nocturne</button>
+  <button type="button" data-theme="analytique" aria-pressed="false">3 · Analytique</button>
+  <button type="button" data-theme="arcade" aria-pressed="false">4 · Arcade</button>
+</nav>
+
+<main class="page">
+
+  <header class="intro">
+    <h1 id="theme-name">Hextech</h1>
+    <p id="theme-description"></p>
+  </header>
+
+  <!-- Palette -->
+  <h2 class="section-title">Palette</h2>
+  <div class="swatches">
+    <div class="swatch"><div style="background: var(--bg)"></div><span>Fond</span></div>
+    <div class="swatch"><div style="background: var(--surface)"></div><span>Surface</span></div>
+    <div class="swatch"><div style="background: var(--surface-2)"></div><span>Surface 2</span></div>
+    <div class="swatch"><div style="background: var(--text)"></div><span>Texte</span></div>
+    <div class="swatch"><div style="background: var(--accent)"></div><span>Accent</span></div>
+    <div class="swatch"><div style="background: var(--accent-2)"></div><span>Accent 2</span></div>
+    <div class="swatch"><div style="background: var(--win)"></div><span>Victoire</span></div>
+    <div class="swatch"><div style="background: var(--loss)"></div><span>Défaite</span></div>
+  </div>
+
+  <!-- Typographie et composants -->
+  <h2 class="section-title">Typographie et composants</h2>
+  <div class="grid cols-2">
+    <div class="card type-sample">
+      <h2>Statistiques du joueur</h2>
+      <h3>Évolution du rang</h3>
+      <p class="muted">Texte courant : les victoires et les défaites dépendent de la période choisie.</p>
+      <div class="big num">53,3 %</div>
+    </div>
+    <div class="card">
+      <div class="chips" style="margin-bottom: 16px">
+        <span class="chip active">Saison en cours</span>
+        <span class="chip">30 derniers jours</span>
+        <span class="chip">Entre deux dates</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button">Enregistrer</button>
+        <button class="btn btn-ghost" type="button">Ignorer</button>
+      </div>
+      <p class="error" style="margin-top: 14px">Aucun joueur trouvé avec ce Riot ID sur ce serveur</p>
+    </div>
+  </div>
+
+  <!-- Écran statistiques -->
+  <h2 class="section-title">Écran · Statistiques (US-1.2, US-1.3, US-1.4)</h2>
+  <div class="app">
+    <div class="app-header">
+      <div class="brand">
+        <div class="brand-logo">R</div>
+        <div>
+          <h2>RecallStats</h2>
+          <div class="account">Zephyr#EUW · EUW</div>
+        </div>
+      </div>
+      <div class="refresh">
+        <span>Dernière mise à jour : il y a 2 h</span>
+        <button class="btn btn-ghost" type="button">Actualiser</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips">
+        <span class="chip active">Saison en cours</span>
+        <span class="chip">30 derniers jours</span>
+        <span class="chip">Entre deux dates</span>
+      </div>
+      <div class="chips">
+        <span class="chip active">Solo/Duo</span>
+        <span class="chip">Flex</span>
+        <span class="chip">Normale</span>
+      </div>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="card rank-card">
+        <h3>Solo/Duo</h3>
+        <div class="rank">
+          <div class="rank-emblem">OR</div>
+          <div>
+            <div class="rank-name">Or II</div>
+            <div class="rank-lp num">45 LP</div>
+          </div>
+        </div>
+        <div class="wl num"><span class="win">40 V</span><span class="loss">35 D</span><span>53,3 %</span></div>
+        <div class="wl-bar"><span class="w" style="width: 53.3%"></span><span class="l" style="width: 46.7%"></span></div>
+
+        <h3 style="margin-top: 22px">Flex</h3>
+        <div class="unranked">Non classé</div>
+      </div>
+
+      <div class="card roles">
+        <h3 style="font-size: 15px; margin-bottom: 8px">Par rôle</h3>
+        <table class="num">
+          <tr><td>Top</td><td>6</td><td><div class="bar"><span style="width: 50%"></span></div></td><td>50,0 %</td></tr>
+          <tr><td>Jungle</td><td class="muted" colspan="3">Aucune partie</td></tr>
+          <tr><td>Mid</td><td>48</td><td><div class="bar"><span style="width: 56.3%"></span></div></td><td>56,3 %</td></tr>
+          <tr><td>ADC</td><td>9</td><td><div class="bar"><span style="width: 44.4%"></span></div></td><td>44,4 %</td></tr>
+          <tr><td>Support</td><td>12</td><td><div class="bar"><span style="width: 58.3%"></span></div></td><td>58,3 %</td></tr>
+        </table>
+      </div>
+
+      <div class="card chart">
+        <h3 style="font-size: 15px">Évolution du rang</h3>
+        <div class="chips" style="margin: 8px 0 4px"><span class="chip active">Par partie</span><span class="chip">Par jour</span></div>
+        <svg viewBox="0 0 320 170" role="img" aria-label="Évolution du rang en Solo/Duo">
+          <line class="grid-line" x1="40" y1="30" x2="315" y2="30"/>
+          <line class="grid-line" x1="40" y1="80" x2="315" y2="80"/>
+          <line class="grid-line" x1="40" y1="130" x2="315" y2="130"/>
+          <text class="axis" x="0" y="33">Or I</text>
+          <text class="axis" x="0" y="83">Or II</text>
+          <text class="axis" x="0" y="133">Or III</text>
+          <polygon class="area" points="45,140 80,128 115,118 150,124 185,96 220,88 255,99 290,74 290,160 45,160"/>
+          <polyline class="line" points="45,140 80,128 115,118 150,124 185,96 220,88 255,99 290,74"/>
+          <circle class="dot" cx="45" cy="140" r="3.5"/><circle class="dot" cx="80" cy="128" r="3.5"/>
+          <circle class="dot" cx="115" cy="118" r="3.5"/><circle class="dot" cx="150" cy="124" r="3.5"/>
+          <circle class="dot" cx="185" cy="96" r="3.5"/><circle class="dot" cx="220" cy="88" r="3.5"/>
+          <circle class="dot" cx="255" cy="99" r="3.5"/><circle class="dot" cx="290" cy="74" r="5"/>
+        </svg>
+        <div class="tooltip num">11/12/2026 · Or II 63 LP · <span class="win">+18 LP</span> · Victoire · Ahri</div>
+        <div class="muted" style="font-size: 12px; margin-top: 6px">Historique enregistré depuis le 11/12/2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Écran partie en cours -->
+  <h2 class="section-title">Écran · Partie en cours (US-2.1, US-2.2, US-3.2)</h2>
+  <div class="app">
+    <div class="ingame">
+      <div class="card">
+        <span class="live">Partie en cours · Solo/Duo · Mid</span>
+        <div class="matchup">
+          <div class="champ"><div class="champ-portrait">AH</div><div class="champ-name">Ahri</div></div>
+          <div class="vs">VS</div>
+          <div class="champ enemy"><div class="champ-portrait">ZE</div><div class="champ-name">Zed</div></div>
+        </div>
+        <div class="history">Mon historique : <strong class="num">5 parties, 60,0 %</strong></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 15px; margin-bottom: 12px">Mes notes sur ce matchup</h3>
+        <div class="notes">
+          <div class="note libre"><div class="note-head num">12/12/2026 · Note libre</div>Jouer safe avant son niveau 6</div>
+          <div class="note defaite"><div class="note-head num">11/12/2026 · Défaite</div>Garder le flash pour son ult</div>
+          <div class="note victoire"><div class="note-head num">08/12/2026 · Victoire</div>Prendre Zhonya en 2e objet</div>
+        </div>
+        <div class="see-all">Voir toutes les notes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note après partie -->
+  <h2 class="section-title">Écran · Note après la partie (US-3.1)</h2>
+  <div class="card postgame" style="max-width: 640px">
+    <h3 style="font-size: 16px">Ahri vs Zed · Mid</h3>
+    <p class="muted" style="margin: 4px 0 12px">11/12/2026 · <span class="loss">Défaite</span> · Qu'est-ce qu'il faut retenir pour la prochaine fois ?</p>
+    <textarea aria-label="Note sur le matchup">Garder le flash pour son ult. Ne pas trade quand son W est disponible, attendre qu'il le lance pour engager avec E + Q.</textarea>
+    <div class="postgame-foot">
+      <span class="muted num" style="font-size: 12px">120 / 500</span>
+      <div class="actions">
+        <button class="btn btn-ghost" type="button">Ignorer</button>
+        <button class="btn btn-primary" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // Description de chaque proposition, affichée en tête de page.
+  const descriptions = {
+    hextech: ["Hextech", "Inspiré de l'ambiance du client LoL : bleu nuit, or et turquoise, titres en capitales à empattements, angles coupés et liserés dorés. Immersif et « dans le jeu », au prix d'une lisibilité un peu moins neutre."],
+    nocturne: ["Nocturne", "Sombre et minimaliste, façon outil moderne : surfaces douces sans bordures, coins arrondis, un seul accent violet. Calme et lisible, il se fait oublier pendant la partie."],
+    analytique: ["Analytique", "Clair et dense, façon site de statistiques : fond blanc, chiffres en police à chasse fixe, couleurs vert/rouge franches. Le plus lisible pour les chiffres, mais éblouissant à côté du jeu, souvent sombre."],
+    arcade: ["Arcade", "Esport et néon : noir profond, cyan et magenta lumineux, typo condensée, lueurs sur les éléments importants. Très marqué et énergique, à doser pour ne pas fatiguer l'œil."]
+  };
+
+  const buttons = document.querySelectorAll(".switcher button");
+  function applyTheme(theme) {
+    document.body.dataset.theme = theme;
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
+    document.getElementById("theme-name").textContent = descriptions[theme][0];
+    document.getElementById("theme-description").textContent = descriptions[theme][1];
+    history.replaceState(null, "", "#" + theme);
+  }
+  buttons.forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.theme)));
+  applyTheme(descriptions[location.hash.slice(1)] ? location.hash.slice(1) : "hextech");
+</script>
+</body>
+</html>
