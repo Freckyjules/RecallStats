@@ -1,0 +1,32 @@
+# RecallStats
+
+Application desktop (Electron + Angular) avec un back ASP.NET Core, pour mémoriser ses matchups sur League of Legends : stats du joueur, détection de la partie en cours, notes personnelles par matchup.
+
+## Structure
+
+- `backend/` : API ASP.NET Core
+- `frontend/` : application Angular (indépendante d'Electron, utilisable seule dans un navigateur)
+- `desktop/` : coque Electron (fenêtre, overlay, client LoL local)
+- `docs/` : documentation, guides et features Gherkin
+
+## Langue
+
+Règle de base : **seul ce que le compilateur lit est en anglais** (noms de classes, de propriétés, de méthodes, de variables, de types, de tests, et les fichiers de code qui portent ces noms). **Tout le reste est en français.**
+
+- Documentation, guides, commentaires, logs, messages utilisateur : français.
+- Noms des fichiers et dossiers de documentation : français, en minuscules, sans accents, mots séparés par des tirets (`ecrire-du-gherkin.md`, `recherche-joueur.feature`).
+- Fichiers `.feature` (Gherkin) : français, avec `# language: fr` en première ligne et les mots-clés français (Fonctionnalité, Règle, Scénario, Étant donné, Quand, Alors…).
+- Issues GitHub (user stories) : français.
+
+## Gestion de projet
+
+- Une user story = une issue GitHub, numérotée `US-001`, `US-002`…
+- Les issues sont regroupées par milestone (MVP 1, MVP 2…) et suivies dans un GitHub Project (kanban).
+- Les `.feature` sont rangés **par fonctionnalité**, jamais par US ni par sprint : `docs/features/<domaine>/<nom>.feature`.
+- Chaque scénario porte le tag `@US-xxx` de la story qui l'a demandé.
+- Une story n'est « Fait » que si ses scénarios sont écrits et relus, le code est fait, les scénarios passent, et la feature et le backlog sont à jour.
+
+## Guides
+
+- [Écrire une user story](docs/guides/ecrire-une-user-story.md)
+- [Écrire du Gherkin](docs/guides/ecrire-du-gherkin.md)
