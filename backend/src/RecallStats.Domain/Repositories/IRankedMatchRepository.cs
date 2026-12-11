@@ -13,6 +13,13 @@ public interface IRankedMatchRepository
     /// <returns>Ceux des identifiants déjà enregistrés.</returns>
     Task<IReadOnlySet<string>> GetKnownIdsAsync(string puuid, IReadOnlyCollection<string> matchIds, CancellationToken ct);
 
+    /// <summary>Lit une partie déjà enregistrée.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="matchId">Identifiant de la partie.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>La partie, ou <c>null</c> si elle n'est pas encore enregistrée.</returns>
+    Task<RankedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct);
+
     /// <summary>Enregistre de nouvelles parties.</summary>
     /// <param name="matches">Les parties à enregistrer, absentes de la base.</param>
     /// <param name="ct">Jeton d'annulation.</param>
