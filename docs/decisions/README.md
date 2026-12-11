@@ -51,3 +51,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0003](0003-living-documentation-reqnroll-github-pages.md) | Living Documentation générée par Reqnroll et publiée sur GitHub Pages | Acceptée |
 | [0004](0004-style-graphique-nocturne.md) | Style graphique Nocturne | Acceptée |
 | [0005](0005-base-locale-sqlite.md) | Base de données locale SQLite avec EF Core | Acceptée |
+| [0006](0006-cache-local-des-parties-riot.md) | Cache local des parties et du classement Riot | Acceptée |
