@@ -1,0 +1,22 @@
+const POURCENTAGE = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Pourcentage à un chiffre après la virgule, à la française : « 66,7 % ». */
+export function formaterPourcentage(valeur: number): string {
+  return `${POURCENTAGE.format(valeur)} %`;
+}
+
+/** Ancienneté d'un moment, en mots : « à l'instant », « il y a 5 min », « il y a 2 h », « il y a 3 j ». */
+export function ilYA(moment: Date, maintenant: Date): string {
+  const minutes = Math.floor((maintenant.getTime() - moment.getTime()) / 60_000);
+  if (minutes < 1) {
+    return "à l'instant";
+  }
+  if (minutes < 60) {
+    return `il y a ${minutes} min`;
+  }
+  const heures = Math.floor(minutes / 60);
+  if (heures < 24) {
+    return `il y a ${heures} h`;
+  }
+  return `il y a ${Math.floor(heures / 24)} j`;
+}

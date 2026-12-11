@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { FormulaireCompte } from '../../components/formulaire-compte/formulaire-compte';
+import { Statistiques } from '../../components/statistiques/statistiques';
 import { Region, TrackAccountRequest, TrackedAccount } from '../../models/tracked-account';
 import { CompteSuivi } from '../../services/compte-suivi';
 import { CODE_AUCUN_COMPTE, messagePour } from '../../services/messages-erreur';
@@ -10,7 +11,7 @@ type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
 /** Écran du compte suivi : demande le Riot ID tant qu'aucun compte n'est suivi, sinon affiche le compte. */
 @Component({
   selector: 'app-compte-page',
-  imports: [FormulaireCompte],
+  imports: [FormulaireCompte, Statistiques],
   templateUrl: './compte-page.html',
   styleUrl: './compte-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

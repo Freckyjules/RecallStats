@@ -1,0 +1,69 @@
+.rang {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.embleme {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-2);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+p {
+  margin: 0;
+}
+
+.titre-rang {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lp,
+.non-classe,
+.aucune-partie {
+  color: var(--color-text-muted);
+}
+
+.non-classe {
+  font-size: 18px;
+}
+
+.bilan {
+  font-size: 14px;
+}
+
+.victoires {
+  color: var(--color-win);
+}
+
+.defaites {
+  color: var(--color-loss);
+}
+
+.pourcentage {
+  font-weight: 700;
+}
+
+.barre {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-loss);
+}
+
+.part-victoires {
+  display: block;
+  height: 100%;
+  background: var(--color-win);
+}

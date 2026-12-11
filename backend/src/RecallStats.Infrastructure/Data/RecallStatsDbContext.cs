@@ -9,6 +9,12 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Compte suivi ; la table ne contient jamais plus d'une ligne.</summary>
     public DbSet<TrackedAccount> TrackedAccounts => Set<TrackedAccount>();
 
+    /// <summary>Dernier état connu de chaque file classée, par joueur.</summary>
+    public DbSet<RankedQueueStats> RankedQueueStats => Set<RankedQueueStats>();
+
+    /// <summary>Parties classées déjà lues chez Riot.</summary>
+    public DbSet<RankedMatch> RankedMatches => Set<RankedMatch>();
+
     /// <summary>Initialise le contexte avec ses options (chaîne de connexion, fournisseur).</summary>
     /// <param name="options">Les options du contexte.</param>
     public RecallStatsDbContext(DbContextOptions<RecallStatsDbContext> options)

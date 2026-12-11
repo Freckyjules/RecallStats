@@ -45,7 +45,11 @@ describe('ComptePage', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // Les statistiques affichées sous le compte ont leurs propres tests.
+    http.match((r) => r.url === '/api/player-stats');
+    http.verify();
+  });
 
   it("demande le Riot ID avec EUW présélectionné quand aucun compte n'est suivi", async () => {
     await ouvrir('aucun');
@@ -82,7 +86,7 @@ describe('ComptePage', () => {
       .flush({ code: 'TrackedAccount.PlayerNotFound', detail: 'texte ignoré' }, { status: 404, statusText: 'Not Found' });
     await fixture.whenStable();
 
-    expect(element().querySelector('.erreur')?.textContent).toContain('Aucun joueur trouvé avec ce Riot ID sur ce serveur');
+    expect(element().querySelector('.message-erreur')?.textContent).toContain('Aucun joueur trouvé avec ce Riot ID sur ce serveur');
   });
 
   it('prévient quand le service Riot est indisponible', async () => {
@@ -94,7 +98,7 @@ describe('ComptePage', () => {
       .flush({ code: 'ExternalService.Unavailable' }, { status: 503, statusText: 'Service Unavailable' });
     await fixture.whenStable();
 
-    expect(element().querySelector('.erreur')?.textContent).toContain(
+    expect(element().querySelector('.message-erreur')?.textContent).toContain(
       'Service Riot indisponible, réessayez dans quelques instants',
     );
   });
@@ -104,7 +108,7 @@ describe('ComptePage', () => {
     element().querySelector<HTMLButtonElement>('.compte button')!.click();
     await fixture.whenStable();
 
-    element().querySelector<HTMLButtonElement>('button.secondaire')!.click();
+    element().querySelector<HTMLButtonElement>('app-formulaire-compte button.bouton-secondaire')!.click();
     await fixture.whenStable();
 
     expect(element().querySelector('.riot-id')?.textContent).toContain('Zephyr#EUW');

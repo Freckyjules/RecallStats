@@ -1,0 +1,152 @@
+using RecallStats.Application.Common;
+using RecallStats.Application.Dtos;
+using RecallStats.Application.Interfaces;
+using RecallStats.Domain.Enums;
+
+namespace RecallStats.AcceptanceTests.Support;
+
+/// <summary>Faux Riot des scénarios : comptes, classement et parties du compte suivi, déclarés par les étapes.</summary>
+public class FakeRiot : IRiotAccountClient, IRiotStatsClient
+{
+    private readonly Dictionary<string, RiotAccountDto> _players;
+    private readonly Dictionary<RankedQueue, RiotLeagueEntryDto> _entries;
+    private readonly List<RiotMatchDto> _matches;
+    private bool _isUnavailable;
+
+    /// <summary>Simule une panne de Riot : tout appel lève une exception.</summary>
+    public bool IsUnavailable
+    {
+        get { return _isUnavailable; }
+        set { _isUnavailable = value; }
+    }
+
+    /// <summary>Initialise un Riot sans joueur, sans classement ni partie.</summary>
+    public FakeRiot()
+    {
+        _players = new Dictionary<string, RiotAccountDto>(StringComparer.OrdinalIgnoreCase);
+        _entries = new Dictionary<RankedQueue, RiotLeagueEntryDto>();
+        _matches = new List<RiotMatchDto>();
+        _isUnavailable = false;
+    }
+
+    /// <summary>Déclare un joueur qui a déjà joué sur un serveur.</summary>
+    /// <param name="riotId">Riot ID avec sa casse officielle, au format <c>Nom#TAG</c>.</param>
+    /// <param name="region">Code du serveur.</param>
+    public void AddPlayer(string riotId, string region)
+    {
+        string[] parts = riotId.Split('#');
+        RiotAccountDto account = new RiotAccountDto { Puuid = $"puuid-{riotId}", GameName = parts[0], TagLine = parts[1] };
+        _players[PlayerKey(riotId, region)] = account;
+    }
+
+    /// <summary>Retire un joueur d'un serveur, s'il y était.</summary>
+    /// <param name="riotId">Riot ID au format <c>Nom#TAG</c>.</param>
+    /// <param name="region">Code du serveur.</param>
+    public void RemovePlayer(string riotId, string region) => _players.Remove(PlayerKey(riotId, region));
+
+    /// <summary>Place le compte suivi à un rang dans une file, sans changer son bilan.</summary>
+    /// <param name="queue">La file.</param>
+    /// <param name="tier">Palier au format Riot.</param>
+    /// <param name="division">Division au format Riot.</param>
+    /// <param name="leaguePoints">LP.</param>
+    public void SetRank(RankedQueue queue, string tier, string division, int leaguePoints)
+    {
+        RiotLeagueEntryDto entry = GetOrCreateEntry(queue);
+        entry.Tier = tier;
+        entry.Division = division;
+        entry.LeaguePoints = leaguePoints;
+    }
+
+    /// <summary>Fixe le bilan de la saison dans une file.</summary>
+    /// <param name="queue">La file.</param>
+    /// <param name="wins">Victoires.</param>
+    /// <param name="losses">Défaites.</param>
+    public void SetSeasonRecord(RankedQueue queue, int wins, int losses)
+    {
+        RiotLeagueEntryDto entry = GetOrCreateEntry(queue);
+        entry.Wins = wins;
+        entry.Losses = losses;
+    }
+
+    /// <summary>Retire tout classement dans une file.</summary>
+    /// <param name="queue">La file.</param>
+    public void RemoveRank(RankedQueue queue) => _entries.Remove(queue);
+
+    /// <summary>Indique si le compte suivi a déjà un classement dans une file.</summary>
+    /// <param name="queue">La file.</param>
+    /// <returns><c>true</c> s'il est classé.</returns>
+    public bool HasRank(RankedQueue queue) => _entries.ContainsKey(queue);
+
+    /// <summary>Ajoute une partie terminée.</summary>
+    /// <param name="queue">La file.</param>
+    /// <param name="gameEndAt">Fin de la partie.</param>
+    /// <param name="win">Résultat.</param>
+    public void AddMatch(RankedQueue queue, DateTimeOffset gameEndAt, bool win)
+    {
+        _matches.Add(new RiotMatchDto
+        {
+            MatchId = $"EUW1_{_matches.Count + 1}",
+            Queue = queue,
+            GameEndAt = gameEndAt,
+            Win = win,
+            Role = "MIDDLE",
+            ChampionName = "Ahri"
+        });
+    }
+
+    /// <inheritdoc />
+    public Task<RiotAccountDto?> FindLeagueAccountAsync(string gameName, string tagLine, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        _players.TryGetValue(PlayerKey($"{gameName}#{tagLine}", region), out RiotAccountDto? account);
+        return Task.FromResult(account);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<RiotLeagueEntryDto> entries = _entries.Values.ToList();
+        return Task.FromResult(entries);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<string> ids = _matches
+            .Where(m => m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .Select(m => m.MatchId)
+            .ToList();
+        return Task.FromResult(ids);
+    }
+
+    /// <inheritdoc />
+    public Task<RiotMatchDto?> GetMatchAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        return Task.FromResult(_matches.FirstOrDefault(m => m.MatchId == matchId));
+    }
+
+    private RiotLeagueEntryDto GetOrCreateEntry(RankedQueue queue)
+    {
+        if (!_entries.TryGetValue(queue, out RiotLeagueEntryDto? entry))
+        {
+            // Rang par défaut quand une étape ne parle que du bilan : il n'est pas vérifié par ces scénarios.
+            entry = new RiotLeagueEntryDto { Queue = queue, Tier = "GOLD", Division = "II", LeaguePoints = 0 };
+            _entries[queue] = entry;
+        }
+
+        return entry;
+    }
+
+    private void ThrowIfUnavailable()
+    {
+        if (_isUnavailable)
+        {
+            throw new ExternalServiceUnavailableException("Riot", "Panne simulée.");
+        }
+    }
+
+    private static string PlayerKey(string riotId, string region) => $"{riotId}@{region}";
+}
