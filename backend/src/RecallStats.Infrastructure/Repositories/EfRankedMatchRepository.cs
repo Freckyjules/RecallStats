@@ -29,6 +29,12 @@ public class EfRankedMatchRepository : IRankedMatchRepository
     }
 
     /// <inheritdoc />
+    public async Task<RankedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct)
+    {
+        return await _context.RankedMatches.AsNoTracking().FirstOrDefaultAsync(m => m.Puuid == puuid && m.MatchId == matchId, ct);
+    }
+
+    /// <inheritdoc />
     public async Task AddRangeAsync(IReadOnlyList<RankedMatch> matches, CancellationToken ct)
     {
         _context.RankedMatches.AddRange(matches);
