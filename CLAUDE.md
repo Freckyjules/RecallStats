@@ -20,6 +20,7 @@ Règle de base : **seul ce que le compilateur lit est en anglais** (noms de clas
 
 ## Gestion de projet
 
+- Une épique = une issue GitHub parente, numérotée `EPIC-01`, `EPIC-02`…, avec le label `epique`. Ses US sont ses sous-issues.
 - Une user story = une issue GitHub, numérotée `US-001`, `US-002`…
 - Les issues sont regroupées par milestone (MVP 1, MVP 2…) et suivies dans un GitHub Project (kanban).
 - Les `.feature` sont rangés **par fonctionnalité**, jamais par US ni par sprint : `docs/features/<domaine>/<nom>.feature`.
@@ -28,5 +29,6 @@ Règle de base : **seul ce que le compilateur lit est en anglais** (noms de clas
 
 ## Guides
 
+- [Écrire une épique](docs/guides/ecrire-une-epique.md)
 - [Écrire une user story](docs/guides/ecrire-une-user-story.md)
 - [Écrire du Gherkin](docs/guides/ecrire-du-gherkin.md)

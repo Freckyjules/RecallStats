@@ -21,6 +21,7 @@ Exemple :
 
 - **Titre** : `US-001 : Chercher un joueur par Riot ID`
 - **Description** : la phrase « En tant que… » et, si besoin, quelques précisions ou questions ouvertes.
+- **Épique** : la US est ajoutée comme sous-issue de son épique (voir [Écrire une épique](ecrire-une-epique.md)).
 - **Milestone** : l'étape du produit (MVP 1, MVP 2…).
 - **Project** : l'issue est ajoutée au kanban (À faire / En cours / Fait).
 
