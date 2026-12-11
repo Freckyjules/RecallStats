@@ -73,7 +73,11 @@ describe('Statistiques', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // La courbe d'évolution a ses propres tests.
+    http.match((r) => r.url === '/api/rank-history');
+    http.verify();
+  });
 
   it('demande la saison en cours par défaut et affiche Solo/Duo avant Flex', async () => {
     const r = await ouvrir();

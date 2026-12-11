@@ -15,6 +15,9 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Parties classées déjà lues chez Riot.</summary>
     public DbSet<RankedMatch> RankedMatches => Set<RankedMatch>();
 
+    /// <summary>Historique du rang relevé par l'application.</summary>
+    public DbSet<RankSnapshot> RankSnapshots => Set<RankSnapshot>();
+
     /// <summary>Initialise le contexte avec ses options (chaîne de connexion, fournisseur).</summary>
     /// <param name="options">Les options du contexte.</param>
     public RecallStatsDbContext(DbContextOptions<RecallStatsDbContext> options)

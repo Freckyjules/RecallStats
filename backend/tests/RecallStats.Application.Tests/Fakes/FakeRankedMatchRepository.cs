@@ -29,6 +29,12 @@ public class FakeRankedMatchRepository : IRankedMatchRepository
     }
 
     /// <inheritdoc />
+    public Task<RankedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct)
+    {
+        return Task.FromResult(_matches.FirstOrDefault(m => m.Puuid == puuid && m.MatchId == matchId));
+    }
+
+    /// <inheritdoc />
     public Task AddRangeAsync(IReadOnlyList<RankedMatch> matches, CancellationToken ct)
     {
         _matches.AddRange(matches);

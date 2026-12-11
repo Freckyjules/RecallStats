@@ -130,6 +130,9 @@ public class PlayerStatsSteps
     {
         StatsPeriod value = period == "30 derniers jours" ? StatsPeriod.Last30Days : StatsPeriod.Season;
         await _context.LoadStatsAsync($"period={value}");
+
+        // Le filtre de période est partagé : la courbe d'évolution suit.
+        await _context.LoadHistoryAsync();
     }
 
     /// <summary>Choisit une période entre deux dates.</summary>
@@ -235,6 +238,13 @@ public class PlayerStatsSteps
     [Then("le texte {string} est affiché")]
     public async Task ThenTextIsDisplayedAsync(string text)
     {
+        if (text.StartsWith(RankHistorySteps.HistoryStartText, StringComparison.Ordinal))
+        {
+            RankHistoryDto history = await _context.CurrentHistoryAsync();
+            Assert.Equal(text, $"{RankHistorySteps.HistoryStartText}{history.HistoryStart:dd/MM/yyyy}");
+            return;
+        }
+
         PlayerStatsDto stats = await _context.CurrentStatsAsync();
         int hours = (int)(_context.Time.GetUtcNow() - stats.UpdatedAt).TotalHours;
 

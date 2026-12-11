@@ -18,6 +18,7 @@ public class PlayerStatsServiceTests
     private readonly FakeTrackedAccountRepository _accounts;
     private readonly FakeRankedQueueStatsRepository _queueStats;
     private readonly FakeRankedMatchRepository _matches;
+    private readonly FakeRankSnapshotRepository _snapshots;
     private readonly FakeRiotStatsClient _riot;
     private readonly FakeTimeProvider _time;
     private readonly PlayerStatsService _service;
@@ -29,9 +30,10 @@ public class PlayerStatsServiceTests
         _accounts.Account = new TrackedAccount { Puuid = Puuid, GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _queueStats = new FakeRankedQueueStatsRepository();
         _matches = new FakeRankedMatchRepository();
+        _snapshots = new FakeRankSnapshotRepository();
         _riot = new FakeRiotStatsClient();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
-        _service = new PlayerStatsService(_accounts, _queueStats, _matches, _riot, _time, new PlayerStatsRefreshLock());
+        _service = new PlayerStatsService(_accounts, _queueStats, _matches, _snapshots, _riot, _time, new PlayerStatsRefreshLock());
     }
 
     /// <summary>Sans compte suivi, il n'y a pas de statistiques.</summary>
@@ -182,6 +184,64 @@ public class PlayerStatsServiceTests
 
         await Assert.ThrowsAsync<ExternalServiceUnavailableException>(
             () => _service.GetAsync(new PlayerStatsQueryDto(), CancellationToken.None));
+    }
+
+    /// <summary>Le premier passage relève le rang de chaque file classée, et seulement d'elles.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldRecordFirstSnapshot_ForEachRankedQueue()
+    {
+        _riot.Entries.Add(Entry(RankedQueue.SoloDuo, "GOLD", "II", 45, 40, 35));
+
+        await GetValueAsync(new PlayerStatsQueryDto());
+
+        RankSnapshot snapshot = Assert.Single(_snapshots.Snapshots);
+        Assert.Equal(RankedQueue.SoloDuo, snapshot.Queue);
+        Assert.Equal(45, snapshot.LeaguePoints);
+    }
+
+    /// <summary>Une partie jouée depuis le dernier passage donne un relevé avec son résultat et son champion.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldRecordSnapshotWithLastMatch_WhenAGameWasPlayed()
+    {
+        _riot.Entries.Add(Entry(RankedQueue.SoloDuo, "GOLD", "II", 45, 40, 35));
+        await GetValueAsync(new PlayerStatsQueryDto());
+        _time.Advance(TimeSpan.FromMinutes(40));
+        _riot.Entries[0] = Entry(RankedQueue.SoloDuo, "GOLD", "II", 63, 41, 35);
+        _riot.Matches.Add(new RiotMatchDto { MatchId = "EUW1_9", Queue = RankedQueue.SoloDuo, GameEndAt = _time.GetUtcNow().AddMinutes(-3), Win = true, ChampionName = "Ahri" });
+
+        await GetValueAsync(new PlayerStatsQueryDto());
+
+        RankSnapshot snapshot = _snapshots.Snapshots[^1];
+        Assert.Equal(2, _snapshots.Snapshots.Count);
+        Assert.Equal(63, snapshot.LeaguePoints);
+        Assert.True(snapshot.Win);
+        Assert.Equal("Ahri", snapshot.ChampionName);
+    }
+
+    /// <summary>Sans partie ni changement de rang, aucun nouveau relevé n'est pris.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldNotRecordSnapshot_WhenNothingChanged()
+    {
+        _riot.Entries.Add(Entry(RankedQueue.SoloDuo, "GOLD", "II", 45, 40, 35));
+        await GetValueAsync(new PlayerStatsQueryDto());
+
+        await GetValueAsync(new PlayerStatsQueryDto());
+
+        Assert.Single(_snapshots.Snapshots);
+    }
+
+    /// <summary>Des LP perdus sans partie (inactivité) sont relevés, sans partie associée.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldRecordSnapshotWithoutMatch_WhenRankChangedWithoutGame()
+    {
+        _riot.Entries.Add(Entry(RankedQueue.SoloDuo, "DIAMOND", "I", 50, 40, 35));
+        await GetValueAsync(new PlayerStatsQueryDto());
+        _riot.Entries[0] = Entry(RankedQueue.SoloDuo, "DIAMOND", "I", 25, 40, 35);
+
+        await GetValueAsync(new PlayerStatsQueryDto());
+
+        Assert.Equal(2, _snapshots.Snapshots.Count);
+        Assert.Null(_snapshots.Snapshots[^1].Win);
     }
 
     private async Task<PlayerStatsDto> GetValueAsync(PlayerStatsQueryDto query)

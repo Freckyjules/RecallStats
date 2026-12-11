@@ -22,6 +22,10 @@ public class ScenarioContextApi : IDisposable
     private HttpResponseMessage? _lastResponse;
     private PlayerStatsDto? _lastStats;
     private string _lastStatsQuery;
+    private RankHistoryDto? _lastHistory;
+    private string _historyQueue;
+    private string _historyView;
+    private RankPointDto? _hoveredPoint;
 
     /// <summary>Le faux Riot du scénario.</summary>
     public FakeRiot Riot
@@ -49,6 +53,23 @@ public class ScenarioContextApi : IDisposable
         set { _lastResponse = value; }
     }
 
+    /// <summary>Indique qu'une étape « Quand » a déjà reçu une réponse.</summary>
+    public bool HasLastResponse => _lastResponse is not null;
+
+    /// <summary>Dernière courbe d'évolution affichée, <c>null</c> si elle n'a pas encore été chargée.</summary>
+    public RankHistoryDto? LastHistory
+    {
+        get { return _lastHistory; }
+    }
+
+    /// <summary>Point survolé sur la courbe.</summary>
+    /// <exception cref="InvalidOperationException">Aucun point n'a été survolé.</exception>
+    public RankPointDto HoveredPoint
+    {
+        get { return _hoveredPoint ?? throw new InvalidOperationException("Aucun point n'a été survolé."); }
+        set { _hoveredPoint = value; }
+    }
+
     /// <summary>Dernières statistiques affichées, <c>null</c> si l'écran des statistiques n'a pas encore été chargé.</summary>
     public PlayerStatsDto? LastStats
     {
@@ -60,12 +81,17 @@ public class ScenarioContextApi : IDisposable
     {
         _databasePath = Path.Combine(Path.GetTempPath(), $"recallstats-{Guid.NewGuid():N}.db");
         _riot = new FakeRiot();
-        _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
+        // Départ fin novembre : les historiques des scénarios (décembre 2026) se rejouent en avançant l'horloge.
+        _time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 25, 0, 0, 0, TimeSpan.Zero));
         _application = new RecallStatsApplication(_databasePath, _riot, _time);
         _client = _application.CreateClient();
         _lastResponse = null;
         _lastStats = null;
         _lastStatsQuery = string.Empty;
+        _lastHistory = null;
+        _historyQueue = "SoloDuo";
+        _historyView = "PerGame";
+        _hoveredPoint = null;
     }
 
     /// <summary>Arrête l'application puis la relance sur la même base, comme un joueur qui ferme et rouvre l'application.</summary>
@@ -76,6 +102,43 @@ public class ScenarioContextApi : IDisposable
         _application = new RecallStatsApplication(_databasePath, _riot, _time);
         _client = _application.CreateClient();
         _lastStats = null;
+        _lastHistory = null;
+    }
+
+    /// <summary>Avance l'horloge jusqu'à un moment donné ; ne recule jamais.</summary>
+    /// <param name="moment">Le moment voulu.</param>
+    public void AdvanceTo(DateTimeOffset moment)
+    {
+        if (moment > _time.GetUtcNow())
+        {
+            _time.SetUtcNow(moment);
+        }
+    }
+
+    /// <summary>Demande la courbe d'évolution, comme l'écran ; garde la file, l'affichage et la période choisis.</summary>
+    /// <param name="queue">File à tracer, <c>null</c> pour garder la précédente.</param>
+    /// <param name="view">Affichage, <c>null</c> pour garder le précédent.</param>
+    public async Task LoadHistoryAsync(string? queue = null, string? view = null)
+    {
+        _historyQueue = queue ?? _historyQueue;
+        _historyView = view ?? _historyView;
+        string period = _lastStatsQuery.Length == 0 ? string.Empty : $"&{_lastStatsQuery}";
+        HttpResponseMessage response = await _client.GetAsync($"/api/rank-history?queue={_historyQueue}&view={_historyView}{period}");
+        response.EnsureSuccessStatusCode();
+        _lastHistory = await response.Content.ReadFromJsonAsync<RankHistoryDto>(JsonOptions);
+    }
+
+    /// <summary>Courbe affichée ; la charge si l'écran vient d'être ouvert.</summary>
+    /// <returns>La dernière courbe reçue.</returns>
+    /// <exception cref="InvalidOperationException">L'API n'a renvoyé aucune courbe.</exception>
+    public async Task<RankHistoryDto> CurrentHistoryAsync()
+    {
+        if (_lastHistory is null)
+        {
+            await LoadHistoryAsync();
+        }
+
+        return _lastHistory ?? throw new InvalidOperationException("Aucune courbe d'évolution.");
     }
 
     /// <summary>Demande les statistiques, comme l'écran au chargement, au changement de période ou à l'actualisation.</summary>

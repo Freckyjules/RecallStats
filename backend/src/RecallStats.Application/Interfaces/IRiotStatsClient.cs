@@ -21,7 +21,7 @@ public interface IRiotStatsClient
     /// <param name="from">Début de l'intervalle, inclus.</param>
     /// <param name="to">Fin de l'intervalle, exclue.</param>
     /// <param name="ct">Jeton d'annulation.</param>
-    /// <returns>Les identifiants des parties.</returns>
+    /// <returns>Les identifiants des parties, de la plus récente à la plus ancienne.</returns>
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
     Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
 

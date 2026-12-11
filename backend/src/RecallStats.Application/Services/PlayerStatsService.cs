@@ -12,7 +12,6 @@ namespace RecallStats.Application.Services;
 /// <summary>Cas d'usage des statistiques du compte suivi : rang, LP, victoires et défaites par file.</summary>
 public class PlayerStatsService : IPlayerStatsService
 {
-    private const int LastDaysCount = 30;
     private const int MatchSaveBatchSize = 20;
 
     private static readonly IReadOnlyList<RankedQueue> _queues = new List<RankedQueue> { RankedQueue.SoloDuo, RankedQueue.Flex };
@@ -20,6 +19,7 @@ public class PlayerStatsService : IPlayerStatsService
     private readonly ITrackedAccountRepository _trackedAccounts;
     private readonly IRankedQueueStatsRepository _queueStats;
     private readonly IRankedMatchRepository _matches;
+    private readonly IRankSnapshotRepository _snapshots;
     private readonly IRiotStatsClient _riot;
     private readonly TimeProvider _timeProvider;
     private readonly PlayerStatsRefreshLock _refreshLock;
@@ -28,6 +28,7 @@ public class PlayerStatsService : IPlayerStatsService
     /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
     /// <param name="queueStats">Le dernier état connu des files classées.</param>
     /// <param name="matches">Les parties classées déjà lues.</param>
+    /// <param name="snapshots">L'historique des relevés de rang, complété à chaque changement.</param>
     /// <param name="riot">La lecture des données de Riot.</param>
     /// <param name="timeProvider">L'horloge, pour les périodes et la date de mise à jour.</param>
     /// <param name="refreshLock">Le verrou partagé entre les requêtes.</param>
@@ -35,6 +36,7 @@ public class PlayerStatsService : IPlayerStatsService
         ITrackedAccountRepository trackedAccounts,
         IRankedQueueStatsRepository queueStats,
         IRankedMatchRepository matches,
+        IRankSnapshotRepository snapshots,
         IRiotStatsClient riot,
         TimeProvider timeProvider,
         PlayerStatsRefreshLock refreshLock)
@@ -42,6 +44,7 @@ public class PlayerStatsService : IPlayerStatsService
         _trackedAccounts = trackedAccounts;
         _queueStats = queueStats;
         _matches = matches;
+        _snapshots = snapshots;
         _riot = riot;
         _timeProvider = timeProvider;
         _refreshLock = refreshLock;
@@ -56,13 +59,13 @@ public class PlayerStatsService : IPlayerStatsService
             return TrackedAccountErrors.NoneTracked;
         }
 
-        Error periodError = ValidatePeriod(query);
+        Error periodError = StatsPeriodRange.Validate(query.Period, query.From, query.To);
         if (periodError != Error.None)
         {
             return periodError;
         }
 
-        (DateTimeOffset From, DateTimeOffset To)? interval = GetInterval(query);
+        (DateTimeOffset From, DateTimeOffset To)? interval = StatsPeriodRange.Interval(query.Period, query.From, query.To, _timeProvider);
         bool refreshFailed = false;
 
         await _refreshLock.Semaphore.WaitAsync(ct);
@@ -105,39 +108,6 @@ public class PlayerStatsService : IPlayerStatsService
         return stats;
     }
 
-    private static Error ValidatePeriod(PlayerStatsQueryDto query)
-    {
-        if (query.Period != StatsPeriod.Custom)
-        {
-            return Error.None;
-        }
-
-        if (query.From is null || query.To is null)
-        {
-            return PlayerStatsErrors.MissingDates;
-        }
-
-        return query.To < query.From ? PlayerStatsErrors.InvalidPeriod : Error.None;
-    }
-
-    private (DateTimeOffset From, DateTimeOffset To)? GetInterval(PlayerStatsQueryDto query)
-    {
-        DateTimeOffset now = _timeProvider.GetUtcNow();
-        return query.Period switch
-        {
-            StatsPeriod.Last30Days => (now.AddDays(-LastDaysCount), now),
-            StatsPeriod.Custom when query.From is DateOnly from && query.To is DateOnly to => (StartOfDay(from), StartOfDay(to.AddDays(1))),
-            _ => null
-        };
-    }
-
-    // Les dates choisies s'entendent dans le fuseau du joueur, celui de la machine.
-    private DateTimeOffset StartOfDay(DateOnly day)
-    {
-        DateTime local = day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
-        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(local, _timeProvider.LocalTimeZone), TimeSpan.Zero);
-    }
-
     private async Task RefreshAsync(TrackedAccount account, (DateTimeOffset From, DateTimeOffset To)? interval, CancellationToken ct)
     {
         IReadOnlyList<RiotLeagueEntryDto> entries = await _riot.GetLeagueEntriesAsync(account.Puuid, account.Region, ct);
@@ -161,7 +131,14 @@ public class PlayerStatsService : IPlayerStatsService
             });
         }
 
+        // Les relevés sont préparés avant de remplacer l'état connu : si Riot tombe entre-temps,
+        // le changement sera détecté de nouveau à la prochaine mise à jour au lieu d'être perdu.
+        List<RankSnapshot> snapshots = await PrepareSnapshotsAsync(account, stats, now, ct);
         await _queueStats.ReplaceAsync(account.Puuid, stats, ct);
+        foreach (RankSnapshot snapshot in snapshots)
+        {
+            await _snapshots.AddAsync(snapshot, ct);
+        }
 
         if (interval is not null)
         {
@@ -170,6 +147,67 @@ public class PlayerStatsService : IPlayerStatsService
                 await SyncMatchesAsync(account, queue, interval.Value.From, interval.Value.To, ct);
             }
         }
+    }
+
+    // Un relevé est pris au premier passage, puis à chaque partie jouée ou changement de rang (LP perdus par inactivité, par exemple).
+    private async Task<List<RankSnapshot>> PrepareSnapshotsAsync(TrackedAccount account, List<RankedQueueStats> current, DateTimeOffset now, CancellationToken ct)
+    {
+        IReadOnlyList<RankedQueueStats> previous = await _queueStats.GetAsync(account.Puuid, ct);
+        List<RankSnapshot> snapshots = new List<RankSnapshot>();
+        foreach (RankedQueueStats stats in current.Where(s => s.IsRanked))
+        {
+            RankedQueueStats? before = previous.FirstOrDefault(p => p.Queue == stats.Queue && p.IsRanked);
+            bool isFirst = await _snapshots.GetFirstRecordedAtAsync(account.Puuid, stats.Queue, ct) is null;
+            bool hasPlayed = before is not null && stats.Wins + stats.Losses != before.Wins + before.Losses;
+            bool rankChanged = before is not null
+                && (stats.Tier != before.Tier || stats.Division != before.Division || stats.LeaguePoints != before.LeaguePoints);
+            if (!isFirst && !hasPlayed && !rankChanged)
+            {
+                continue;
+            }
+
+            RankedMatch? lastMatch = isFirst || hasPlayed ? await FindLastMatchAsync(account, stats.Queue, now, ct) : null;
+            snapshots.Add(new RankSnapshot
+            {
+                Puuid = account.Puuid,
+                Queue = stats.Queue,
+                Tier = stats.Tier,
+                Division = stats.Division,
+                LeaguePoints = stats.LeaguePoints,
+                RecordedAt = now,
+                MatchId = lastMatch?.MatchId,
+                Win = lastMatch?.Win,
+                ChampionName = lastMatch?.ChampionName
+            });
+        }
+
+        return snapshots;
+    }
+
+    // La partie la plus récente de la journée est celle qui a fait bouger le rang ; elle est gardée en local au passage.
+    private async Task<RankedMatch?> FindLastMatchAsync(TrackedAccount account, RankedQueue queue, DateTimeOffset now, CancellationToken ct)
+    {
+        IReadOnlyList<string> ids = await _riot.GetMatchIdsAsync(account.Puuid, account.Region, queue, now.AddDays(-1), now, ct);
+        if (ids.Count == 0)
+        {
+            return null;
+        }
+
+        RankedMatch? known = await _matches.FindAsync(account.Puuid, ids[0], ct);
+        if (known is not null)
+        {
+            return known;
+        }
+
+        RiotMatchDto? match = await _riot.GetMatchAsync(ids[0], account.Puuid, account.Region, ct);
+        if (match is null)
+        {
+            return null;
+        }
+
+        RankedMatch entity = ToEntity(account.Puuid, match);
+        await _matches.AddRangeAsync(new List<RankedMatch> { entity }, ct);
+        return entity;
     }
 
     // Seules les parties encore inconnues sont lues chez Riot : un appel par partie, avec une limite d'appels par minute.
