@@ -7,7 +7,7 @@ Application desktop (Electron + Angular) avec un back ASP.NET Core, pour mémori
 - `backend/` : API ASP.NET Core
 - `frontend/` : application Angular (indépendante d'Electron, utilisable seule dans un navigateur)
 - `desktop/` : coque Electron (fenêtre, overlay, client LoL local)
-- `docs/` : documentation, guides et features Gherkin
+- `docs/` : documentation, guides, décisions d'architecture et features Gherkin
 
 ## Langue
 
@@ -39,3 +39,7 @@ Particularité du projet : les branches de tâche liées à une US portent son n
 - [Écrire une user story](docs/guides/ecrire-une-user-story.md)
 - [Écrire du Gherkin](docs/guides/ecrire-du-gherkin.md)
 - [Conventions Git](docs/guides/conventions-git.md)
+
+## Décisions d'architecture
+
+Les décisions importantes (technologie, architecture, organisation) sont notées en ADR dans [docs/decisions/](docs/decisions/README.md). Toute nouvelle décision de ce type donne lieu à un nouvel ADR ; un ADR accepté ne se modifie pas, il est remplacé par un nouveau.
