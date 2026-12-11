@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RecallStats.Api/RecallStats.Api.csproj" />
+    <Project Path="src/RecallStats.Application/RecallStats.Application.csproj" />
+    <Project Path="src/RecallStats.Domain/RecallStats.Domain.csproj" />
+    <Project Path="src/RecallStats.Infrastructure/RecallStats.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RecallStats.AcceptanceTests/RecallStats.AcceptanceTests.csproj" />
+    <Project Path="tests/RecallStats.Application.Tests/RecallStats.Application.Tests.csproj" />
+  </Folder>
+</Solution>

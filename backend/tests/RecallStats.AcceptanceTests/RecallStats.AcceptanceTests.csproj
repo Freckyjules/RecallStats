@@ -25,4 +25,8 @@
     <Content Include="reqnroll.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\RecallStats.Api\RecallStats.Api.csproj" />
+  </ItemGroup>
+
 </Project>
