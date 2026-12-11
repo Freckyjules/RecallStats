@@ -39,6 +39,24 @@ public static class RiotRouting
         { "VN", "asia" }
     };
 
+    private static readonly IReadOnlyDictionary<string, string> _matchClusters = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "EUW", "europe" },
+        { "EUNE", "europe" },
+        { "TR", "europe" },
+        { "ME", "europe" },
+        { "NA", "americas" },
+        { "BR", "americas" },
+        { "LAN", "americas" },
+        { "LAS", "americas" },
+        { "KR", "asia" },
+        { "JP", "asia" },
+        { "OCE", "sea" },
+        { "SEA", "sea" },
+        { "TW", "sea" },
+        { "VN", "sea" }
+    };
+
     /// <summary>Hôte de la plateforme du serveur, pour les API propres à League of Legends.</summary>
     /// <param name="region">Code du serveur (ex. <c>EUW</c>).</param>
     /// <returns>L'URL de base, ex. <c>https://euw1.api.riotgames.com</c>.</returns>
@@ -50,6 +68,12 @@ public static class RiotRouting
     /// <returns>L'URL de base, ex. <c>https://europe.api.riotgames.com</c>.</returns>
     /// <exception cref="ArgumentException">Le serveur n'est pas connu.</exception>
     public static Uri AccountHost(string region) => BuildHost(_accountClusters, region);
+
+    /// <summary>Hôte du cluster régional qui conserve les parties du serveur, pour Match-v5.</summary>
+    /// <param name="region">Code du serveur (ex. <c>EUW</c>).</param>
+    /// <returns>L'URL de base, ex. <c>https://europe.api.riotgames.com</c>.</returns>
+    /// <exception cref="ArgumentException">Le serveur n'est pas connu.</exception>
+    public static Uri MatchHost(string region) => BuildHost(_matchClusters, region);
 
     private static Uri BuildHost(IReadOnlyDictionary<string, string> hosts, string region)
     {
