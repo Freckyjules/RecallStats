@@ -18,6 +18,12 @@ Règle de base : **seul ce que le compilateur lit est en anglais** (noms de clas
 - Fichiers `.feature` (Gherkin) : français, avec `# language: fr` en première ligne et les mots-clés français (Fonctionnalité, Règle, Scénario, Étant donné, Quand, Alors…).
 - Issues GitHub (user stories) : français.
 
+## Git
+
+Branche d'intégration Git : `dev` (modèle continu, skill `git-conventions`).
+
+Particularité du projet : les branches de tâche liées à une US portent son numéro, `type/us-xxx-description-courte` (ex. `feat/us-001-recherche-joueur`). Sans US, le format reste `type/description-courte`. Détails (commits, branches, workflow) dans [Conventions Git](docs/guides/conventions-git.md).
+
 ## Gestion de projet
 
 - Une épique = une issue GitHub parente, numérotée `EPIC-01`, `EPIC-02`…, avec le label `epique`. Ses US sont ses sous-issues.
@@ -32,3 +38,4 @@ Règle de base : **seul ce que le compilateur lit est en anglais** (noms de clas
 - [Écrire une épique](docs/guides/ecrire-une-epique.md)
 - [Écrire une user story](docs/guides/ecrire-une-user-story.md)
 - [Écrire du Gherkin](docs/guides/ecrire-du-gherkin.md)
+- [Conventions Git](docs/guides/conventions-git.md)
