@@ -35,8 +35,10 @@ builder.Services.AddSingleton<PlayerStatsRefreshLock>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
 builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsRepository>();
 builder.Services.AddScoped<IRankedMatchRepository, EfRankedMatchRepository>();
+builder.Services.AddScoped<IRankSnapshotRepository, EfRankSnapshotRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
+builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
 AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
 AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());
 
