@@ -14,7 +14,7 @@ Application desktop (Electron + Angular) avec un back ASP.NET Core, pour mémori
 Règle de base : **seul ce que le compilateur lit est en anglais** (noms de classes, de propriétés, de méthodes, de variables, de types, de tests, et les fichiers de code qui portent ces noms). **Tout le reste est en français.**
 
 - Documentation, guides, commentaires, logs, messages utilisateur : français.
-- Noms des fichiers et dossiers de documentation : français, en minuscules, sans accents, mots séparés par des tirets (`ecrire-du-gherkin.md`, `recherche-joueur.feature`).
+- Noms des fichiers et dossiers de documentation : français, en minuscules, sans accents, mots séparés par des tirets (`ecrire-du-gherkin.md`, `compte-joueur.feature`).
 - Fichiers `.feature` (Gherkin) : français, avec `# language: fr` en première ligne et les mots-clés français (Fonctionnalité, Règle, Scénario, Étant donné, Quand, Alors…).
 - Issues GitHub (user stories) : français.
 
@@ -22,15 +22,15 @@ Règle de base : **seul ce que le compilateur lit est en anglais** (noms de clas
 
 Branche d'intégration Git : `dev` (modèle continu, skill `git-conventions`).
 
-Particularité du projet : les branches de tâche liées à une US portent son numéro, `type/us-xxx-description-courte` (ex. `feat/us-001-recherche-joueur`). Sans US, le format reste `type/description-courte`. Détails (commits, branches, workflow) dans [Conventions Git](docs/guides/conventions-git.md).
+Particularité du projet : les branches de tâche liées à une US portent son numéro, `type/us-X.Y-description-courte` (ex. `feat/us-1.1-compte-joueur`). Sans US, le format reste `type/description-courte`. Détails (commits, branches, workflow) dans [Conventions Git](docs/guides/conventions-git.md).
 
 ## Gestion de projet
 
 - Une épique = une issue GitHub parente, numérotée `EPIC-01`, `EPIC-02`…, avec le label `epique`. Ses US sont ses sous-issues.
-- Une user story = une issue GitHub, numérotée `US-001`, `US-002`…
-- Les issues sont regroupées par milestone (MVP 1, MVP 2…) et suivies dans un GitHub Project (kanban).
+- Une user story = une issue GitHub, numérotée `US-X.Y` : X = numéro de l'épique, Y = numéro de la US dans cette épique, qui recommence à 1 pour chaque épique (`US-1.1`, `US-1.2`, `US-2.1`…).
+- Les US sont regroupées par épique (pas de milestones) et suivies dans un GitHub Project (kanban).
 - Les `.feature` sont rangés **par fonctionnalité**, jamais par US ni par sprint : `docs/features/<domaine>/<nom>.feature`.
-- Chaque scénario porte le tag `@US-xxx` de la story qui l'a demandé.
+- Chaque scénario porte le tag `@US-X.Y` de la story qui l'a demandé.
 - Une story n'est « Fait » que si ses scénarios sont écrits et relus, le code est fait, les scénarios passent, et la feature et le backlog sont à jour.
 
 ## Guides
