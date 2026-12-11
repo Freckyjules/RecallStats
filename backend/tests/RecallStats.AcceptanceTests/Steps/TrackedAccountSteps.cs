@@ -111,9 +111,18 @@ public class TrackedAccountSteps
     [Then("le message {string} est affiché")]
     public async Task ThenMessageIsDisplayedAsync(string message)
     {
-        ProblemDetails problem = await _context.ReadLastAsync<ProblemDetails>();
+        List<string?> displayed = new List<string?>();
+        if (_context.HasLastResponse && !_context.LastResponse.IsSuccessStatusCode)
+        {
+            displayed.Add((await _context.ReadLastAsync<ProblemDetails>()).Detail);
+        }
 
-        Assert.Equal(message, problem.Detail);
+        if (_context.LastHistory is { Points.Count: < 2 })
+        {
+            displayed.Add(RankHistorySteps.NotEnoughPointsMessage);
+        }
+
+        Assert.Contains(message, displayed);
     }
 
     private async Task<HttpResponseMessage> PutAsync(string riotId, string region)

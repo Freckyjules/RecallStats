@@ -81,7 +81,8 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     /// <param name="queue">La file.</param>
     /// <param name="gameEndAt">Fin de la partie.</param>
     /// <param name="win">Résultat.</param>
-    public void AddMatch(RankedQueue queue, DateTimeOffset gameEndAt, bool win)
+    /// <param name="championName">Champion joué.</param>
+    public void AddMatch(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName = "Ahri")
     {
         _matches.Add(new RiotMatchDto
         {
@@ -90,8 +91,21 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
             GameEndAt = gameEndAt,
             Win = win,
             Role = "MIDDLE",
-            ChampionName = "Ahri"
+            ChampionName = championName
         });
+    }
+
+    /// <summary>Joue une partie classée : le bilan de la saison et la liste des parties sont mis à jour.</summary>
+    /// <param name="queue">La file.</param>
+    /// <param name="gameEndAt">Fin de la partie.</param>
+    /// <param name="win">Résultat.</param>
+    /// <param name="championName">Champion joué.</param>
+    public void PlayGame(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName)
+    {
+        RiotLeagueEntryDto entry = GetOrCreateEntry(queue);
+        entry.Wins += win ? 1 : 0;
+        entry.Losses += win ? 0 : 1;
+        AddMatch(queue, gameEndAt, win, championName);
     }
 
     /// <inheritdoc />
@@ -116,6 +130,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         ThrowIfUnavailable();
         IReadOnlyList<string> ids = _matches
             .Where(m => m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .OrderByDescending(m => m.GameEndAt)
             .Select(m => m.MatchId)
             .ToList();
         return Task.FromResult(ids);

@@ -61,6 +61,7 @@ public class FakeRiotStatsClient : IRiotStatsClient
         ThrowIfUnavailable();
         IReadOnlyList<string> result = _matches
             .Where(m => m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .OrderByDescending(m => m.GameEndAt)
             .Select(m => m.MatchId)
             .ToList();
         return Task.FromResult(result);
