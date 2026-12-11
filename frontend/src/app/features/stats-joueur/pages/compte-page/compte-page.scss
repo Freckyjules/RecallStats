@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  max-width: 640px;
+  margin: 48px auto 0;
+}
+
+.carte {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.declaration h1 {
+  font-size: 28px;
+}
+
+.aide {
+  margin: 8px 0 24px;
+  color: var(--color-text-muted);
+}
+
+.compte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.libelle {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.riot-id {
+  margin: 4px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.tag {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.serveur {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.secondaire {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-2);
+  }
+}
+
+.erreur {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--color-loss);
+}
