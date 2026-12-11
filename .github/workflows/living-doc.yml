@@ -1,0 +1,48 @@
+# Génère la Living Documentation (scénarios Gherkin de docs/features) avec Reqnroll
+# et la publie sur GitHub Pages à chaque push sur dev.
+name: Living Documentation
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Génération
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # Un test en échec ne doit pas empêcher la publication : la page sert justement à le montrer.
+      - name: Exécution des scénarios
+        continue-on-error: true
+        run: dotnet test backend/tests/RecallStats.AcceptanceTests/RecallStats.AcceptanceTests.csproj --configuration Release
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: backend/tests/RecallStats.AcceptanceTests/bin/Release/net10.0/living-doc
+
+  deploy:
+    name: Publication
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

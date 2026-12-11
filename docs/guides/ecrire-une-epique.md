@@ -1,13 +1,15 @@
 # Écrire une épique
 
-Une épique regroupe plusieurs user stories autour d'**un même grand thème** du produit. Elle répond à la question « de quoi ça parle ? », là où le milestone répond à « quand est-ce livré ? ».
+Une épique regroupe plusieurs user stories autour d'**un même grand thème** du produit. Elle répond à la question « de quoi ça parle ? ».
 
-| | Épique | User story | Milestone |
-|---|---|---|---|
-| Question | De quoi ça parle ? | Quel besoin précis ? | Quand ? |
-| Taille | grande, plusieurs US | petite, terminée vite | une étape de livraison |
-| Durée de vie | longue, peut couvrir plusieurs milestones | courte | jusqu'à la livraison |
-| Exemple | Stats du joueur | US-002 : Voir mon rang | MVP 1 |
+Dans RecallStats, **les épiques sont le seul niveau de regroupement** : on n'utilise pas de milestones.
+
+| | Épique | User story |
+|---|---|---|
+| Question | De quoi ça parle ? | Quel besoin précis ? |
+| Taille | grande, plusieurs US | petite, terminée vite |
+| Durée de vie | longue | courte |
+| Exemple | Stats du joueur | US-1.2 : Voir mon rang |
 
 ## Format
 
@@ -32,14 +34,13 @@ Une épique est une **issue parente** et ses US sont ses **sous-issues** (sub-is
 - **Description** : l'objectif et, si besoin, ce qui est hors périmètre.
 - **Label** : `epique`
 - **Sous-issues** : les US qui la composent. GitHub affiche une barre de progression.
-- **Milestone** : aucun. Ce sont ses US qui ont un milestone, car une épique peut s'étaler sur plusieurs.
 
-La numérotation est continue (`EPIC-01`, `EPIC-02`…) et ne change jamais.
+La numérotation est continue (`EPIC-01`, `EPIC-02`…) et ne change jamais. Le numéro de l'épique donne le premier chiffre de ses US : les US de `EPIC-02` sont `US-2.1`, `US-2.2`…
 
 ## Le lien avec les features
 
 Une épique correspond en général à un **domaine** des features : `EPIC-01 : Stats du joueur` → `docs/features/stats-joueur/`.
-Les scénarios ne portent pas de tag d'épique : le tag `@US-xxx` suffit, l'épique se retrouve à partir de la US.
+Les scénarios ne portent pas de tag d'épique : le tag `@US-X.Y` suffit, l'épique se retrouve à partir de la US.
 
 ## Quand l'épique est-elle terminée ?
 

@@ -1,0 +1,87 @@
+# Charte graphique · Nocturne
+
+Style retenu pour RecallStats : **Nocturne**, sombre et minimaliste ([ADR 0004](../decisions/0004-style-graphique-nocturne.md)).
+Aperçu : [propositions-style.html#nocturne](propositions-style.html#nocturne).
+
+## Principes
+
+1. **Se faire oublier.** L'application est regardée du coin de l'œil, à côté d'un jeu sombre : fond sombre, peu de couleurs, pas d'effet lumineux.
+2. **Un seul accent.** Le violet sert à guider (action principale, filtre actif, courbe). Il n'est jamais décoratif.
+3. **Les chiffres d'abord.** Rang, LP et pourcentages sont les éléments les plus grands et les plus contrastés.
+4. **Des surfaces, pas des bordures.** Les blocs se distinguent par leur fond, pas par des traits.
+5. **Jamais la couleur seule.** Victoire et défaite sont toujours écrites (« V », « D », « Victoire », « Défaite ») en plus du vert et du rouge.
+
+## Couleurs
+
+Les noms de la colonne « Variable » sont ceux à utiliser dans le code (variables CSS).
+
+| Rôle | Variable | Valeur | Usage |
+|---|---|---|---|
+| Fond | `--color-bg` | `#0e1014` | fond de l'application |
+| Surface | `--color-surface` | `#16191f` | cartes, panneaux |
+| Surface 2 | `--color-surface-2` | `#1d2129` | éléments dans une carte : notes, champs, pistes de barres |
+| Texte | `--color-text` | `#e8eaf0` | texte principal, chiffres |
+| Texte secondaire | `--color-text-muted` | `#8b91a1` | libellés, dates, aides |
+| Accent | `--color-accent` | `#8b7bff` | action principale, filtre actif, courbe, focus |
+| Accent 2 | `--color-accent-2` | `#5eead4` | indicateur « Partie en cours », notes libres |
+| Victoire | `--color-win` | `#4ade80` | victoires, gains de LP |
+| Défaite | `--color-loss` | `#f87171` | défaites, pertes de LP, erreurs |
+
+Règles :
+
+- Le texte sur un bouton ou un filtre actif (fond accent) utilise la couleur de **fond** (`--color-bg`).
+- Pas d'autre couleur sans passer par cette charte (et la mettre à jour).
+- Le logo associe l'accent et l'accent 2 en dégradé ; c'est le seul dégradé autorisé.
+
+## Typographie
+
+Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-variant-numeric: tabular-nums` pour qu'ils restent alignés.
+
+| Usage | Taille | Graisse |
+|---|---|---|
+| Titre de page | 28 px | 700 |
+| Titre de carte | 15 px | 700 |
+| Libellé de section (en capitales, espacement 0,1 em) | 13 px | 600 |
+| Grand chiffre (pourcentage, rang) | 22 à 34 px | 700 |
+| Texte courant | 14 px | 400 |
+| Texte secondaire, dates | 12 px | 400 |
+
+## Formes et espacements
+
+| Élément | Valeur |
+|---|---|
+| Rayon des cartes, boutons, champs | `14px` (`--radius`) |
+| Rayon des filtres et des barres | arrondi complet (`999px`) |
+| Espacement de base | multiples de 4 px : 4, 8, 12, 16, 20, 24, 32 |
+| Marge intérieure d'une carte | 20 px |
+| Écart entre cartes | 16 px |
+| Ombre des cartes | `0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.25)` |
+| Bordures | aucune, sauf le contour de l'application |
+
+## Composants
+
+| Composant | Règles |
+|---|---|
+| **Bouton principal** | fond accent, texte couleur fond, graisse 600. Une seule action principale par écran ou par carte. |
+| **Bouton secondaire** | fond transparent, texte principal, contour discret. Pour « Ignorer », « Actualiser », « Annuler ». |
+| **Filtre** (période, file, affichage) | pastille arrondie ; active = fond accent, texte couleur fond. |
+| **Carte de rang** | libellé de file en capitales, emblème rond, rang en grand, LP en secondaire, puis « 40 V · 35 D · 53,3 % » et la barre victoires/défaites. « Non classé » en texte secondaire. |
+| **Tableau par rôle** | Top → Support, nombre de parties, barre accent, pourcentage aligné à droite ; « Aucune partie » en texte secondaire. |
+| **Courbe du rang** | ligne accent de 2,5 px, aire accent à 12 % d'opacité, points ronds, paliers sur l'axe ; infobulle sur fond surface 2. |
+| **Matchup** | deux portraits ronds de 84 px séparés par « VS » ; l'adversaire a un contour défaite. |
+| **Note** | fond surface 2, pastille de couleur à gauche (défaite, victoire ou accent 2 pour une note libre), entête « 11/12/2026 · Défaite » en texte secondaire. |
+| **Champ texte** | fond surface 2, compteur « 120 / 500 » en texte secondaire sous le champ, contour accent au focus. |
+| **Message d'erreur** | texte défaite, 12 px, sous l'élément concerné ou à côté du bouton (ex. « La mise à jour a échoué »). |
+| **Indicateur de partie** | pastille accent 2 suivie de « Partie en cours · Solo/Duo · Mid » en capitales. |
+
+## États et accessibilité
+
+- **Focus clavier** : contour de 2 px couleur accent, décalé de 1 px, sur tout élément interactif.
+- **Survol** : éclaircir légèrement la surface ; ne jamais changer la taille.
+- **Désactivé** : opacité 40 %, curseur par défaut.
+- **Contrastes** : le texte principal et le texte secondaire restent lisibles sur toutes les surfaces (ratio d'au moins 4,5:1).
+
+## Images
+
+- Portraits de champions, emblèmes de rang et icônes d'objets viennent de **Data Dragon** (Riot), dans des cadres ronds.
+- Aucun logo Riot ou League of Legends dans l'interface, et rien qui imite l'interface officielle du jeu.

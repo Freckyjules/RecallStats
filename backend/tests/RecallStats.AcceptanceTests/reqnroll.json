@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schemas.reqnroll.net/reqnroll-config-latest.json",
+  "language": {
+    "feature": "fr"
+  },
+  "runtime": {
+    "missingOrPendingStepsOutcome": "Ignore"
+  },
+  "formatters": {
+    "html": {
+      "outputFilePath": "living-doc/index.html"
+    }
+  }
+}

@@ -10,8 +10,8 @@ Par **fonctionnalité**, jamais par US ni par sprint :
 
 ```
 docs/features/
-├── recherche-joueur/
-│   └── recherche-joueur.feature
+├── compte-joueur/
+│   └── compte-joueur.feature
 ├── stats-joueur/
 │   └── stats-joueur.feature
 ├── partie-en-cours/
@@ -20,7 +20,7 @@ docs/features/
     └── notes-matchup.feature
 ```
 
-À éviter : `sprint-1/US-001.feature`, `tests-dev.feature`.
+À éviter : `sprint-1/US-1.1.feature`, `tests-dev.feature`.
 Une fonctionnalité par fichier, avec un nom explicite et stable.
 
 ## Écrire en français
@@ -52,13 +52,13 @@ Chaque fichier commence par cette ligne, qui indique à Gherkin (et plus tard à
 Fonctionnalité: Recherche d'un joueur
 
   Règle: Un joueur peut être trouvé avec un Riot ID valide
-    @US-001 @smoke
+    @US-1.1 @smoke
     Scénario: Trouver un joueur avec un Riot ID valide
       Étant donné que le Riot ID "Faker#KR1" existe
       Quand l'utilisateur recherche "Faker#KR1"
       Alors le rang et le pourcentage de victoires du joueur sont affichés
 
-    @US-001
+    @US-1.1
     Scénario: Refuser un Riot ID inconnu
       Étant donné que le Riot ID "Nobody#0000" n'existe pas
       Quand l'utilisateur recherche "Nobody#0000"
@@ -117,7 +117,7 @@ Plan du scénario: Refuser un Riot ID mal formé
 
 | Tag | Usage |
 |---|---|
-| `@US-001` | lie le scénario à la user story qui l'a demandé (**obligatoire**) |
+| `@US-1.1` | lie le scénario à la user story qui l'a demandé (**obligatoire**) |
 | `@smoke` | petit ensemble de scénarios essentiels, pour une confiance rapide |
 
 Un scénario peut porter plusieurs tags. Un nouveau tag doit être ajouté ici avant d'être utilisé.
@@ -126,7 +126,7 @@ Un scénario peut porter plusieurs tags. Un nouveau tag doit être ajouté ici a
 
 1. Confirmer la règle avec le métier.
 2. Modifier la fonctionnalité existante, pas en créer une nouvelle.
-3. Mettre à jour le tag `@US-xxx` et le backlog.
+3. Mettre à jour le tag `@US-X.Y` et le backlog.
 4. Relire.
 
 Voir aussi [Écrire une user story](ecrire-une-user-story.md).
