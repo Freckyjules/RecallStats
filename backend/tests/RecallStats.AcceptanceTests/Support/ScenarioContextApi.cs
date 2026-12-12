@@ -214,7 +214,7 @@ public class ScenarioContextApi : IDisposable
             response.EnsureSuccessStatusCode();
             progress = await response.Content.ReadFromJsonAsync<MatchSyncDto>(JsonOptions);
         }
-        while (progress is { Pending: > 0 });
+        while (progress is { Pending: > 0 } or { ItemsPending: > 0 });
     }
 
     /// <summary>Demande les stats par rôle, parties synchronisées ; garde le type de partie et la période choisis.</summary>

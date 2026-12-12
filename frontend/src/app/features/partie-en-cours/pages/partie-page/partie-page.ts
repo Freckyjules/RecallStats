@@ -5,6 +5,7 @@ import { JeuLocal } from '../../../../core/partie/jeu-local';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { Matchup } from '../../../../shared/ui/matchup/matchup';
+import { ObjetsMatchup } from '../../../../shared/ui/objets-matchup/objets-matchup';
 import { Portrait } from '../../../../shared/ui/portrait/portrait';
 import { ChoixAdversaire, ChoixAdversaireFait } from '../../components/choix-adversaire/choix-adversaire';
 import { NotesPartie } from '../../components/notes-partie/notes-partie';
@@ -13,7 +14,7 @@ import { AdversaireApi } from '../../services/adversaire';
 /** Écran « Partie en cours » : matchup contre l'adversaire de lane, ou raison pour laquelle aucun matchup n'est affiché. */
 @Component({
   selector: 'app-partie-page',
-  imports: [ChoixAdversaire, Matchup, NotesPartie, Portrait],
+  imports: [ChoixAdversaire, Matchup, NotesPartie, ObjetsMatchup, Portrait],
   templateUrl: './partie-page.html',
   styleUrl: './partie-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

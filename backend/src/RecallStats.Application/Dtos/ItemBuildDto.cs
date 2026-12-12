@@ -1,0 +1,47 @@
+namespace RecallStats.Application.Dtos;
+
+/// <summary>Enchaînement des trois premiers objets, avec sa fréquence et son résultat.</summary>
+public class ItemBuildDto
+{
+    private List<ItemDto> _items;
+    private int _games;
+    private double _pickRate;
+    private double _winRate;
+
+    /// <summary>Les trois objets, dans l'ordre d'achat.</summary>
+    public List<ItemDto> Items
+    {
+        get { return _items; }
+        set { _items = value; }
+    }
+
+    /// <summary>Nombre de parties concernées.</summary>
+    public int Games
+    {
+        get { return _games; }
+        set { _games = value; }
+    }
+
+    /// <summary>Part des parties, en pourcentage avec une décimale.</summary>
+    public double PickRate
+    {
+        get { return _pickRate; }
+        set { _pickRate = value; }
+    }
+
+    /// <summary>Victoires dans ces parties, en pourcentage avec une décimale.</summary>
+    public double WinRate
+    {
+        get { return _winRate; }
+        set { _winRate = value; }
+    }
+
+    /// <summary>Initialise un enchaînement vide.</summary>
+    public ItemBuildDto()
+    {
+        _items = new List<ItemDto>();
+        _games = 0;
+        _pickRate = 0;
+        _winRate = 0;
+    }
+}

@@ -2,6 +2,7 @@ using RecallStats.Application.Champions;
 using RecallStats.Application.Common;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
+using RecallStats.Application.Items;
 using RecallStats.Application.MatchupNotes;
 using RecallStats.Application.PlayerStats;
 using RecallStats.Application.TrackedAccounts;
@@ -17,16 +18,19 @@ public class MatchupService : IMatchupService
     private readonly IRequestedPlayer _requestedPlayer;
     private readonly IPlayedMatchRepository _matches;
     private readonly IChampionCatalog _champions;
+    private readonly IItemCatalog _items;
 
     /// <summary>Initialise le service avec le compte suivi, les parties locales et les champions.</summary>
     /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="matches">Les parties déjà lues.</param>
     /// <param name="champions">La liste des champions.</param>
-    public MatchupService(IRequestedPlayer requestedPlayer, IPlayedMatchRepository matches, IChampionCatalog champions)
+    /// <param name="items">Les objets du jeu.</param>
+    public MatchupService(IRequestedPlayer requestedPlayer, IPlayedMatchRepository matches, IChampionCatalog champions, IItemCatalog items)
     {
         _requestedPlayer = requestedPlayer;
         _matches = matches;
         _champions = champions;
+        _items = items;
     }
 
     /// <inheritdoc />
@@ -66,7 +70,8 @@ public class MatchupService : IMatchupService
             RoleLabel = RoleLabels.Of(role),
             Games = counted.Count,
             Wins = wins,
-            WinRate = PlayedMatches.WinRate(wins, counted.Count)
+            WinRate = PlayedMatches.WinRate(wins, counted.Count),
+            Items = MatchupItems.Describe(counted, await _items.GetAllAsync(ct))
         };
     }
 }

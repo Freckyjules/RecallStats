@@ -15,6 +15,7 @@ public class PlayedMatch
     private LaneRole? _role;
     private string _championName;
     private string _opponentChampionName;
+    private List<int>? _purchasedItems;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -86,6 +87,13 @@ public class PlayedMatch
         set { _opponentChampionName = value; }
     }
 
+    /// <summary>Identifiants des objets achetés, dans l'ordre et sans les achats annulés ; <c>null</c> tant que la chronologie de la partie n'est pas lue.</summary>
+    public List<int>? PurchasedItems
+    {
+        get { return _purchasedItems; }
+        set { _purchasedItems = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
     public PlayedMatch()
     {
@@ -99,5 +107,6 @@ public class PlayedMatch
         _role = null;
         _championName = string.Empty;
         _opponentChampionName = string.Empty;
+        _purchasedItems = null;
     }
 }

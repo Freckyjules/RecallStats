@@ -12,6 +12,7 @@ public class MatchupDto
     private int _games;
     private int _wins;
     private double _winRate;
+    private MatchupItemsDto _items;
 
     /// <summary>Champion du joueur.</summary>
     public ChampionDto Champion
@@ -62,6 +63,13 @@ public class MatchupDto
         set { _winRate = value; }
     }
 
+    /// <summary>Objets les plus joués sur ce matchup.</summary>
+    public MatchupItemsDto Items
+    {
+        get { return _items; }
+        set { _items = value; }
+    }
+
     /// <summary>Initialise un matchup vide.</summary>
     public MatchupDto()
     {
@@ -72,5 +80,6 @@ public class MatchupDto
         _games = 0;
         _wins = 0;
         _winRate = 0;
+        _items = new MatchupItemsDto();
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using RecallStats.Application.Common;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
+using RecallStats.Application.Items;
 using RecallStats.Application.PlayerStats;
 using RecallStats.Application.TrackedAccounts;
 using RecallStats.Domain.Entities;
@@ -82,7 +83,20 @@ public class MatchSyncService : IMatchSyncService
                 await _matches.AddRangeAsync(new List<PlayedMatch> { PlayedMatches.ToEntity(account.Puuid, match) }, ct);
             }
 
-            return new MatchSyncDto { Total = ids.Count, Pending = pending.Count - chunk.Count };
+            // Les objets demandent un appel de plus par partie : ils passent après les parties elles-mêmes, dans la même limite d'appels.
+            foreach (string id in await _matches.GetIdsWithoutItemsAsync(account.Puuid, ChunkSize - chunk.Count, ct))
+            {
+                IReadOnlyList<RiotItemEventDto> events = await _riot.GetItemEventsAsync(id, account.Puuid, account.Region, ct);
+                await _matches.SetPurchasedItemsAsync(account.Puuid, id, ItemPurchases.Kept(events), ct);
+            }
+
+            return new MatchSyncDto
+            {
+                Total = ids.Count,
+                Pending = pending.Count - chunk.Count,
+                ItemsTotal = await _matches.CountLaneMatchesAsync(account.Puuid, false, ct),
+                ItemsPending = await _matches.CountLaneMatchesAsync(account.Puuid, true, ct)
+            };
         }
         finally
         {

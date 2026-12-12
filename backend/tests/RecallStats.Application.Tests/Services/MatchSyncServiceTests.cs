@@ -85,4 +85,43 @@ public class MatchSyncServiceTests
         Assert.True(result.IsSuccess);
         return result.Value;
     }
+
+    /// <summary>Les objets passent après les parties, dans la même limite d'appels ; ni remake, ni partie sans adversaire, ni seconde lecture.</summary>
+    [Fact]
+    public async Task SyncNextAsync_ShouldReadItemsOnce_AfterMatches()
+    {
+        for (int i = 0; i < MatchSyncService.ChunkSize; i++)
+        {
+            AddLaneMatch($"lane_{i}", false);
+        }
+
+        AddLaneMatch("remake", true);
+        AddRiotMatches(1, MatchQueue.Flex);
+
+        MatchSyncDto first = await SyncAsync();
+        MatchSyncDto second = await SyncAsync();
+        MatchSyncDto third = await SyncAsync();
+        await SyncAsync();
+
+        Assert.Equal(2, first.Pending);
+        Assert.Equal(MatchSyncService.ChunkSize + 2, first.Total);
+        Assert.Equal((MatchSyncService.ChunkSize, 2), (second.ItemsTotal, second.ItemsPending));
+        Assert.Equal(0, third.ItemsPending);
+        Assert.Equal(MatchSyncService.ChunkSize, _riot.ItemsReadCount);
+        Assert.Equal(new List<int> { 3118 }, _matches.Matches.Single(m => m.MatchId == "lane_0").PurchasedItems);
+    }
+
+    private void AddLaneMatch(string id, bool isRemake)
+    {
+        _riot.Matches.Add(new RiotMatchDto
+        {
+            MatchId = id,
+            Queue = MatchQueue.SoloDuo,
+            GameEndAt = _time.GetUtcNow().AddHours(-1 - _riot.Matches.Count),
+            IsRemake = isRemake,
+            Role = LaneRole.Mid,
+            ChampionName = "Ahri",
+            OpponentChampionName = "Zed"
+        });
+    }
 }

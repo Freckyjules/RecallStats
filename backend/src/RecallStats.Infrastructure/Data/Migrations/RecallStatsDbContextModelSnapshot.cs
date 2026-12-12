@@ -95,6 +95,9 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
+                    b.PrimitiveCollection<string>("PurchasedItems")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Puuid")
                         .IsRequired()
                         .HasMaxLength(78)
