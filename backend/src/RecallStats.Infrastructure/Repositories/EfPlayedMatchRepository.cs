@@ -83,10 +83,41 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
     /// <inheritdoc />
     public async Task<IReadOnlyList<PlayedMatch>> GetRecentAsync(string puuid, int count, CancellationToken ct)
     {
-        return await _context.PlayedMatches.AsNoTracking()
-            .Where(m => m.Puuid == puuid && !m.IsRemake && m.Role != null && m.OpponentChampionName != string.Empty)
+        return await LaneMatches(puuid)
             .OrderByDescending(m => m.GameEndAt)
             .Take(count)
             .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct)
+    {
+        return await LaneMatches(puuid).CountAsync(m => !withoutItemsOnly || m.PurchasedItems == null, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> GetIdsWithoutItemsAsync(string puuid, int count, CancellationToken ct)
+    {
+        return await LaneMatches(puuid)
+            .Where(m => m.PurchasedItems == null)
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .Select(m => m.MatchId)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task SetPurchasedItemsAsync(string puuid, string matchId, IReadOnlyList<int> itemIds, CancellationToken ct)
+    {
+        PlayedMatch match = await _context.PlayedMatches.SingleAsync(m => m.Puuid == puuid && m.MatchId == matchId, ct);
+        match.PurchasedItems = itemIds.ToList();
+        await _context.SaveChangesAsync(ct);
+        _context.ChangeTracker.Clear();
+    }
+
+    private IQueryable<PlayedMatch> LaneMatches(string puuid)
+    {
+        return _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.Role != null && m.OpponentChampionName != string.Empty);
     }
 }
