@@ -1,0 +1,18 @@
+@if (roleInconnu()) {
+  <p class="question">Quel est ton rôle ?</p>
+  <app-filtres nom="Mon rôle" [options]="roles" [valeur]="role()" (choisir)="role.set($event)" />
+}
+<p class="question">Qui est ton adversaire ?</p>
+<div class="ennemis" role="group" aria-label="Champions ennemis">
+  @for (ennemi of ennemis(); track ennemi.id) {
+    <button
+      type="button"
+      [disabled]="roleInconnu() && role() === null"
+      [attr.aria-pressed]="ennemi.id === actuel()"
+      (click)="choisir.emit({ championId: ennemi.id, role: role() })"
+    >
+      <app-portrait [nom]="ennemi.name" [source]="ennemi.imageUrl" [taille]="56" [adverse]="ennemi.id === actuel()" />
+      <span>{{ ennemi.name }}</span>
+    </button>
+  }
+</div>

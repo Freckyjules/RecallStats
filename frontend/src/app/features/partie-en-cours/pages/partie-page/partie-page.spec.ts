@@ -7,7 +7,7 @@ import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { PartiePage } from './partie-page';
 
-const ATTENTE: LiveGame = { status: 'Waiting', champion: null, otherRiotId: null, notePrompt: null };
+const ATTENTE: LiveGame = { status: 'Waiting', champion: null, matchup: null, enemies: [], needsRole: false, otherRiotId: null, notePrompt: null };
 
 describe('PartiePage', () => {
   let fixture: ComponentFixture<PartiePage>;
@@ -38,6 +38,42 @@ describe('PartiePage', () => {
     await afficher(partie);
 
     expect(element().querySelector('h1')?.textContent).toContain(attendu);
+  });
+
+  it("affiche le matchup et permet de corriger l'adversaire", async () => {
+    const ahri = { id: 'Ahri', name: 'Ahri', imageUrl: '' };
+    const zed = { id: 'Zed', name: 'Zed', imageUrl: '' };
+    const garen = { id: 'Garen', name: 'Garen', imageUrl: '' };
+    const matchup = { champion: ahri, opponent: zed, role: 'Mid' as const, roleLabel: 'Mid', games: 5, wins: 3, winRate: 60 };
+    const partie: LiveGame = { ...ATTENTE, status: 'InGame', champion: ahri, matchup, enemies: [zed, garen] };
+    await afficher(partie);
+    expect(element().textContent).toContain('Ahri vs Zed');
+    expect(element().textContent).toContain('Mon historique : 5 parties, 60,0 %');
+
+    const bouton = (texte: string) => [...element().querySelectorAll('button')].find((b) => b.textContent?.includes(texte))!;
+    bouton("Changer d'adversaire").click();
+    await fixture.whenStable();
+    bouton('Garen').click();
+    const envoi = http.expectOne({ method: 'PUT', url: '/api/live-game/opponent' });
+    expect(envoi.request.body).toEqual({ championId: 'Garen', role: null });
+    envoi.flush({ ...partie, matchup: { ...matchup, opponent: garen, games: 0 } });
+    await fixture.whenStable();
+
+    expect(element().textContent).toContain('Ahri vs Garen');
+    expect(element().textContent).toContain('Premier matchup contre Garen');
+  });
+
+  it('demande mon rôle quand le jeu ne le donne pas', async () => {
+    const zed = { id: 'Zed', name: 'Zed', imageUrl: '' };
+    await afficher({ ...ATTENTE, status: 'InGame', champion: { id: 'Ahri', name: 'Ahri', imageUrl: '' }, enemies: [zed], needsRole: true });
+    const bouton = (texte: string) => [...element().querySelectorAll('button')].find((b) => b.textContent?.includes(texte))!;
+    expect(bouton('Zed').disabled).toBe(true);
+
+    bouton('Mid').click();
+    await fixture.whenStable();
+    bouton('Zed').click();
+
+    expect(http.expectOne('/api/live-game/opponent').request.body).toEqual({ championId: 'Zed', role: 'Mid' });
   });
 
   it('suit le compte qui joue sur le serveur du compte suivi', async () => {
