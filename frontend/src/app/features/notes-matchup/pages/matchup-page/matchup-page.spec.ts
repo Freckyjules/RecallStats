@@ -1,0 +1,58 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LiveMatchup } from '../../../../core/partie/live-game';
+import { MatchupNote } from '../../models/note';
+import { MatchupPage } from './matchup-page';
+
+const champion = (id: string) => ({ id, name: id, imageUrl: '' });
+const MATCHUP: LiveMatchup = { champion: champion('Ahri'), opponent: champion('Zed'), role: 'Mid', roleLabel: 'Mid', games: 5, wins: 3, winRate: 60 };
+const NOTE: MatchupNote = { id: 1, heading: '12/12/2026 · Note libre', win: null, text: 'Jouer safe avant son niveau 6' };
+
+describe('MatchupPage', () => {
+  let fixture: ComponentFixture<MatchupPage>;
+  let http: HttpTestingController;
+  const element = () => fixture.nativeElement as HTMLElement;
+  const notes = () => http.expectOne((r) => r.method === 'GET' && r.url === '/api/matchup-notes');
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [MatchupPage], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(MatchupPage);
+    fixture.componentRef.setInput('championId', 'Ahri');
+    fixture.componentRef.setInput('opponentId', 'Zed');
+    fixture.componentRef.setInput('role', 'Mid');
+    fixture.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  it("affiche l'historique et ajoute une note libre", async () => {
+    http.expectOne((r) => r.url === '/api/matchups' && r.params.get('role') === 'Mid').flush(MATCHUP);
+    notes().flush([]);
+    await fixture.whenStable();
+    expect(element().textContent).toContain('Mon historique : 5 parties, 60,0 %');
+    expect(element().textContent).toContain('Aucune note sur ce matchup');
+
+    const zone = element().querySelector('textarea')!;
+    zone.value = NOTE.text;
+    zone.dispatchEvent(new Event('input'));
+    element().querySelector('form')!.dispatchEvent(new Event('submit'));
+    const envoi = http.expectOne({ method: 'POST', url: '/api/matchup-notes/free' });
+    expect(envoi.request.body).toEqual({ championId: 'Ahri', opponentId: 'Zed', role: 'Mid', text: NOTE.text });
+    envoi.flush(NOTE);
+    notes().flush([NOTE]);
+    await fixture.whenStable();
+
+    expect(element().textContent).toContain('12/12/2026 · Note libre');
+    expect(element().querySelector('textarea')!.value).toBe('');
+  });
+
+  it('signale un matchup introuvable', async () => {
+    http.expectOne((r) => r.url === '/api/matchups').flush({ code: 'Matchup.UnknownChampion' }, { status: 400, statusText: 'Bad Request' });
+    notes().flush([]);
+    await fixture.whenStable();
+
+    expect(element().textContent).toContain('Matchup introuvable');
+  });
+});

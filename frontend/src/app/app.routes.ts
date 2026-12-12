@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'matchup/:championId/:opponentId/:role',
+    loadComponent: () => import('./features/notes-matchup/pages/matchup-page/matchup-page').then((m) => m.MatchupPage),
+    title: 'Matchup · RecallStats',
+  },
+  {
     path: 'partie-en-cours',
     loadChildren: () => import('./features/partie-en-cours/partie-en-cours.routes').then((m) => m.routes),
   },

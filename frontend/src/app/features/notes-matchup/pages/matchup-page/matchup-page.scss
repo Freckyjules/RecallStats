@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 880px;
+  margin: 48px auto 0;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+.notes {
+  display: block;
+  margin-top: 20px;
+}
+
+.vide {
+  margin: 20px 0 4px;
+  color: var(--color-text-muted);
+}
