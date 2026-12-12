@@ -13,11 +13,14 @@ namespace RecallStats.Application.Services;
 /// <summary>Cas d'usage de la partie en cours : détection au lancement, changement de compte, fin de partie.</summary>
 public class LiveGameService : ILiveGameService
 {
+    private const int RecentNotesCount = 3;
+
     private readonly ITrackedAccountRepository _trackedAccounts;
     private readonly ILiveClient _liveClient;
     private readonly IChampionCatalog _champions;
     private readonly IMatchupService _matchups;
     private readonly IPlayedMatchRepository _matches;
+    private readonly IMatchupNoteRepository _notes;
     private readonly LiveGameTracker _tracker;
     private readonly TimeProvider _timeProvider;
 
@@ -27,6 +30,7 @@ public class LiveGameService : ILiveGameService
     /// <param name="champions">La liste des champions.</param>
     /// <param name="matchups">La description des matchups.</param>
     /// <param name="matches">Les parties déjà lues, où retrouver celle qui vient de se terminer.</param>
+    /// <param name="notes">Les notes de matchup.</param>
     /// <param name="tracker">La mémoire partagée de la partie.</param>
     /// <param name="timeProvider">L'horloge.</param>
     public LiveGameService(
@@ -35,6 +39,7 @@ public class LiveGameService : ILiveGameService
         IChampionCatalog champions,
         IMatchupService matchups,
         IPlayedMatchRepository matches,
+        IMatchupNoteRepository notes,
         LiveGameTracker tracker,
         TimeProvider timeProvider)
     {
@@ -43,6 +48,7 @@ public class LiveGameService : ILiveGameService
         _champions = champions;
         _matchups = matchups;
         _matches = matches;
+        _notes = notes;
         _tracker = tracker;
         _timeProvider = timeProvider;
     }
@@ -143,6 +149,9 @@ public class LiveGameService : ILiveGameService
         if (opponentId is not null && game.Role is LaneRole role)
         {
             dto.Matchup = await _matchups.DescribeAsync(game.Puuid, game.ChampionId, opponentId, role, ct);
+            IReadOnlyList<MatchupNote> notes = await _notes.GetMatchupAsync(game.Puuid, game.ChampionId, opponentId, role, ct);
+            dto.NotesCount = notes.Count;
+            dto.RecentNotes = notes.Take(RecentNotesCount).Select(n => NoteTexts.ToLiveDto(n, _timeProvider)).ToList();
         }
 
         return dto;

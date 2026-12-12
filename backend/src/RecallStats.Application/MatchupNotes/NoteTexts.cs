@@ -27,8 +27,22 @@ public static class NoteTexts
     /// <returns>La note avec son entête, ex. « 11/12/2026 · Défaite ».</returns>
     public static MatchupNoteDto ToDto(MatchupNote note, TimeProvider timeProvider)
     {
+        return new MatchupNoteDto { Id = note.Id, Heading = Heading(note, timeProvider), Win = note.Win, Text = note.Text };
+    }
+
+    /// <summary>Prépare une note pour l'écran de la partie en cours, en lecture seule.</summary>
+    /// <param name="note">La note.</param>
+    /// <param name="timeProvider">Le fuseau du joueur.</param>
+    /// <returns>La note avec son entête, sans identifiant.</returns>
+    public static LiveNoteDto ToLiveDto(MatchupNote note, TimeProvider timeProvider)
+    {
+        return new LiveNoteDto { Heading = Heading(note, timeProvider), Win = note.Win, Text = note.Text };
+    }
+
+    private static string Heading(MatchupNote note, TimeProvider timeProvider)
+    {
         string date = StatsPeriodRange.LocalDate(note.OccurredAt, timeProvider).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
         string origin = note.Win == true ? "Victoire" : "Défaite";
-        return new MatchupNoteDto { Id = note.Id, Heading = $"{date} · {origin}", Win = note.Win, Text = note.Text };
+        return $"{date} · {origin}";
     }
 }

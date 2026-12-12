@@ -11,6 +11,8 @@ public class LiveGameDto
     private MatchupDto? _matchup;
     private List<ChampionDto> _enemies;
     private bool _needsRole;
+    private List<LiveNoteDto> _recentNotes;
+    private int _notesCount;
     private NotePromptDto? _notePrompt;
 
     /// <summary>Situation, qui décide de l'écran affiché.</summary>
@@ -48,6 +50,20 @@ public class LiveGameDto
         set { _needsRole = value; }
     }
 
+    /// <summary>Les notes les plus récentes sur ce matchup, trois au plus ; vide sans matchup.</summary>
+    public List<LiveNoteDto> RecentNotes
+    {
+        get { return _recentNotes; }
+        set { _recentNotes = value; }
+    }
+
+    /// <summary>Nombre total de notes sur ce matchup ; au-delà des notes affichées, les autres restent accessibles.</summary>
+    public int NotesCount
+    {
+        get { return _notesCount; }
+        set { _notesCount = value; }
+    }
+
     /// <summary>Riot ID qui joue la partie, quand ce n'est pas le compte suivi.</summary>
     public string? OtherRiotId
     {
@@ -71,6 +87,8 @@ public class LiveGameDto
         _matchup = null;
         _enemies = new List<ChampionDto>();
         _needsRole = false;
+        _recentNotes = new List<LiveNoteDto>();
+        _notesCount = 0;
         _notePrompt = null;
     }
 }
