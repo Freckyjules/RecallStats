@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using RecallStats.Api.BackgroundTasks;
 using RecallStats.Api.ExceptionHandling;
 using RecallStats.Application.Interfaces;
 using RecallStats.Application.LiveGame;
@@ -34,6 +35,11 @@ builder.Services.AddOptions<SeasonOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<SeasonOptions>, SeasonOptionsValidator>();
 
+builder.Services.AddOptions<RankSurveyOptions>()
+    .Bind(builder.Configuration.GetSection(RankSurveyOptions.SectionName))
+    .ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<RankSurveyOptions>, RankSurveyOptionsValidator>();
+
 builder.Services.AddDbContext<RecallStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("RecallStats")));
 
@@ -50,6 +56,7 @@ builder.Services.AddScoped<IMatchupNoteRepository, EfMatchupNoteRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
+builder.Services.AddScoped<IRankSurveyService, RankSurveyService>();
 builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
 builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
 builder.Services.AddScoped<IMatchupService, MatchupService>();
@@ -63,6 +70,8 @@ builder.Services.AddHttpClient(DataDragonChampionCatalog.HttpClientName, client 
     client.BaseAddress = new Uri("https://ddragon.leagueoflegends.com/");
     client.Timeout = TimeSpan.FromSeconds(10);
 });
+
+builder.Services.AddHostedService<RankSurveyWorker>();
 
 WebApplication app = builder.Build();
 
