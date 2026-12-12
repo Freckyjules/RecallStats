@@ -79,4 +79,14 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
             .OrderByDescending(m => m.GameEndAt)
             .ToListAsync(ct);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetRecentAsync(string puuid, int count, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.Role != null && m.OpponentChampionName != string.Empty)
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToListAsync(ct);
+    }
 }

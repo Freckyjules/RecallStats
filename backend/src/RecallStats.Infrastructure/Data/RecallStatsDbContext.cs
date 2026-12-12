@@ -18,6 +18,9 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Historique du rang relevé par l'application.</summary>
     public DbSet<RankSnapshot> RankSnapshots => Set<RankSnapshot>();
 
+    /// <summary>Notes personnelles de matchup.</summary>
+    public DbSet<MatchupNote> MatchupNotes => Set<MatchupNote>();
+
     /// <summary>Initialise le contexte avec ses options (chaîne de connexion, fournisseur).</summary>
     /// <param name="options">Les options du contexte.</param>
     public RecallStatsDbContext(DbContextOptions<RecallStatsDbContext> options)
