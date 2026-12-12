@@ -1,10 +1,15 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** En-tête de l'application : logo et nom. */
+/** En-tête de l'application : logo, nom et navigation. */
 @Component({
   selector: 'app-en-tete',
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './en-tete.html',
   styleUrl: './en-tete.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class EnTete {}
+export class EnTete {
+  /** Une partie est ouverte dans le jeu : le lien porte une pastille. */
+  readonly enJeu = input(false);
+}

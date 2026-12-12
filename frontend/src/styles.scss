@@ -158,3 +158,25 @@ textarea {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// Indicateur de partie : pastille accent 2, suivie d'un texte en capitales.
+.pastille {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+}
+
+.indicateur {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}

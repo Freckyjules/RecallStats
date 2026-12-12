@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  max-width: 880px;
+  margin: 24px auto -24px;
+}
+
+.proposition {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.texte {
+  flex: 1;
+
+  h2 {
+    font-size: 15px;
+  }
+
+  p {
+    margin: 2px 0 0;
+  }
+}
