@@ -42,7 +42,12 @@ public static class NoteTexts
     private static string Heading(MatchupNote note, TimeProvider timeProvider)
     {
         string date = StatsPeriodRange.LocalDate(note.OccurredAt, timeProvider).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-        string origin = note.Win == true ? "Victoire" : "Défaite";
+        string origin = note.Win switch
+        {
+            true => "Victoire",
+            false => "Défaite",
+            null => "Note libre"
+        };
         return $"{date} · {origin}";
     }
 }

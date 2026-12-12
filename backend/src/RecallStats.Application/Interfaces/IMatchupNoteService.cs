@@ -18,6 +18,12 @@ public interface IMatchupNoteService
     /// <returns>La note enregistrée, ou une erreur (texte vide, partie inconnue, note déjà écrite).</returns>
     Task<Result<MatchupNoteDto>> AddForMatchAsync(AddMatchNoteRequestDto request, CancellationToken ct);
 
+    /// <summary>Écrit une note libre sur un matchup, datée du moment présent.</summary>
+    /// <param name="request">Le matchup, le rôle et le texte.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>La note enregistrée, ou une erreur (texte vide, champion inconnu).</returns>
+    Task<Result<MatchupNoteDto>> AddFreeAsync(AddFreeNoteRequestDto request, CancellationToken ct);
+
     /// <summary>Remplace le texte d'une note.</summary>
     /// <param name="id">La note.</param>
     /// <param name="request">Le nouveau texte.</param>

@@ -24,6 +24,11 @@ export class NotesApi {
     return this.http.post<MatchupNote>(this.url, { matchId: partie.matchId, opponentId: partie.opponent.id, text });
   }
 
+  /** Écrit une note libre, datée du jour. */
+  ecrireLibre(matchup: MatchupRef, text: string): Observable<MatchupNote> {
+    return this.http.post<MatchupNote>(`${this.url}/free`, { ...matchup, text });
+  }
+
   /** Remplace le texte d'une note. */
   modifier(id: number, text: string): Observable<MatchupNote> {
     return this.http.put<MatchupNote>(`${this.url}/${id}`, { text });

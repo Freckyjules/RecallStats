@@ -1,0 +1,10 @@
+<section class="carte" aria-label="Préparer un matchup">
+  <div class="entete-carte"><h2>Préparer un matchup</h2></div>
+  <form (submit)="ouvrir($event)">
+    <app-recherche-champion libelle="Mon champion" (choisir)="champion.set($event)" />
+    <span class="vs" aria-hidden="true">VS</span>
+    <app-recherche-champion libelle="Adversaire" (choisir)="adversaire.set($event)" />
+    <app-filtres nom="Rôle" [options]="roles" [valeur]="role()" (choisir)="role.set($event)" />
+    <button type="submit" class="bouton-principal" [disabled]="!complet()">Ouvrir le matchup</button>
+  </form>
+</section>

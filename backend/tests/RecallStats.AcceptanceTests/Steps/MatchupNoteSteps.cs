@@ -88,7 +88,9 @@ public class MatchupNoteSteps
         {
             if (row["résultat"] == "Note libre")
             {
-                throw new PendingStepException();
+                _context.AdvanceTo(Noon(row["date"]));
+                await WriteFreeNoteAsync(matchup, role, row["note"]);
+                continue;
             }
 
             await WritePastNoteAsync(Noon(row["date"]), row["résultat"] == "Victoire", matchup, role, row["note"]);
@@ -293,6 +295,20 @@ public class MatchupNoteSteps
     [Then("la note {string} n'est plus affichée")]
     public void ThenNoteIsNotDisplayed(string text) => Assert.DoesNotContain(_state.Displayed, n => n.Text == text);
 
+    /// <summary>Écrit une note libre, datée du moment présent.</summary>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="text">Le texte.</param>
+    public async Task WriteFreeNoteAsync(string matchup, string role, string text)
+    {
+        string[] champions = matchup.Split(" vs ");
+        AddFreeNoteRequestDto request = new AddFreeNoteRequestDto { ChampionId = champions[0], OpponentId = champions[1], Role = RankParser.Role(role), Text = text };
+        _context.LastResponse = await _context.Client.PostAsJsonAsync($"{NotesUrl}/free", request, ScenarioContextApi.JsonOptions);
+        await RememberAsync();
+        _state.LastMatchup = matchup;
+        _state.LastRole = role;
+    }
+
     private async Task PlayLiveGameAsync(string riotId, string mode, string champion, string opponent, string role, bool win)
     {
         _context.Live.Game = LiveGames.Start(riotId, mode, champion, RankParser.Role(role));
@@ -326,6 +342,11 @@ public class MatchupNoteSteps
     {
         AddMatchNoteRequestDto request = new AddMatchNoteRequestDto { MatchId = game.MatchId, OpponentId = game.Opponent.Id, Text = text };
         _context.LastResponse = await _context.Client.PostAsJsonAsync(NotesUrl, request);
+        await RememberAsync();
+    }
+
+    private async Task RememberAsync()
+    {
         if (_context.LastResponse.IsSuccessStatusCode)
         {
             MatchupNoteDto note = await _context.ReadLastAsync<MatchupNoteDto>();

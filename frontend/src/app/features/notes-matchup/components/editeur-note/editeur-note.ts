@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, linkedSignal, output, viewChild } from '@angular/core';
 import { LONGUEUR_MAX } from '../../models/note';
 
 /** Saisie d'une note : 500 caractères au plus, compteur visible ; n'appelle pas l'API. */
@@ -25,9 +25,18 @@ export class EditeurNote {
   /** Le joueur renonce. */
   readonly annuler = output<void>();
 
+  private readonly zone = viewChild.required<ElementRef<HTMLTextAreaElement>>('zone');
   protected readonly max = LONGUEUR_MAX;
   protected readonly texte = linkedSignal(() => this.initial());
   protected readonly vide = computed(() => this.texte().trim() === '');
+
+  /** Efface la saisie, une fois la note enregistrée ailleurs. */
+  vider(): void {
+    this.texte.set('');
+
+    // Si rien n'a été redessiné depuis la frappe, Angular ne voit pas de différence à appliquer au champ.
+    this.zone().nativeElement.value = '';
+  }
 
   protected saisir(evenement: Event): void {
     const zone = evenement.target as HTMLTextAreaElement;

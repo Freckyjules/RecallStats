@@ -21,6 +21,10 @@ public static class MatchupNoteErrors
     public static readonly Error UnknownMatchup =
         Error.Validation("MatchupNote.UnknownMatchup", "L'adversaire de cette partie est inconnu");
 
+    /// <summary>Un des deux champions n'existe pas.</summary>
+    public static readonly Error UnknownChampion =
+        Error.Validation("Matchup.UnknownChampion", "Ce champion n'existe pas");
+
     /// <summary>La partie a déjà sa note.</summary>
     public static readonly Error AlreadyWritten =
         Error.Conflict("MatchupNote.AlreadyWritten", "Cette partie a déjà une note");

@@ -1,0 +1,36 @@
+<label class="libelle-section" [attr.for]="id">{{ libelle() }}</label>
+<input
+  class="champ"
+  type="text"
+  role="combobox"
+  autocomplete="off"
+  spellcheck="false"
+  placeholder="Nom du champion"
+  aria-autocomplete="list"
+  [id]="id"
+  [value]="texte()"
+  [attr.aria-expanded]="visible()"
+  [attr.aria-controls]="id + '-liste'"
+  [attr.aria-activedescendant]="visible() ? id + '-' + active() : null"
+  (input)="saisir($event)"
+  (keydown)="naviguer($event)"
+  (blur)="ouverte.set(false)"
+/>
+@if (visible()) {
+  <ul role="listbox" [id]="id + '-liste'" [attr.aria-label]="libelle()">
+    @for (champion of propositions(); track champion.id) {
+      <!-- mousedown passe avant la perte de focus du champ, qui ferme la liste. -->
+      <li
+        role="option"
+        [id]="id + '-' + $index"
+        [class.active]="active() === $index"
+        [attr.aria-selected]="active() === $index"
+        (mousedown)="retenir(champion); $event.preventDefault()"
+        (mouseenter)="active.set($index)"
+      >
+        <app-portrait [nom]="champion.name" [source]="champion.imageUrl" [taille]="28" />
+        {{ champion.name }}
+      </li>
+    }
+  </ul>
+}

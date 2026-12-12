@@ -8,7 +8,7 @@
             <app-portrait [nom]="partie.champion.name" [source]="partie.champion.imageUrl" [taille]="36" />
             <app-portrait [nom]="partie.opponent.name" [source]="partie.opponent.imageUrl" [taille]="36" />
             <div class="description">
-              <strong>{{ partie.champion.name }} vs {{ partie.opponent.name }}</strong>
+              <a [routerLink]="['/matchup', partie.champion.id, partie.opponent.id, partie.role]">{{ partie.champion.name }} vs {{ partie.opponent.name }}</a>
               <span class="texte-aide num">{{ dateFrancaise(partie.date) }} · {{ partie.queueLabel }} · {{ partie.roleLabel }}</span>
             </div>
             <span class="resultat" [class.victoire]="partie.win" [class.defaite]="!partie.win">{{ partie.win ? 'Victoire' : 'Défaite' }}</span>

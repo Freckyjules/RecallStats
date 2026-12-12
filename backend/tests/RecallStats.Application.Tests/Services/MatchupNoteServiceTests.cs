@@ -82,6 +82,30 @@ public class MatchupNoteServiceTests
         Assert.Equal(500, result.Value.Text.Length);
     }
 
+    /// <summary>Une note libre est datée du jour, sans partie, et un matchup peut en avoir plusieurs.</summary>
+    [Fact]
+    public async Task AddFreeAsync_ShouldDateNoteToday_AndAllowSeveral()
+    {
+        AddFreeNoteRequestDto request = new AddFreeNoteRequestDto { ChampionId = "Ahri", OpponentId = "Ahri", Role = LaneRole.Mid, Text = "miroir" };
+
+        Result<MatchupNoteDto> first = await _service.AddFreeAsync(request, CancellationToken.None);
+        Result<MatchupNoteDto> second = await _service.AddFreeAsync(request, CancellationToken.None);
+
+        Assert.Equal("12/12/2026 · Note libre", first.Value.Heading);
+        Assert.True(second.IsSuccess);
+    }
+
+    /// <summary>Une note libre vide ou sur un champion inexistant est refusée.</summary>
+    [Fact]
+    public async Task AddFreeAsync_ShouldRefuse_WhenEmptyOrChampionIsUnknown()
+    {
+        Result<MatchupNoteDto> empty = await _service.AddFreeAsync(new AddFreeNoteRequestDto { ChampionId = "Ahri", OpponentId = "Zed", Text = " " }, CancellationToken.None);
+        Result<MatchupNoteDto> unknown = await _service.AddFreeAsync(new AddFreeNoteRequestDto { ChampionId = "Ahri", OpponentId = "Personne", Text = "note" }, CancellationToken.None);
+
+        Assert.Equal(MatchupNoteErrors.Empty, empty.Error);
+        Assert.Equal(MatchupNoteErrors.UnknownChampion, unknown.Error);
+    }
+
     /// <summary>Vider une note en la modifiant la laisse intacte.</summary>
     [Fact]
     public async Task EditAsync_ShouldKeepNote_WhenNewTextIsEmpty()

@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   'MatchupNote.NotFound': "Cette note n'existe plus",
   'MatchupNote.MatchNotFound': "Cette partie n'est pas encore connue de l'application",
   'MatchupNote.UnknownMatchup': "L'adversaire de cette partie est inconnu",
+  'Matchup.UnknownChampion': "Ce champion n'existe pas",
   'MatchupNote.AlreadyWritten': 'Cette partie a déjà une note',
 };
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
@@ -13,7 +14,7 @@ import { ListeNotes } from '../liste-notes/liste-notes';
 /** Dernières parties du compte suivi : écrire, relire ou corriger la note de chacune. */
 @Component({
   selector: 'app-dernieres-parties',
-  imports: [EditeurNote, ListeNotes, Portrait],
+  imports: [EditeurNote, ListeNotes, Portrait, RouterLink],
   templateUrl: './dernieres-parties.html',
   styleUrl: './dernieres-parties.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

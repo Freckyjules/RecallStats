@@ -42,7 +42,7 @@ Conventions : skill `angular-architecture` et [charte Nocturne](../design/charte
 1. Le code va dans la feature de l'épique (`features/stats-joueur/` pour EPIC-01) : `models/` (types de l'API), `services/` (appels HTTP seulement), `components/`, `pages/`.
 2. **Réutiliser avant d'écrire** :
    - les styles de la charte dans `styles.scss` (`carte`, `bouton-principal`, `bouton-secondaire`, `libelle-section`, `champ`, `message-erreur`, `texte-aide`) ;
-   - les briques de `shared/` (`ui/filtres`, `format/`).
+   - les briques de `shared/` (`ui/filtres`, `ui/matchup`, `ui/note`, `ui/portrait`, `format/`).
    Tout élément d'affichage qui servira ailleurs va dans `shared/`.
 3. Les messages d'erreur sont choisis d'après le `code` (`services/messages-erreur.ts`).
 4. Pour un graphique : skill `dataviz` (forme, couleur validée, survol, accessibilité, puis capture d'écran pour vérifier).
@@ -79,3 +79,6 @@ Une US est **Fait** quand ses scénarios sont écrits et relus, le code est fait
 | Une étape Gherkin avec des parenthèses ne se relie pas | dans une expression Cucumber, `(s)` veut dire « s facultatif » : utiliser une expression régulière |
 | Une donnée datée de « maintenant » sort d'une période | les fins d'intervalle sont exclues : prévoir une marge |
 | Riot renvoie les parties de la plus récente à la plus ancienne | les faux Riot doivent faire de même |
+| Un scénario d'une autre US passe au vert sans avoir été codé | une étape partagée l'interprète mal : lever `PendingStepException` pour le cas non géré, jamais laisser un faux vert |
+| Tester la partie en cours sans lancer de partie | un petit serveur HTTPS local sur le port 2999, avec un certificat auto-signé, suffit à jouer le rôle du jeu ; l'arrêter ensuite, sinon le vrai jeu ne peut pas ouvrir son API |
+| Riot ne liste pas toute la saison | `match-v5` oublie les parties les plus anciennes : ne pas s'attendre à retrouver le total de `league-v4` |
