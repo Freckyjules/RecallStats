@@ -25,6 +25,32 @@ public static class LiveGames
         return game;
     }
 
+    /// <summary>Complète l'équipe ennemie : cinq champions, un par rôle.</summary>
+    /// <param name="game">La partie.</param>
+    public static void AddEnemies(LiveClientGameDto game)
+    {
+        (string Champion, LaneRole Role)[] enemies =
+        {
+            ("Garen", LaneRole.Top), ("LeeSin", LaneRole.Jungle), ("Zed", LaneRole.Mid), ("Caitlyn", LaneRole.Adc), ("Leona", LaneRole.Support)
+        };
+        foreach ((string champion, LaneRole role) in enemies)
+        {
+            game.Players.Add(new LiveClientPlayerDto { RiotId = $"Ennemi{role}#EUW", ChampionId = champion, Team = EnemyTeam, Role = role });
+        }
+    }
+
+    /// <summary>Place un champion ennemi à un rôle.</summary>
+    /// <param name="game">La partie.</param>
+    /// <param name="champion">Le champion.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="riotId">Le compte qui le joue, si le scénario le donne.</param>
+    public static void SetEnemy(LiveClientGameDto game, string champion, LaneRole role, string? riotId = null)
+    {
+        LiveClientPlayerDto enemy = game.Players.Single(p => p.Team == EnemyTeam && p.Role == role);
+        enemy.ChampionId = champion;
+        enemy.RiotId = riotId ?? enemy.RiotId;
+    }
+
     // En jeu, les files classées et normales ont toutes le même mode.
     private static string Mode(string label)
     {
