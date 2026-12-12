@@ -45,6 +45,13 @@ export class SuiviPartie {
     });
   }
 
+  /** Le compte affiché a changé : la partie de l'ancien est oubliée, celle du nouveau est demandée. */
+  relancer(): void {
+    this.arreter();
+    this.partie.set(null);
+    this.demarrer();
+  }
+
   /** Arrête de regarder. */
   arreter(): void {
     this.regard?.unsubscribe();

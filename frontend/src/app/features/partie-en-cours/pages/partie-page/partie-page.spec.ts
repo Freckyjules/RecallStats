@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { CompteAffiche } from '../../../../core/compte/compte-affiche';
 import { LiveGame } from '../../../../core/partie/live-game';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
@@ -28,6 +29,7 @@ describe('PartiePage', () => {
   afterEach(() => {
     TestBed.inject(SuiviPartie).arreter();
     TestBed.inject(SynchroParties).arreter();
+    localStorage.clear();
   });
 
   it.each([
@@ -83,15 +85,16 @@ describe('PartiePage', () => {
   });
 
   it('suit le compte qui joue sur le serveur du compte suivi', async () => {
+    TestBed.inject(CompteAffiche).choisir({ riotId: 'Zephyr#EUW', region: 'EUW' });
     await afficher({ ...ATTENTE, status: 'OtherAccount', otherRiotId: 'Nova#EUW' });
     expect(element().textContent).toContain('Cette partie est jouée avec un autre compte que le compte suivi');
 
     element().querySelector('button')!.click();
-    http.expectOne({ method: 'GET', url: '/api/tracked-account' }).flush({ region: 'EUW' });
     const envoi = http.expectOne({ method: 'PUT', url: '/api/tracked-account' });
 
     expect(envoi.request.body).toEqual({ riotId: 'Nova#EUW', region: 'EUW' });
-    envoi.flush({});
+    envoi.flush({ riotId: 'Nova#EUW', region: 'EUW' });
     http.expectOne('/api/live-game');
+    expect(TestBed.inject(CompteAffiche).joueur()?.riotId).toBe('Nova#EUW');
   });
 });

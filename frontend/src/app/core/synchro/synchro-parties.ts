@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 
 /** Avancement de la lecture des parties de la saison (`POST /api/match-sync`). */
 export interface MatchSync {
@@ -17,6 +18,7 @@ export const DELAI_VEILLE_MS = 2 * 60_000;
 export class SynchroParties {
   private readonly http = inject(HttpClient);
   private minuterie: ReturnType<typeof setTimeout> | undefined;
+  private lecture: Subscription | undefined;
 
   /** Dernier avancement connu. */
   readonly avancement = signal<MatchSync | null>(null);
@@ -34,7 +36,7 @@ export class SynchroParties {
     clearTimeout(this.minuterie);
     const restaient = this.avancement()?.pending ?? -1;
     const total = this.avancement()?.total ?? -1;
-    this.http.post<MatchSync>('/api/match-sync', null).subscribe({
+    this.lecture = this.http.post<MatchSync>('/api/match-sync', null).subscribe({
       next: (avancement) => {
         this.avancement.set(avancement);
         if (avancement.pending !== restaient || avancement.total !== total) {
@@ -49,6 +51,7 @@ export class SynchroParties {
 
   /** Le compte suivi a changé : on oublie l'avancement de l'ancien, et les écrans se rechargent. */
   relancer(): void {
+    this.lecture?.unsubscribe();
     this.avancement.set(null);
     this.demarrer();
   }

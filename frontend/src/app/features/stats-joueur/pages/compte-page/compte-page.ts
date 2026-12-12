@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
+import { CompteAffiche } from '../../../../core/compte/compte-affiche';
+import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { FormulaireCompte } from '../../components/formulaire-compte/formulaire-compte';
 import { JoueursSuivis } from '../../components/joueurs-suivis/joueurs-suivis';
@@ -10,7 +12,7 @@ import { CODE_AUCUN_COMPTE, messagePour } from '../../services/messages-erreur';
 
 type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
 
-/** Écran du compte suivi : demande le Riot ID tant qu'aucun compte n'est suivi, sinon affiche le compte. */
+/** Écran du compte suivi : demande le Riot ID tant qu'aucun compte n'est choisi sur cet appareil, sinon affiche le compte. */
 @Component({
   selector: 'app-compte-page',
   imports: [FormulaireCompte, JoueursSuivis, Statistiques],
@@ -20,6 +22,8 @@ type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
 })
 export class ComptePage implements OnInit {
   private readonly compteSuivi = inject(CompteSuivi);
+  private readonly compteAffiche = inject(CompteAffiche);
+  private readonly suivi = inject(SuiviPartie);
   private readonly synchro = inject(SynchroParties);
 
   protected readonly etat = signal<Etat>('chargement');
@@ -39,6 +43,10 @@ export class ComptePage implements OnInit {
     this.compteSuivi.serveurs().subscribe({
       next: (serveurs) => {
         this.serveurs.set(serveurs);
+        if (!this.compteAffiche.joueur()) {
+          this.ouvrirFormulaire();
+          return;
+        }
         this.compteSuivi.lire().subscribe({
           next: (compte) => this.afficherCompte(compte),
           error: (e) => {
@@ -61,9 +69,13 @@ export class ComptePage implements OnInit {
     this.compteSuivi.declarer(demande).subscribe({
       next: (compte) => {
         this.enCours.set(false);
+
+        // Retenu avant l'affichage : les écrans du compte demandent aussitôt ses données.
+        this.compteAffiche.choisir(compte);
         this.afficherCompte(compte);
 
         // Nouveau compte : ses parties se lisent tout de suite, sans attendre la prochaine vérification.
+        this.suivi.relancer();
         this.synchro.relancer();
       },
       error: (e) => {
