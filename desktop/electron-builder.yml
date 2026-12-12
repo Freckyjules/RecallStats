@@ -1,0 +1,22 @@
+# Fabrique l'installeur Windows de l'application PC. Le front doit être compilé avant (npm --prefix frontend run build).
+appId: tech.tradia.recallstats
+productName: RecallStats
+directories:
+  output: release
+files:
+  - dist/**/*.js
+  - "!dist/**/*.test.js"
+  - "!dist/features"
+  - from: ../frontend/dist/frontend/browser
+    to: front
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+nsis:
+  # Un double-clic suffit : pas de question, pas de droits administrateur.
+  oneClick: true
+  perMachine: false
+  # Nom fixe : le lien de téléchargement ne change pas d'une version à l'autre.
+  artifactName: RecallStats-Setup.${ext}
