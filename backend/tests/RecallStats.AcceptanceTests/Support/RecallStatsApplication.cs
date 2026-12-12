@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using RecallStats.Api.BackgroundTasks;
 using RecallStats.Application.Interfaces;
 
 namespace RecallStats.AcceptanceTests.Support;
@@ -38,6 +39,9 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
             services.RemoveAll<IRiotStatsClient>();
             services.RemoveAll<IChampionCatalog>();
             services.RemoveAll<TimeProvider>();
+
+            // Le relevé automatique est déclenché par les étapes : en tâche de fond, il se mêlerait au hasard à leurs appels.
+            services.Remove(services.Single(s => s.ImplementationType == typeof(RankSurveyWorker)));
             services.AddSingleton<IRiotAccountClient>(_riot);
             services.AddSingleton<IRiotStatsClient>(_riot);
             services.AddSingleton<IChampionCatalog, FakeChampionCatalog>();

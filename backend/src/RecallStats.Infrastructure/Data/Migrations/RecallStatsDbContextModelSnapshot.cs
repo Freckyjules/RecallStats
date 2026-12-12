@@ -232,6 +232,9 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Puuid")
                         .IsRequired()
                         .HasMaxLength(78)
@@ -251,6 +254,9 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Puuid")
+                        .IsUnique();
 
                     b.ToTable("TrackedAccounts", (string)null);
                 });

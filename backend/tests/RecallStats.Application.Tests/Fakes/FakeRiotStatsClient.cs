@@ -11,6 +11,7 @@ public class FakeRiotStatsClient : IRiotStatsClient
     private readonly List<RiotLeagueEntryDto> _entries;
     private readonly List<RiotMatchDto> _matches;
     private bool _isUnavailable;
+    private string? _unavailablePuuid;
     private int _matchReadCount;
 
     /// <summary>Classement du moment, une entrée par file classée.</summary>
@@ -32,6 +33,13 @@ public class FakeRiotStatsClient : IRiotStatsClient
         set { _isUnavailable = value; }
     }
 
+    /// <summary>Simule une erreur de Riot pour un seul joueur ; <c>null</c> pour aucun.</summary>
+    public string? UnavailablePuuid
+    {
+        get { return _unavailablePuuid; }
+        set { _unavailablePuuid = value; }
+    }
+
     /// <summary>Nombre de parties lues une à une, l'appel coûteux.</summary>
     public int MatchReadCount
     {
@@ -44,13 +52,14 @@ public class FakeRiotStatsClient : IRiotStatsClient
         _entries = new List<RiotLeagueEntryDto>();
         _matches = new List<RiotMatchDto>();
         _isUnavailable = false;
+        _unavailablePuuid = null;
         _matchReadCount = 0;
     }
 
     /// <inheritdoc />
     public Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct)
     {
-        ThrowIfUnavailable();
+        ThrowIfUnavailable(puuid);
         IReadOnlyList<RiotLeagueEntryDto> result = _entries.ToList();
         return Task.FromResult(result);
     }
@@ -58,7 +67,7 @@ public class FakeRiotStatsClient : IRiotStatsClient
     /// <inheritdoc />
     public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
-        ThrowIfUnavailable();
+        ThrowIfUnavailable(puuid);
         IReadOnlyList<string> result = _matches
             .Where(m => m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
             .OrderByDescending(m => m.GameEndAt)
@@ -70,14 +79,14 @@ public class FakeRiotStatsClient : IRiotStatsClient
     /// <inheritdoc />
     public Task<RiotMatchDto?> GetMatchAsync(string matchId, string puuid, string region, CancellationToken ct)
     {
-        ThrowIfUnavailable();
+        ThrowIfUnavailable(puuid);
         _matchReadCount++;
         return Task.FromResult(_matches.FirstOrDefault(m => m.MatchId == matchId));
     }
 
-    private void ThrowIfUnavailable()
+    private void ThrowIfUnavailable(string puuid)
     {
-        if (_isUnavailable)
+        if (_isUnavailable || puuid == _unavailablePuuid)
         {
             throw new ExternalServiceUnavailableException("Riot", "Panne simulée.");
         }

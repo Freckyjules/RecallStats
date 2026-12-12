@@ -103,6 +103,24 @@ describe('ComptePage', () => {
     );
   });
 
+  it('affiche un autre joueur suivi en un clic', async () => {
+    const nova = { riotId: 'Nova#NA1', gameName: 'Nova', tagLine: 'NA1', region: 'NA' };
+    await ouvrir(ZEPHYR);
+    element().querySelector<HTMLButtonElement>('.compte button')!.click();
+    http.expectOne('/api/tracked-account/all').flush([nova, ZEPHYR]);
+    await fixture.whenStable();
+    const boutons = [...element().querySelectorAll<HTMLButtonElement>('app-joueurs-suivis button')];
+    expect(boutons.map((b) => b.disabled)).toEqual([false, true]);
+
+    boutons[0].click();
+    const envoi = http.expectOne({ method: 'PUT', url: '/api/tracked-account' });
+    expect(envoi.request.body).toEqual({ riotId: 'Nova#NA1', region: 'NA' });
+    envoi.flush(nova);
+    await fixture.whenStable();
+
+    expect(element().querySelector('.riot-id')?.textContent).toContain('Nova#NA1');
+  });
+
   it('garde le compte suivi quand le joueur annule le changement', async () => {
     await ouvrir(ZEPHYR);
     element().querySelector<HTMLButtonElement>('.compte button')!.click();

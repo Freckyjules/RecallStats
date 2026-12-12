@@ -40,6 +40,13 @@ public class TrackedAccountService : ITrackedAccountService
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<TrackedAccountDto>> GetAllAsync(CancellationToken ct)
+    {
+        IReadOnlyList<TrackedAccount> accounts = await _repository.GetAllAsync(ct);
+        return accounts.Select(ToDto).OrderBy(a => a.RiotId, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <inheritdoc />
     public async Task<Result<TrackedAccountDto>> TrackAsync(TrackAccountRequestDto request, CancellationToken ct)
     {
         string? region = SupportedRegions.Normalize(request.Region);
@@ -69,7 +76,17 @@ public class TrackedAccountService : ITrackedAccountService
             Region = region,
             TrackedAt = _timeProvider.GetUtcNow()
         };
-        await _repository.ReplaceAsync(account, ct);
+
+        // Même joueur, autre PUUID : la clé Riot a changé. Son historique suit, au lieu de repartir de zéro.
+        IReadOnlyList<TrackedAccount> known = await _repository.GetAllAsync(ct);
+        TrackedAccount? previous = known.FirstOrDefault(a =>
+            a.Puuid != account.Puuid && a.Region == region && string.Equals(a.RiotId, account.RiotId, StringComparison.OrdinalIgnoreCase));
+        if (previous is not null)
+        {
+            await _repository.ChangePuuidAsync(previous.Puuid, account.Puuid, ct);
+        }
+
+        await _repository.SetCurrentAsync(account, ct);
 
         return ToDto(account);
     }
