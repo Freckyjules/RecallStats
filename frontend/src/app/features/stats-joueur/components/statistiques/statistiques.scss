@@ -1,0 +1,46 @@
+.statistiques {
+  margin-top: 24px;
+}
+
+.barre-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.actualisation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+.erreur-periode {
+  min-height: 18px;
+  margin: 8px 0;
+}
+
+.erreur-chargement {
+  margin-bottom: 16px;
+}
+
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}

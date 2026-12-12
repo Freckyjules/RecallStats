@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  margin: 28px auto 0;
+}
+
+h2 {
+  margin-bottom: 4px;
+}
+
+.vide {
+  margin: 4px 0;
+  color: var(--color-text-muted);
+}
+
+.bouton-secondaire {
+  align-self: center;
+  margin-top: 8px;
+}

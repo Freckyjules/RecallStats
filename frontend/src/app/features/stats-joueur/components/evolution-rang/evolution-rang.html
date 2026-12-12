@@ -1,0 +1,22 @@
+<section class="carte evolution" aria-label="Évolution du rang">
+  <div class="entete-carte">
+    <h2>Évolution du rang</h2>
+    <div class="filtres">
+      <app-filtres nom="File" [options]="files" [valeur]="file()" (choisir)="choisirFile($event)" />
+      <app-filtres nom="Affichage" [options]="affichages" [valeur]="affichage()" (choisir)="choisirAffichage($event)" />
+    </div>
+  </div>
+
+  @if (historique(); as h) {
+    @if (h.points.length >= 2) {
+      <app-courbe-rang [points]="h.points" [axe]="h.axis" />
+    } @else {
+      <p class="vide">{{ pasAssezDePoints }}</p>
+    }
+    @if (debutHistorique()) {
+      <p class="texte-aide">{{ debutHistorique() }}</p>
+    }
+  } @else if (erreur()) {
+    <p class="message-erreur" role="alert">{{ erreur() }}</p>
+  }
+</section>

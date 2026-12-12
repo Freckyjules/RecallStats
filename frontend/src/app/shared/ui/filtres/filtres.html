@@ -1,0 +1,13 @@
+<div class="filtres" role="group" [attr.aria-label]="nom()">
+  @for (option of options(); track option.valeur) {
+    <button
+      type="button"
+      class="filtre"
+      [class.actif]="option.valeur === valeur()"
+      [attr.aria-pressed]="option.valeur === valeur()"
+      (click)="choisir.emit(option.valeur)"
+    >
+      {{ option.libelle }}
+    </button>
+  }
+</div>

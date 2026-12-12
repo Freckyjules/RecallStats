@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  max-width: 880px;
+  margin: 16px auto 0;
+}
+
+.declaration h1 {
+  font-size: 28px;
+}
+
+.intro {
+  margin: 8px 0 24px;
+  color: var(--color-text-muted);
+}
+
+.compte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.riot-id {
+  margin: 4px 0;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.tag {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.serveur {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.message-erreur {
+  margin-bottom: 16px;
+}

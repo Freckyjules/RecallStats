@@ -6,7 +6,7 @@ Application desktop (Electron + Angular) avec un back ASP.NET Core, pour mémori
 
 - `backend/` : API ASP.NET Core
 - `frontend/` : application Angular (indépendante d'Electron, utilisable seule dans un navigateur)
-- `desktop/` : coque Electron (fenêtre, overlay, client LoL local)
+- `desktop/` : application PC Electron (fenêtre, lecture de la partie dans le client LoL local, overlay plus tard)
 - `docs/` : documentation, guides, décisions d'architecture et features Gherkin
 
 ## Langue
@@ -38,7 +38,11 @@ Particularité du projet : les branches de tâche liées à une US portent son n
 - [Écrire une épique](docs/guides/ecrire-une-epique.md)
 - [Écrire une user story](docs/guides/ecrire-une-user-story.md)
 - [Écrire du Gherkin](docs/guides/ecrire-du-gherkin.md)
+- [Développer une user story de bout en bout](docs/guides/developper-une-user-story.md) : **à suivre pour coder chaque US**, de l'issue à la fusion
 - [Conventions Git](docs/guides/conventions-git.md)
+- [Lancer le projet](docs/guides/lancer-le-projet.md) : prérequis, clé Riot, lancement et tests
+- [Se connecter au Pi](docs/guides/se-connecter-au-pi.md) : connexion SSH au serveur par le tunnel Cloudflare
+- [Déployer l'API](docs/guides/deployer-l-api.md) : image Docker, Portainer, première installation sur le Pi
 - [Charte graphique (Nocturne)](docs/design/charte-graphique.md) : à respecter pour tout écran du front et du desktop
 
 ## Décisions d'architecture

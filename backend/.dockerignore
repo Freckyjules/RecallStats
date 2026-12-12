@@ -1,0 +1,10 @@
+# Le contexte de build de l'API est le dossier backend : on n'envoie à Docker que ce dont l'API a besoin,
+# et surtout jamais une base locale.
+tests
+**/bin
+**/obj
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.user
+**/Dockerfile

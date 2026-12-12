@@ -1,0 +1,52 @@
+<section class="carte partie" aria-label="Partie en cours">
+  @let partie = suivi.partie();
+  @switch (partie?.status) {
+    @case ('InGame') {
+      <p class="indicateur"><span class="pastille" aria-hidden="true"></span>Partie en cours</p>
+      @if (partie?.matchup; as matchup) {
+        <app-matchup [matchup]="matchup" />
+        @if (synchro.texte()) {
+          <p class="texte-aide num" role="status">{{ synchro.texte() }}</p>
+        }
+      } @else if (partie?.champion) {
+        <div class="champion">
+          <app-portrait [nom]="partie!.champion!.name" [source]="partie!.champion!.imageUrl" />
+          <h1>{{ partie!.champion!.name }}</h1>
+        </div>
+      }
+      @if (!partie?.matchup || correction()) {
+        <app-choix-adversaire
+          [ennemis]="partie?.enemies ?? []"
+          [actuel]="partie?.matchup?.opponent?.id ?? null"
+          [roleInconnu]="partie?.needsRole ?? false"
+          (choisir)="choisirAdversaire($event)"
+        />
+      } @else {
+        <button type="button" class="bouton-secondaire corriger" (click)="correction.set(true)">Changer d'adversaire</button>
+      }
+      <p class="message-erreur" role="alert">{{ erreur() }}</p>
+      @if (partie?.matchup; as matchup) {
+        <app-notes-partie [matchup]="matchup" [recentes]="partie!.recentNotes" [total]="partie!.notesCount" />
+      }
+    }
+    @case ('UnsupportedMode') {
+      <h1>Mode non pris en charge</h1>
+      <p class="texte-aide">Les matchups sont suivis en Solo/Duo, en Flex et en partie normale.</p>
+    }
+    @case ('OtherAccount') {
+      <h1>Cette partie est jouée avec un autre compte que le compte suivi</h1>
+      <p class="texte-aide">{{ partie?.otherRiotId }}</p>
+      <button type="button" class="bouton-principal" [disabled]="enCours()" (click)="suivreCompte(partie?.otherRiotId ?? '')">
+        Suivre ce compte
+      </button>
+      <p class="message-erreur" role="alert">{{ erreur() }}</p>
+    }
+    @default {
+      <h1>En attente d'une partie</h1>
+      <p class="texte-aide">Cet écran s'ouvre tout seul au lancement de la partie.</p>
+      @if (!jeu.disponible) {
+        <p class="texte-aide">Gardez l'application RecallStats ouverte sur le PC où vous jouez : c'est elle qui reconnaît la partie, pas le navigateur.</p>
+      }
+    }
+  }
+</section>

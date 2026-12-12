@@ -1,0 +1,13 @@
+<header class="en-tete">
+  <div class="logo" aria-hidden="true">R</div>
+  <span class="nom">RecallStats</span>
+  <nav aria-label="Navigation principale">
+    <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Statistiques</a>
+    <a routerLink="/partie-en-cours" routerLinkActive="actif" ariaCurrentWhenActive="page">
+      @if (enJeu()) {
+        <span class="pastille" aria-hidden="true"></span>
+      }
+      Partie en cours
+    </a>
+  </nav>
+</header>

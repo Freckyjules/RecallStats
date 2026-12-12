@@ -1,0 +1,39 @@
+<form class="formulaire" (submit)="envoyer($event)" novalidate>
+  <div class="champs">
+    <label class="champ-libelle">
+      <span class="libelle-section">Riot ID</span>
+      <input
+        class="champ"
+        type="text"
+        name="riotId"
+        placeholder="Nom#TAG"
+        autocomplete="off"
+        spellcheck="false"
+        [value]="riotId()"
+        (input)="saisirRiotId($event)"
+        [attr.aria-invalid]="erreur() ? true : null"
+        aria-describedby="erreur-compte"
+      />
+    </label>
+
+    <label class="champ-libelle">
+      <span class="libelle-section">Serveur</span>
+      <select class="champ" name="region" [value]="serveur()" (change)="choisirServeur($event)">
+        @for (s of serveurs(); track s.code) {
+          <option [value]="s.code" [selected]="s.code === serveur()">{{ s.code }} · {{ s.name }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="actions">
+    <button type="submit" class="bouton-principal" [disabled]="enCours() || riotId().trim() === ''">
+      {{ enCours() ? 'Vérification…' : 'Suivre ce compte' }}
+    </button>
+    @if (annulable()) {
+      <button type="button" class="bouton-secondaire" (click)="annuler.emit()">Annuler</button>
+    }
+  </div>
+
+  <p id="erreur-compte" class="message-erreur" role="alert">{{ erreur() }}</p>
+</form>

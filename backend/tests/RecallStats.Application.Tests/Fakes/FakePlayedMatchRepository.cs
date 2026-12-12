@@ -1,0 +1,73 @@
+using RecallStats.Domain.Entities;
+using RecallStats.Domain.Enums;
+using RecallStats.Domain.Repositories;
+
+namespace RecallStats.Application.Tests.Fakes;
+
+/// <summary>Parties classées déjà lues, en mémoire.</summary>
+public class FakePlayedMatchRepository : IPlayedMatchRepository
+{
+    private readonly List<PlayedMatch> _matches;
+
+    /// <summary>Toutes les parties stockées.</summary>
+    public List<PlayedMatch> Matches
+    {
+        get { return _matches; }
+    }
+
+    /// <summary>Initialise un stockage vide.</summary>
+    public FakePlayedMatchRepository()
+    {
+        _matches = new List<PlayedMatch>();
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlySet<string>> GetKnownIdsAsync(string puuid, IReadOnlyCollection<string> matchIds, CancellationToken ct)
+    {
+        IReadOnlySet<string> known = _matches.Where(m => m.Puuid == puuid && matchIds.Contains(m.MatchId)).Select(m => m.MatchId).ToHashSet();
+        return Task.FromResult(known);
+    }
+
+    /// <inheritdoc />
+    public Task<PlayedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct)
+    {
+        return Task.FromResult(_matches.FirstOrDefault(m => m.Puuid == puuid && m.MatchId == matchId));
+    }
+
+    /// <inheritdoc />
+    public Task AddRangeAsync(IReadOnlyList<PlayedMatch> matches, CancellationToken ct)
+    {
+        _matches.AddRange(matches);
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = _matches
+            .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = _matches
+            .Where(m => m.Puuid == puuid && m.Role == role && m.ChampionName == championId && m.OpponentChampionName == opponentId)
+            .OrderByDescending(m => m.GameEndAt)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetRecentAsync(string puuid, int count, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = _matches
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.Role is not null && m.OpponentChampionName.Length > 0)
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToList();
+        return Task.FromResult(result);
+    }
+}

@@ -1,0 +1,67 @@
+/** Champion affiché : identifiant Riot, nom français, portrait. */
+export interface Champion {
+  id: string;
+  name: string;
+  imageUrl: string;
+}
+
+/** Rôle joué. */
+export type LaneRole = 'Top' | 'Jungle' | 'Mid' | 'Adc' | 'Support';
+
+/** Matchup dans un rôle, avec l'historique du compte suivi. */
+export interface LiveMatchup {
+  champion: Champion;
+  opponent: Champion;
+  role: LaneRole;
+  roleLabel: string;
+  games: number;
+  wins: number;
+  winRate: number;
+}
+
+/** Note affichée pendant la partie : sans identifiant, elle est en lecture seule. */
+export interface LiveNote {
+  heading: string;
+  win: boolean | null;
+  text: string;
+}
+
+/** Situation du compte suivi dans le jeu. */
+export type LiveGameStatus = 'Waiting' | 'InGame' | 'UnsupportedMode' | 'OtherAccount';
+
+/** Partie terminée, telle que publiée par Riot. */
+export interface FinishedGame {
+  matchId: string;
+  date: string;
+  queueLabel: string;
+  champion: Champion;
+  opponent: Champion;
+  role: LaneRole;
+  roleLabel: string;
+  win: boolean;
+}
+
+/** Partie qui vient de se terminer, sur laquelle écrire une note. */
+export interface NotePrompt {
+  champion: Champion;
+  gameStartedAt: string;
+  /** Absente pendant la minute environ que Riot met à publier la partie. */
+  game: FinishedGame | null;
+}
+
+/** Partie en cours (`GET /api/live-game`, `POST /api/live-game/observation`). */
+export interface LiveGame {
+  status: LiveGameStatus;
+  champion: Champion | null;
+  /** Absent tant que l'adversaire ou mon rôle est inconnu. */
+  matchup: LiveMatchup | null;
+  /** Champions ennemis, parmi lesquels choisir ou corriger son adversaire. */
+  enemies: Champion[];
+  /** Le jeu ne donne pas mon rôle : il se choisit avec l'adversaire. */
+  needsRole: boolean;
+  /** Les trois notes les plus récentes du matchup. */
+  recentNotes: LiveNote[];
+  notesCount: number;
+  otherRiotId: string | null;
+  notePrompt: NotePrompt | null;
+}

@@ -1,0 +1,92 @@
+using Microsoft.EntityFrameworkCore;
+using RecallStats.Domain.Entities;
+using RecallStats.Domain.Enums;
+using RecallStats.Domain.Repositories;
+using RecallStats.Infrastructure.Data;
+
+namespace RecallStats.Infrastructure.Repositories;
+
+/// <summary>Stockage des parties jouées dans la base SQLite locale.</summary>
+public class EfPlayedMatchRepository : IPlayedMatchRepository
+{
+    // Partagé par toutes les requêtes : la vérification des doublons et l'ajout forment un tout,
+    // sinon une mise à jour des stats et une synchronisation simultanées ajouteraient la même partie.
+    private static readonly SemaphoreSlim _writeLock = new SemaphoreSlim(1, 1);
+
+    private readonly RecallStatsDbContext _context;
+
+    /// <summary>Initialise le dépôt avec le contexte de la base locale.</summary>
+    /// <param name="context">Le contexte de la base locale.</param>
+    public EfPlayedMatchRepository(RecallStatsDbContext context)
+    {
+        _context = context;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlySet<string>> GetKnownIdsAsync(string puuid, IReadOnlyCollection<string> matchIds, CancellationToken ct)
+    {
+        List<string> known = await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && matchIds.Contains(m.MatchId))
+            .Select(m => m.MatchId)
+            .ToListAsync(ct);
+        return new HashSet<string>(known);
+    }
+
+    /// <inheritdoc />
+    public async Task<PlayedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking().FirstOrDefaultAsync(m => m.Puuid == puuid && m.MatchId == matchId, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task AddRangeAsync(IReadOnlyList<PlayedMatch> matches, CancellationToken ct)
+    {
+        await _writeLock.WaitAsync(ct);
+        try
+        {
+            foreach (IGrouping<string, PlayedMatch> player in matches.GroupBy(m => m.Puuid))
+            {
+                IReadOnlySet<string> known = await GetKnownIdsAsync(player.Key, player.Select(m => m.MatchId).ToList(), ct);
+                _context.PlayedMatches.AddRange(player.Where(m => !known.Contains(m.MatchId)));
+            }
+
+            await _context.SaveChangesAsync(ct);
+            _context.ChangeTracker.Clear();
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct)
+    {
+        // Riot n'écrit pas toujours un identifiant avec la même casse d'une API à l'autre (FiddleSticks, Fiddlesticks).
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid
+                && m.Role == role
+                && EF.Functions.Collate(m.ChampionName, "NOCASE") == championId
+                && EF.Functions.Collate(m.OpponentChampionName, "NOCASE") == opponentId)
+            .OrderByDescending(m => m.GameEndAt)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetRecentAsync(string puuid, int count, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.Role != null && m.OpponentChampionName != string.Empty)
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToListAsync(ct);
+    }
+}

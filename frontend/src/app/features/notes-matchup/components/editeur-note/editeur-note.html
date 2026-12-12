@@ -1,0 +1,22 @@
+<form (submit)="envoyer($event)">
+  <textarea
+    #zone
+    class="champ"
+    name="note"
+    rows="3"
+    aria-label="Note"
+    placeholder="Ce qu'il faut retenir pour la prochaine fois"
+    [attr.maxlength]="max"
+    [value]="texte()"
+    (input)="saisir($event)"
+  ></textarea>
+  <div class="pied">
+    <span class="texte-aide num compteur">{{ texte().length }} / {{ max }}</span>
+    @if (attente()) {
+      <span class="texte-aide" role="status">{{ attente() }}</span>
+    }
+    <span class="message-erreur" role="alert">{{ erreur() }}</span>
+    <button type="button" class="bouton-secondaire" (click)="annuler.emit()">{{ libelleAnnuler() }}</button>
+    <button type="submit" class="bouton-principal" [disabled]="vide() || enCours() || attente() !== null">Enregistrer</button>
+  </div>
+</form>

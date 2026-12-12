@@ -50,3 +50,10 @@ Ce que ça implique, en bien comme en moins bien.
 | [0002](0002-gestion-de-projet-github-et-gherkin.md) | Gestion de projet : épiques et US sur GitHub, Gherkin en français | Acceptée |
 | [0003](0003-living-documentation-reqnroll-github-pages.md) | Living Documentation générée par Reqnroll et publiée sur GitHub Pages | Acceptée |
 | [0004](0004-style-graphique-nocturne.md) | Style graphique Nocturne | Acceptée |
+| [0005](0005-base-locale-sqlite.md) | Base de données locale SQLite avec EF Core | Acceptée |
+| [0006](0006-cache-local-des-parties-riot.md) | Cache local des parties et du classement Riot | Acceptée |
+| [0007](0007-historique-du-rang-releve-par-l-application.md) | Historique du rang relevé par l'application | Acceptée |
+| [0008](0008-lecture-progressive-des-parties-de-la-saison.md) | Lecture progressive des parties de la saison | Acceptée |
+| [0009](0009-detection-de-partie-par-l-api-locale-du-jeu.md) | Détection de la partie par l'API locale du jeu, appelée par le back | Remplacée par [0010](0010-detection-de-partie-par-l-application-electron.md) |
+| [0010](0010-detection-de-partie-par-l-application-electron.md) | Détection de la partie par l'application Electron | Acceptée |
+| [0011](0011-hebergement-de-l-api-sur-le-raspberry-pi.md) | Hébergement de l'API sur le Raspberry Pi | Acceptée |

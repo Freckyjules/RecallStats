@@ -1,0 +1,43 @@
+@if (parties().length > 0) {
+  <section class="carte" aria-label="Dernières parties">
+    <div class="entete-carte"><h2>Dernières parties</h2></div>
+    <ul>
+      @for (partie of parties(); track partie.matchId) {
+        <li>
+          <div class="partie">
+            <app-portrait [nom]="partie.champion.name" [source]="partie.champion.imageUrl" [taille]="36" />
+            <app-portrait [nom]="partie.opponent.name" [source]="partie.opponent.imageUrl" [taille]="36" />
+            <div class="description">
+              <a [routerLink]="['/matchup', partie.champion.id, partie.opponent.id, partie.role]">{{ partie.champion.name }} vs {{ partie.opponent.name }}</a>
+              <span class="texte-aide num">{{ dateFrancaise(partie.date) }} · {{ partie.queueLabel }} · {{ partie.roleLabel }}</span>
+            </div>
+            <span class="resultat" [class.victoire]="partie.win" [class.defaite]="!partie.win">{{ partie.win ? 'Victoire' : 'Défaite' }}</span>
+            <button
+              type="button"
+              class="bouton-secondaire"
+              [attr.aria-expanded]="ouverte() === partie.matchId"
+              [attr.aria-label]="(partie.note ? 'Voir la note : ' : 'Écrire une note : ') + partie.champion.name + ' vs ' + partie.opponent.name"
+              (click)="basculer(partie.matchId)"
+            >
+              {{ partie.note ? 'Voir la note' : 'Écrire une note' }}
+            </button>
+          </div>
+          @if (ouverte() === partie.matchId) {
+            <div class="note">
+              @if (partie.note; as note) {
+                <app-liste-notes [notes]="[note]" (change)="charger()" />
+              } @else {
+                <app-editeur-note
+                  [enCours]="enCours()"
+                  [erreur]="erreur()"
+                  (valider)="ecrire(partie, $event)"
+                  (annuler)="basculer(partie.matchId)"
+                />
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

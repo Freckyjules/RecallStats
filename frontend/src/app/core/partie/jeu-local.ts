@@ -1,0 +1,47 @@
+import { Injectable } from '@angular/core';
+import { LaneRole } from './live-game';
+
+/** Joueur lu dans le jeu ; le Riot ID est vide pour les autres joueurs. */
+export interface ObservedPlayer {
+  riotId: string;
+  championId: string;
+  team: string;
+  role: LaneRole | null;
+}
+
+/** Partie lue dans le jeu par l'application PC (`POST /api/live-game/observation`). */
+export interface ObservedGame {
+  gameMode: string;
+  gameTimeSeconds: number;
+  activeRiotId: string | null;
+  players: ObservedPlayer[];
+}
+
+/** Pont ajouté à la page par l'application PC (`desktop/src/preload.ts`) ; absent dans un navigateur. */
+export interface PontPc {
+  readGame(): Promise<ObservedGame | null>;
+}
+
+declare global {
+  interface Window {
+    recallStats?: PontPc;
+  }
+}
+
+/** Accès au jeu ouvert sur ce PC, possible seulement dans l'application PC. */
+@Injectable({ providedIn: 'root' })
+export class JeuLocal {
+  private readonly pont = window.recallStats;
+
+  /** La page est affichée par l'application PC, qui sait lire le jeu. */
+  readonly disponible = this.pont !== undefined;
+
+  /** Lit la partie ouverte dans le jeu ; `null` s'il n'y en a pas, ou si le jeu n'a pas pu être lu. */
+  async lire(): Promise<ObservedGame | null> {
+    try {
+      return (await this.pont?.readGame()) ?? null;
+    } catch {
+      return null;
+    }
+  }
+}

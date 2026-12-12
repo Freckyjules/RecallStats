@@ -1,0 +1,28 @@
+.champs {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 12px;
+}
+
+.champ-libelle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.message-erreur {
+  min-height: 18px;
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .champs {
+    grid-template-columns: 1fr;
+  }
+}

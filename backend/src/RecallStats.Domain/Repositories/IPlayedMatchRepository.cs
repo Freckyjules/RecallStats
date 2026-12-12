@@ -1,0 +1,52 @@
+using RecallStats.Domain.Entities;
+using RecallStats.Domain.Enums;
+
+namespace RecallStats.Domain.Repositories;
+
+/// <summary>Accès aux parties déjà lues chez Riot.</summary>
+public interface IPlayedMatchRepository
+{
+    /// <summary>Filtre les parties déjà enregistrées pour un joueur.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="matchIds">Les identifiants de parties à vérifier.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Ceux des identifiants déjà enregistrés.</returns>
+    Task<IReadOnlySet<string>> GetKnownIdsAsync(string puuid, IReadOnlyCollection<string> matchIds, CancellationToken ct);
+
+    /// <summary>Lit une partie déjà enregistrée.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="matchId">Identifiant de la partie.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>La partie, ou <c>null</c> si elle n'est pas encore enregistrée.</returns>
+    Task<PlayedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct);
+
+    /// <summary>Enregistre de nouvelles parties.</summary>
+    /// <param name="matches">Les parties à enregistrer ; celles déjà en base sont ignorées.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    Task AddRangeAsync(IReadOnlyList<PlayedMatch> matches, CancellationToken ct);
+
+    /// <summary>Lit les parties d'un joueur sur un matchup, tous types confondus, de la plus récente à la plus ancienne.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="championId">Champion du joueur, sans tenir compte de la casse.</param>
+    /// <param name="opponentId">Champion ennemi du même rôle, sans tenir compte de la casse.</param>
+    /// <param name="role">Le rôle joué.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties, remakes compris.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct);
+
+    /// <summary>Lit les dernières parties d'un joueur qui ont un rôle et un adversaire de lane, remakes exclus.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="count">Nombre maximal de parties.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties, de la plus récente à la plus ancienne.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetRecentAsync(string puuid, int count, CancellationToken ct);
+
+    /// <summary>Lit les parties d'un joueur d'un type donné, terminées dans l'intervalle donné.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="queue">Le type de partie.</param>
+    /// <param name="from">Début de l'intervalle, inclus.</param>
+    /// <param name="to">Fin de l'intervalle, exclue.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties, remakes compris.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+}

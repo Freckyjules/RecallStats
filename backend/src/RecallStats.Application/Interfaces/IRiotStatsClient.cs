@@ -1,0 +1,36 @@
+using RecallStats.Application.Dtos;
+using RecallStats.Domain.Enums;
+
+namespace RecallStats.Application.Interfaces;
+
+/// <summary>Lecture du classement et des parties d'un joueur chez Riot.</summary>
+public interface IRiotStatsClient
+{
+    /// <summary>Lit le classement du moment dans les files classées.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="region">Code du serveur (ex. <c>EUW</c>).</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Un classement par file où le joueur est classé ; une file absente est « Non classé ».</returns>
+    /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
+    Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct);
+
+    /// <summary>Liste les parties d'un type donné terminées dans un intervalle.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="region">Code du serveur.</param>
+    /// <param name="queue">Le type de partie.</param>
+    /// <param name="from">Début de l'intervalle, inclus.</param>
+    /// <param name="to">Fin de l'intervalle, exclue.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les identifiants des parties, de la plus récente à la plus ancienne.</returns>
+    /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
+    Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+
+    /// <summary>Lit le détail d'une partie, du point de vue d'un joueur.</summary>
+    /// <param name="matchId">Identifiant de la partie.</param>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="region">Code du serveur.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>La partie, ou <c>null</c> si Riot ne la connaît plus ou si le joueur n'y figure pas.</returns>
+    /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
+    Task<RiotMatchDto?> GetMatchAsync(string matchId, string puuid, string region, CancellationToken ct);
+}

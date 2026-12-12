@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  max-width: 880px;
+  margin: 48px auto 0;
+}
+
+.partie {
+  padding: 32px 20px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+.texte-aide {
+  margin: 8px 0 0;
+}
+
+.bouton-principal {
+  margin: 20px 0 12px;
+}
+
+.corriger {
+  margin: 20px 0 8px;
+}
+
+.champion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}

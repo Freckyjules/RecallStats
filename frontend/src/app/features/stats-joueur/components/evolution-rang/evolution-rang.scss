@@ -1,0 +1,19 @@
+.evolution {
+  margin-top: 16px;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.vide {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.texte-aide {
+  margin: 12px 0 0;
+}

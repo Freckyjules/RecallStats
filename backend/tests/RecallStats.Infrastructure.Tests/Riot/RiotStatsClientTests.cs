@@ -1,0 +1,55 @@
+using RecallStats.Application.Dtos;
+using RecallStats.Domain.Enums;
+using RecallStats.Infrastructure.Riot;
+using RecallStats.Infrastructure.Tests.Fakes;
+
+namespace RecallStats.Infrastructure.Tests.Riot;
+
+/// <summary>Tests de la lecture des réponses de Riot par <see cref="RiotStatsClient"/>.</summary>
+public class RiotStatsClientTests
+{
+    private const string SwappedMatch = """
+        { "info": { "queueId": 420, "gameCreation": 1, "gameEndTimestamp": 1765400000000, "participants": [
+          { "puuid": "moi", "teamId": 100, "win": true, "teamPosition": "MIDDLE", "individualPosition": "TOP", "championName": "Ahri" },
+          { "puuid": "allie", "teamId": 100, "win": true, "teamPosition": "TOP", "championName": "Garen" },
+          { "puuid": "e1", "teamId": 200, "win": false, "teamPosition": "TOP", "championName": "Darius" },
+          { "puuid": "e2", "teamId": 200, "win": false, "teamPosition": "MIDDLE", "championName": "Zed" } ] } }
+        """;
+
+    /// <summary>Le rôle est celui joué après échange, et l'adversaire est l'ennemi du même rôle.</summary>
+    [Fact]
+    public async Task GetMatchAsync_ShouldReadPlayedRoleAndLaneOpponent()
+    {
+        RiotStatsClient client = Client(_ => SwappedMatch);
+
+        RiotMatchDto? match = await client.GetMatchAsync("EUW1_1", "moi", "EUW", CancellationToken.None);
+
+        Assert.Equal(LaneRole.Mid, match?.Role);
+        Assert.Equal("Zed", match?.OpponentChampionName);
+        Assert.Equal(MatchQueue.SoloDuo, match?.Queue);
+    }
+
+    /// <summary>Une partie d'un mode non pris en charge (ARAM) est écartée.</summary>
+    [Fact]
+    public async Task GetMatchAsync_ShouldReturnNull_WhenModeIsNotSupported()
+    {
+        RiotStatsClient client = Client(_ => SwappedMatch.Replace("420", "450"));
+
+        RiotMatchDto? match = await client.GetMatchAsync("EUW1_1", "moi", "EUW", CancellationToken.None);
+
+        Assert.Null(match);
+    }
+
+    /// <summary>Les normales regroupent plusieurs files Riot, remises dans l'ordre de la plus récente à la plus ancienne.</summary>
+    [Fact]
+    public async Task GetMatchIdsAsync_ShouldMergeNormalQueues_MostRecentFirst()
+    {
+        RiotStatsClient client = Client(uri => uri.Query.Contains("queue=400") ? """["EUW1_90","EUW1_10"]""" : uri.Query.Contains("queue=480") ? """["EUW1_100"]""" : "[]");
+
+        IReadOnlyList<string> ids = await client.GetMatchIdsAsync("moi", "EUW", MatchQueue.Normal, DateTimeOffset.UnixEpoch, DateTimeOffset.UtcNow, CancellationToken.None);
+
+        Assert.Equal(new[] { "EUW1_100", "EUW1_90", "EUW1_10" }, ids);
+    }
+
+    private static RiotStatsClient Client(Func<Uri, string?> respond) => new RiotStatsClient(new HttpClient(new StubHttpHandler(respond)));
+}

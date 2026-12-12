@@ -1,0 +1,134 @@
+using System.Net;
+using System.Net.Http.Json;
+using RecallStats.Application.Common;
+using RecallStats.Application.Dtos;
+using RecallStats.Application.Interfaces;
+using RecallStats.Domain.Enums;
+
+namespace RecallStats.Infrastructure.Riot;
+
+/// <summary>Lecture du classement (League-v4) et des parties classées (Match-v5) chez Riot.</summary>
+public class RiotStatsClient : RiotApiClient, IRiotStatsClient
+{
+    // Maximum autorisé par Riot pour une page d'identifiants de parties.
+    private const int MatchIdsPageSize = 100;
+
+    /// <summary>Initialise le client ; le <see cref="HttpClient"/> porte déjà la clé, les délais et les nouvelles tentatives.</summary>
+    /// <param name="httpClient">Le client HTTP configuré pour Riot.</param>
+    public RiotStatsClient(HttpClient httpClient)
+        : base(httpClient)
+    {
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct)
+    {
+        Uri uri = new Uri(RiotRouting.PlatformHost(region), $"/lol/league/v4/entries/by-puuid/{Uri.EscapeDataString(puuid)}");
+        using HttpResponseMessage response = await SendAsync(uri, ct);
+        EnsureAvailable(response);
+
+        List<RiotLeagueEntryResponse>? entries = await response.Content.ReadFromJsonAsync<List<RiotLeagueEntryResponse>>(ct);
+        List<RiotLeagueEntryDto> result = new List<RiotLeagueEntryDto>();
+        foreach (RiotLeagueEntryResponse entry in entries ?? new List<RiotLeagueEntryResponse>())
+        {
+            RankedQueue? queue = RiotQueues.FromQueueType(entry.QueueType);
+            if (queue is null)
+            {
+                continue;
+            }
+
+            result.Add(new RiotLeagueEntryDto
+            {
+                Queue = queue.Value,
+                Tier = entry.Tier,
+                Division = entry.Rank,
+                LeaguePoints = entry.LeaguePoints,
+                Wins = entry.Wins,
+                Losses = entry.Losses
+            });
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        List<string> ids = new List<string>();
+        foreach (int queueId in RiotQueues.QueueIds(queue))
+        {
+            ids.AddRange(await GetQueueMatchIdsAsync(puuid, region, queueId, from, to, ct));
+        }
+
+        // Riot numérote les parties d'un serveur dans l'ordre : trier les remet de la plus récente à la plus ancienne, toutes files mélangées.
+        return ids.OrderByDescending(id => long.TryParse(id[(id.IndexOf('_') + 1)..], out long number) ? number : 0).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<RiotMatchDto?> GetMatchAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        Uri uri = new Uri(RiotRouting.MatchHost(region), $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}");
+        using HttpResponseMessage response = await SendAsync(uri, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        EnsureAvailable(response);
+        RiotMatchResponse? match = await response.Content.ReadFromJsonAsync<RiotMatchResponse>(ct);
+        if (match is null)
+        {
+            throw new ExternalServiceUnavailableException(ServiceName, "Réponse Match-v5 vide ou illisible.");
+        }
+
+        RiotMatchParticipantResponse? player = match.Info.Participants.FirstOrDefault(p => p.Puuid == puuid);
+        MatchQueue? queue = RiotQueues.FromQueueId(match.Info.QueueId);
+        if (player is null || queue is null)
+        {
+            return null;
+        }
+
+        // teamPosition est le rôle réellement joué, après les échanges : c'est lui qui désigne aussi l'adversaire de lane.
+        LaneRole? role = RiotQueues.FromPosition(player.TeamPosition);
+        RiotMatchParticipantResponse? opponent = role is null
+            ? null
+            : match.Info.Participants.FirstOrDefault(p => p.TeamId != player.TeamId && p.TeamPosition == player.TeamPosition);
+
+        long endMilliseconds = match.Info.GameEndTimestamp ?? match.Info.GameCreation;
+        return new RiotMatchDto
+        {
+            MatchId = matchId,
+            Queue = queue.Value,
+            GameEndAt = DateTimeOffset.FromUnixTimeMilliseconds(endMilliseconds),
+            Win = player.Win,
+            IsRemake = player.GameEndedInEarlySurrender,
+            Role = role,
+            ChampionName = player.ChampionName,
+            OpponentChampionName = opponent?.ChampionName ?? string.Empty
+        };
+    }
+
+    private async Task<List<string>> GetQueueMatchIdsAsync(string puuid, string region, int queueId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        List<string> ids = new List<string>();
+        int start = 0;
+        while (true)
+        {
+            Uri uri = new Uri(RiotRouting.MatchHost(region),
+                $"/lol/match/v5/matches/by-puuid/{Uri.EscapeDataString(puuid)}/ids"
+                + $"?queue={queueId}&startTime={from.ToUnixTimeSeconds()}&endTime={to.ToUnixTimeSeconds()}"
+                + $"&start={start}&count={MatchIdsPageSize}");
+            using HttpResponseMessage response = await SendAsync(uri, ct);
+            EnsureAvailable(response);
+
+            List<string> page = await response.Content.ReadFromJsonAsync<List<string>>(ct) ?? new List<string>();
+            ids.AddRange(page);
+            if (page.Count < MatchIdsPageSize)
+            {
+                return ids;
+            }
+
+            start += MatchIdsPageSize;
+        }
+    }
+}

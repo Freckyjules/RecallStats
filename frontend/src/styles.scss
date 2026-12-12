@@ -1,0 +1,182 @@
+// Charte graphique Nocturne : docs/design/charte-graphique.md
+@use '@fontsource-variable/inter';
+
+:root {
+  --color-bg: #0e1014;
+  --color-surface: #16191f;
+  --color-surface-2: #1d2129;
+  --color-text: #e8eaf0;
+  --color-text-muted: #8b91a1;
+  --color-accent: #8b7bff;
+  --color-accent-2: #5eead4;
+  --color-win: #4ade80;
+  --color-loss: #f87171;
+
+  --radius: 14px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
+  --font: 'Inter Variable', system-ui, sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+// Composants de la charte, partagés par tous les écrans : un seul endroit à modifier.
+
+.carte {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.libelle-section {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.texte-aide {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.message-erreur {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-loss);
+}
+
+.bouton-principal,
+.bouton-secondaire {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.bouton-principal {
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.bouton-secondaire {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-2);
+  }
+}
+
+.champ {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  outline: none;
+
+  &:focus-visible {
+    border-color: var(--color-accent);
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+}
+
+// Titre d'une carte, avec ses filtres à droite.
+.entete-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 {
+    font-size: 15px;
+  }
+}
+
+// Contenu lu par les lecteurs d'écran, invisible à l'écran.
+.lecteur-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Indicateur de partie : pastille accent 2, suivie d'un texte en capitales.
+.pastille {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+}
+
+.indicateur {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
