@@ -17,6 +17,42 @@ export interface LiveMatchup {
   games: number;
   wins: number;
   winRate: number;
+  /** Absent si l'API est plus ancienne que l'application. */
+  items?: MatchupItems;
+}
+
+/** Objet du jeu : nom français et icône. */
+export interface Item {
+  id: number;
+  name: string;
+  imageUrl: string;
+}
+
+/** Fréquence et résultat, calculés sur les parties qui ont atteint cette place du build. */
+export interface ItemStats {
+  games: number;
+  pickRate: number;
+  winRate: number;
+}
+
+/** Enchaînement des trois premiers objets. */
+export interface ItemBuild extends ItemStats {
+  items: Item[];
+}
+
+/** Objet joué à une place du build. */
+export interface ItemPick extends ItemStats {
+  item: Item;
+}
+
+/** Objets les plus joués sur un matchup : trois au plus à chaque place. */
+export interface MatchupItems {
+  /** Parties du matchup dont les objets sont connus. */
+  games: number;
+  builds: ItemBuild[];
+  fourth: ItemPick[];
+  fifth: ItemPick[];
+  boots: ItemPick[];
 }
 
 /** Note affichée pendant la partie : sans identifiant, elle est en lecture seule. */

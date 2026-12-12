@@ -8,6 +8,12 @@
     <app-matchup [matchup]="m" />
   </section>
 
+  @if (m.items; as objets) {
+    <section class="carte" aria-label="Mes objets">
+      <app-objets-matchup [objets]="objets" [avancement]="synchro.texteObjets()" />
+    </section>
+  }
+
   <section class="carte" aria-label="Mes notes">
     <div class="entete-carte"><h2>Mes notes</h2></div>
     <app-editeur-note

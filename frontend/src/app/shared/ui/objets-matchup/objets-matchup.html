@@ -1,0 +1,54 @@
+<h2 class="libelle-section">Mes objets</h2>
+@if (objets().games === 0) {
+  <p class="vide">Aucun objet connu sur ce matchup</p>
+} @else {
+  <p class="texte-aide num">Sur {{ objets().games }} {{ objets().games > 1 ? 'parties' : 'partie' }}</p>
+
+  @if (objets().builds.length > 0) {
+    <h3>Trois premiers objets</h3>
+    <ol>
+      @for (build of objets().builds; track $index) {
+        <li class="build">
+          <span class="suite">
+            @for (item of build.items; track item.id; let dernier = $last) {
+              <span class="objet">
+                <app-portrait [nom]="item.name" [source]="item.imageUrl" [taille]="36" />
+                <span class="nom">{{ item.name }}</span>
+              </span>
+              @if (!dernier) {
+                <span class="fleche" aria-hidden="true">›</span>
+              }
+            }
+          </span>
+          <span class="chiffres num">
+            <strong>{{ pourcentage(build.pickRate) }}</strong>
+            <span class="texte-aide">{{ pourcentage(build.winRate) }} de victoires</span>
+          </span>
+        </li>
+      }
+    </ol>
+  }
+
+  <div class="places">
+    @for (place of places(); track place.titre) {
+      <section [attr.aria-label]="place.titre">
+        <h3>{{ place.titre }}</h3>
+        <ol>
+          @for (choix of place.choix; track choix.item.id) {
+            <li>
+              <app-portrait [nom]="choix.item.name" [source]="choix.item.imageUrl" [taille]="28" />
+              <span class="nom">{{ choix.item.name }}</span>
+              <span class="chiffres num">
+                <strong>{{ pourcentage(choix.pickRate) }}</strong>
+                <span class="texte-aide">{{ pourcentage(choix.winRate) }} de victoires</span>
+              </span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  </div>
+}
+@if (avancement()) {
+  <p class="texte-aide num" role="status">{{ avancement() }}</p>
+}
