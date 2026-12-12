@@ -1,9 +1,15 @@
-import { BrowserWindow, app, ipcMain, session, shell } from 'electron';
+import { BrowserWindow, app, ipcMain, net, protocol, session, shell } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { join } from 'node:path';
+import { createAppContent } from './app-content';
 import { readGame } from './live-client';
+import { UpdateManager } from './update-manager';
 
-/** Adresse du front : le PC en développement, le site une fois RecallStats hébergé. */
-const APP_URL = new URL(process.env['RECALLSTATS_URL'] ?? 'http://localhost:4200');
+const APP_SCHEME = 'app';
+/** Adresse du front : livré avec l'application installée, servi par Angular en développement. */
+const APP_URL = new URL(app.isPackaged ? `${APP_SCHEME}://recallstats/` : (process.env['RECALLSTATS_URL'] ?? 'http://localhost:4200'));
+/** Serveur de RecallStats, pour l'application installée. */
+const SERVER_URL = process.env['RECALLSTATS_SERVER'] ?? 'https://recallstats-api.tradia.tech';
 const RETRY_MS = 3_000;
 const BACKGROUND = '#0e1014';
 
@@ -14,7 +20,9 @@ const UNREACHABLE_PAGE = `data:text/html;charset=utf-8,${encodeURIComponent(`<!d
 let mainWindow: BrowserWindow | null = null;
 
 function isAppUrl(url: string): boolean {
-  return URL.canParse(url) && new URL(url).origin === APP_URL.origin;
+  // L'origine d'une adresse app:// vaut toujours « null » : on compare le protocole et l'hôte.
+  const parsed = URL.parse(url);
+  return parsed?.protocol === APP_URL.protocol && parsed.host === APP_URL.host;
 }
 
 function createWindow(): void {
@@ -66,11 +74,19 @@ function open(window: BrowserWindow): void {
   }
 }
 
+/** Ouvre une porte à la page, et à elle seule : un autre site n'obtient rien. */
+function handle<T>(channel: string, action: () => Promise<T>): void {
+  ipcMain.handle(channel, (event) => (isAppUrl(event.senderFrame?.url ?? '') ? action() : null));
+}
+
 function openOutside(url: string): void {
   if (url.startsWith('https://')) {
     void shell.openExternal(url);
   }
 }
+
+// À déclarer avant le démarrage : app:// se comporte comme un vrai site (routes, stockage, fetch).
+protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 // Une seule fenêtre : relancer l'application ramène celle qui est déjà ouverte.
 if (!app.requestSingleInstanceLock()) {
@@ -85,7 +101,17 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => app.quit());
   void app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
-    ipcMain.handle('read-game', (event) => (isAppUrl(event.senderFrame?.url ?? '') ? readGame() : null));
+    if (app.isPackaged) {
+      const frontDirectory = join(app.getAppPath(), 'front');
+      protocol.handle(APP_SCHEME, createAppContent({ frontDirectory, serverUrl: SERVER_URL, send: (url, init) => net.fetch(url, init) }));
+    }
+    const updates = new UpdateManager(autoUpdater, async () => (await readGame()) !== null);
+    if (app.isPackaged) {
+      updates.start();
+    }
+    handle('read-game', () => readGame());
+    handle('ready-update', () => updates.readyVersion());
+    handle('install-update', () => updates.install());
     createWindow();
   });
 }

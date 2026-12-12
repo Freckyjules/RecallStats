@@ -1,4 +1,7 @@
 <app-en-tete [enJeu]="suivi.enJeu()" />
+@if (suivi.enJeu() ? null : maj.version(); as version) {
+  <app-bandeau-mise-a-jour [version]="version" (redemarrer)="maj.installer()" />
+}
 <main class="page">
   @if (suivi.partie()?.notePrompt; as partie) {
     <app-proposition-note [partie]="partie" (ignorer)="suivi.ignorerNote()" (ecrite)="suivi.noteEcrite()" />

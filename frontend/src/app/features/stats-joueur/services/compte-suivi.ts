@@ -14,6 +14,11 @@ export class CompteSuivi {
     return this.http.get<TrackedAccount>(this.url);
   }
 
+  /** Joueurs suivis : tous les comptes déjà déclarés, compte affiché compris. */
+  tous(): Observable<TrackedAccount[]> {
+    return this.http.get<TrackedAccount[]>(`${this.url}/all`);
+  }
+
   /** Déclare le compte suivi ; le compte précédent reste en place si la demande est refusée. */
   declarer(demande: TrackAccountRequest): Observable<TrackedAccount> {
     return this.http.put<TrackedAccount>(this.url, demande);

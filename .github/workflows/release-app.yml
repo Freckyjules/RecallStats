@@ -1,0 +1,62 @@
+# Publication de l'application PC : à chaque livraison sur main, fabrique l'installeur Windows
+# et le met sur la page des releases GitHub, d'où les joueurs le téléchargent.
+name: Publication de l'application PC
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "frontend/**"
+      - ".github/workflows/release-app.yml"
+  workflow_dispatch:
+
+# Deux publications ne se chevauchent pas : la seconde attend la fin de la première.
+concurrency:
+  group: release-app
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  # Toujours plus grand que la version précédente : c'est ce que les applications installées comparent.
+  VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  publication:
+    name: Fabrication et publication de l'installeur
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+
+      - name: Compilation du front
+        working-directory: frontend
+        run: npm ci && npx ng build
+
+      - name: Tests de l'application
+        working-directory: desktop
+        run: npm ci && npm test
+
+      # La release reste en brouillon tant que tous ses fichiers ne sont pas envoyés.
+      - name: Fabrication et envoi de l'installeur
+        working-directory: desktop
+        run: npx electron-builder --win --publish always --config.extraMetadata.version="$VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Publication de la release
+        run: gh release edit "v$VERSION" --draft=false --latest --target "$GITHUB_SHA" --title "RecallStats $VERSION"
+        env:
+          GH_TOKEN: ${{ github.token }}

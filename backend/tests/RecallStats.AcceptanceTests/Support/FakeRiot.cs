@@ -11,6 +11,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     private readonly Dictionary<string, RiotAccountDto> _players;
     private readonly Dictionary<RankedQueue, RiotLeagueEntryDto> _entries;
     private readonly List<RiotMatchDto> _matches;
+    private readonly HashSet<string> _refusedPuuids;
     private bool _isUnavailable;
 
     /// <summary>Simule une panne de Riot : tout appel lève une exception.</summary>
@@ -26,6 +27,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         _players = new Dictionary<string, RiotAccountDto>(StringComparer.OrdinalIgnoreCase);
         _entries = new Dictionary<RankedQueue, RiotLeagueEntryDto>();
         _matches = new List<RiotMatchDto>();
+        _refusedPuuids = new HashSet<string>();
         _isUnavailable = false;
     }
 
@@ -43,6 +45,16 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     /// <param name="riotId">Riot ID au format <c>Nom#TAG</c>.</param>
     /// <param name="region">Code du serveur.</param>
     public void RemovePlayer(string riotId, string region) => _players.Remove(PlayerKey(riotId, region));
+
+    /// <summary>Change l'identifiant d'un joueur et refuse l'ancien, comme Riot après un changement de clé.</summary>
+    /// <param name="riotId">Le Riot ID.</param>
+    /// <param name="region">Le serveur.</param>
+    public void RenewPuuid(string riotId, string region)
+    {
+        RiotAccountDto account = _players[PlayerKey(riotId, region)];
+        _refusedPuuids.Add(account.Puuid);
+        account.Puuid = $"{account.Puuid}-nouveau";
+    }
 
     /// <summary>Place le compte suivi à un rang dans une file, sans changer son bilan.</summary>
     /// <param name="queue">La file.</param>
@@ -135,6 +147,11 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     public Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct)
     {
         ThrowIfUnavailable();
+        if (_refusedPuuids.Contains(puuid))
+        {
+            throw new ExternalServiceUnavailableException("Riot", "Identifiant chiffré avec une autre clé.");
+        }
+
         IReadOnlyList<RiotLeagueEntryDto> entries = _entries.Values.ToList();
         return Task.FromResult(entries);
     }

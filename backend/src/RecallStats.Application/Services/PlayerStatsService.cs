@@ -108,6 +108,20 @@ public class PlayerStatsService : IPlayerStatsService
         return stats;
     }
 
+    /// <inheritdoc />
+    public async Task SurveyAsync(TrackedAccount account, CancellationToken ct)
+    {
+        await _refreshLock.Semaphore.WaitAsync(ct);
+        try
+        {
+            await RefreshAsync(account, null, ct);
+        }
+        finally
+        {
+            _refreshLock.Semaphore.Release();
+        }
+    }
+
     private async Task RefreshAsync(TrackedAccount account, (DateTimeOffset From, DateTimeOffset To)? interval, CancellationToken ct)
     {
         IReadOnlyList<RiotLeagueEntryDto> entries = await _riot.GetLeagueEntriesAsync(account.Puuid, account.Region, ct);

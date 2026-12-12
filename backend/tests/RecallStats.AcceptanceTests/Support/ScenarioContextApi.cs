@@ -1,8 +1,10 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using RecallStats.Application.Dtos;
+using RecallStats.Application.Interfaces;
 using Reqnroll;
 
 namespace RecallStats.AcceptanceTests.Support;
@@ -144,6 +146,14 @@ public class ScenarioContextApi : IDisposable
         _client = _application.CreateClient();
         _lastStats = null;
         _lastHistory = null;
+    }
+
+    /// <summary>Relève le rang des joueurs suivis, comme la tâche de fond de l'API toutes les 5 minutes.</summary>
+    public async Task SurveyRanksAsync()
+    {
+        _time.Advance(TimeSpan.FromMinutes(5));
+        await using AsyncServiceScope scope = _application.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IRankSurveyService>().SurveyAllAsync(CancellationToken.None);
     }
 
     /// <summary>Avance l'horloge jusqu'à un moment donné ; ne recule jamais.</summary>

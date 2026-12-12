@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { FormulaireCompte } from '../../components/formulaire-compte/formulaire-compte';
+import { JoueursSuivis } from '../../components/joueurs-suivis/joueurs-suivis';
 import { Statistiques } from '../../components/statistiques/statistiques';
 import { Region, TrackAccountRequest, TrackedAccount } from '../../models/tracked-account';
 import { CompteSuivi } from '../../services/compte-suivi';
@@ -12,7 +13,7 @@ type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
 /** Écran du compte suivi : demande le Riot ID tant qu'aucun compte n'est suivi, sinon affiche le compte. */
 @Component({
   selector: 'app-compte-page',
-  imports: [FormulaireCompte, Statistiques],
+  imports: [FormulaireCompte, JoueursSuivis, Statistiques],
   templateUrl: './compte-page.html',
   styleUrl: './compte-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +25,7 @@ export class ComptePage implements OnInit {
   protected readonly etat = signal<Etat>('chargement');
   protected readonly serveurs = signal<Region[]>([]);
   protected readonly compte = signal<TrackedAccount | null>(null);
+  protected readonly joueurs = signal<TrackedAccount[]>([]);
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
 
@@ -42,7 +44,7 @@ export class ComptePage implements OnInit {
           error: (e) => {
             const probleme = lireProblemDetails(e);
             if (probleme.code === CODE_AUCUN_COMPTE) {
-              this.etat.set('formulaire');
+              this.ouvrirFormulaire();
             } else {
               this.echecChargement(messagePour(probleme));
             }
@@ -73,12 +75,18 @@ export class ComptePage implements OnInit {
 
   protected changerDeCompte(): void {
     this.erreur.set(null);
-    this.etat.set('formulaire');
+    this.ouvrirFormulaire();
   }
 
   protected annuler(): void {
     this.erreur.set(null);
     this.etat.set('compte');
+  }
+
+  /** La liste n'est qu'un raccourci : si elle ne se charge pas, le formulaire suffit. */
+  private ouvrirFormulaire(): void {
+    this.etat.set('formulaire');
+    this.compteSuivi.tous().subscribe({ next: (joueurs) => this.joueurs.set(joueurs), error: () => this.joueurs.set([]) });
   }
 
   private afficherCompte(compte: TrackedAccount): void {
