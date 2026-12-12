@@ -17,7 +17,7 @@ public class ScenarioContextApi : IDisposable
     private readonly string _databasePath;
     private readonly FakeRiot _riot;
     private readonly FakeTimeProvider _time;
-    private readonly FakeLiveClient _live;
+    private readonly FakePcApplication _live;
     private RecallStatsApplication _application;
     private HttpClient _client;
     private HttpResponseMessage? _lastResponse;
@@ -45,8 +45,8 @@ public class ScenarioContextApi : IDisposable
         get { return _time; }
     }
 
-    /// <summary>Le faux client de jeu du scénario.</summary>
-    public FakeLiveClient Live
+    /// <summary>La fausse application PC du scénario.</summary>
+    public FakePcApplication Live
     {
         get { return _live; }
     }
@@ -118,8 +118,8 @@ public class ScenarioContextApi : IDisposable
         _riot = new FakeRiot();
         // Départ fin novembre : les historiques des scénarios (décembre 2026) se rejouent en avançant l'horloge.
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 25, 0, 0, 0, TimeSpan.Zero));
-        _live = new FakeLiveClient();
-        _application = new RecallStatsApplication(_databasePath, _riot, _live, _time);
+        _live = new FakePcApplication();
+        _application = new RecallStatsApplication(_databasePath, _riot, _time);
         _client = _application.CreateClient();
         _lastResponse = null;
         _lastStats = null;
@@ -140,7 +140,7 @@ public class ScenarioContextApi : IDisposable
     {
         _client.Dispose();
         _application.Dispose();
-        _application = new RecallStatsApplication(_databasePath, _riot, _live, _time);
+        _application = new RecallStatsApplication(_databasePath, _riot, _time);
         _client = _application.CreateClient();
         _lastStats = null;
         _lastHistory = null;
@@ -169,10 +169,13 @@ public class ScenarioContextApi : IDisposable
         _lastHistory = await response.Content.ReadFromJsonAsync<RankHistoryDto>(JsonOptions);
     }
 
-    /// <summary>Regarde le jeu, comme l'application le fait toutes les quelques secondes.</summary>
+    /// <summary>Regarde le jeu, comme l'application le fait toutes les quelques secondes : une partie lue est envoyée, sinon la situation est demandée.</summary>
     public async Task LoadLiveAsync()
     {
-        HttpResponseMessage response = await _client.GetAsync("/api/live-game");
+        LiveClientGameDto? game = _live.ReadGame();
+        HttpResponseMessage response = game is null
+            ? await _client.GetAsync("/api/live-game")
+            : await _client.PostAsJsonAsync("/api/live-game/observation", game, JsonOptions);
         response.EnsureSuccessStatusCode();
         _lastLiveJson = await response.Content.ReadAsStringAsync();
         _lastLive = JsonSerializer.Deserialize<LiveGameDto>(_lastLiveJson, JsonOptions);
