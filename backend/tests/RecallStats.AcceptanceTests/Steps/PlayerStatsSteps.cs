@@ -246,9 +246,10 @@ public class PlayerStatsSteps
             return;
         }
 
-        if (_context.HasLive && _context.LastLive.Matchup is not null)
+        MatchupDto? matchup = _context.MatchupPage ?? (_context.HasLive ? _context.LastLive.Matchup : null);
+        if (matchup is not null)
         {
-            Assert.Equal(text, MatchupSteps.HistoryText(_context.LastLive.Matchup));
+            Assert.Equal(text, MatchupSteps.HistoryText(matchup));
             return;
         }
 

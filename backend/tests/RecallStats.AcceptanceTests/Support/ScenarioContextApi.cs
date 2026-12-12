@@ -31,6 +31,7 @@ public class ScenarioContextApi : IDisposable
     private string _roleQueue;
     private LiveGameDto? _lastLive;
     private string _lastLiveJson;
+    private MatchupDto? _matchupPage;
 
     /// <summary>Le faux Riot du scénario.</summary>
     public FakeRiot Riot
@@ -55,6 +56,13 @@ public class ScenarioContextApi : IDisposable
     public LiveGameDto LastLive
     {
         get { return _lastLive ?? throw new InvalidOperationException("La partie en cours n'a pas été demandée."); }
+    }
+
+    /// <summary>Matchup de la page ouverte hors partie ; <c>null</c> si aucune n'est ouverte.</summary>
+    public MatchupDto? MatchupPage
+    {
+        get { return _matchupPage; }
+        set { _matchupPage = value; }
     }
 
     /// <summary>Indique que l'application a déjà regardé le jeu.</summary>
@@ -124,6 +132,7 @@ public class ScenarioContextApi : IDisposable
         _roleQueue = "SoloDuo";
         _lastLive = null;
         _lastLiveJson = string.Empty;
+        _matchupPage = null;
     }
 
     /// <summary>Arrête l'application puis la relance sur la même base, comme un joueur qui ferme et rouvre l'application.</summary>
