@@ -132,6 +132,10 @@ public class TrackedAccountSteps
         if (_context.HasLive)
         {
             displayed.Add(LiveGameSteps.MessageOf(_context.LastLive.Status));
+            if (_context.LastLive is { Matchup: not null, NotesCount: 0 })
+            {
+                displayed.Add(LiveNoteSteps.NoNoteMessage);
+            }
         }
 
         Assert.Contains(message, displayed);
