@@ -11,6 +11,8 @@ const MESSAGES: Record<string, string> = {
   'TrackedAccount.UnknownRegion': "Ce serveur n'existe pas",
   'PlayerStats.InvalidPeriod': 'La date de fin doit être après la date de début',
   'PlayerStats.MissingDates': 'Choisissez une date de début et une date de fin',
+  // Renvoyé par l'application PC elle-même, quand elle n'atteint pas le serveur.
+  'Server.Unreachable': 'Serveur RecallStats injoignable, vérifiez votre connexion',
   [CODE_SERVICE_INDISPONIBLE]: 'Service Riot indisponible, réessayez dans quelques instants',
 };
 

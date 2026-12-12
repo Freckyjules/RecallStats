@@ -43,6 +43,7 @@ Particularité du projet : les branches de tâche liées à une US portent son n
 - [Lancer le projet](docs/guides/lancer-le-projet.md) : prérequis, clé Riot, lancement et tests
 - [Se connecter au Pi](docs/guides/se-connecter-au-pi.md) : connexion SSH au serveur par le tunnel Cloudflare
 - [Déployer l'API](docs/guides/deployer-l-api.md) : image Docker, Portainer, première installation sur le Pi
+- [Publier l'application PC](docs/guides/publier-l-application-pc.md) : installeur Windows, releases GitHub, mise à jour automatique
 - [Charte graphique (Nocturne)](docs/design/charte-graphique.md) : à respecter pour tout écran du front et du desktop
 
 ## Décisions d'architecture

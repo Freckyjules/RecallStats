@@ -18,9 +18,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
 
-  <!-- Les scénarios sont écrits une seule fois dans docs/features et partagés avec les tests front. -->
+  <!-- Les scénarios sont écrits une seule fois dans docs/features et partagés avec les tests front.
+       L'installation et la mise à jour de l'application PC ne passent pas par l'API : leurs scénarios sont joués par desktop/. -->
   <ItemGroup>
-    <ReqnrollFeatureFiles Include="..\..\..\docs\features\**\*.feature" Link="Features\%(RecursiveDir)%(Filename)%(Extension)" />
+    <ReqnrollFeatureFiles Include="..\..\..\docs\features\**\*.feature" Exclude="..\..\..\docs\features\application-pc\installation.feature;..\..\..\docs\features\application-pc\mise-a-jour.feature" Link="Features\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

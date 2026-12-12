@@ -58,3 +58,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0010](0010-detection-de-partie-par-l-application-electron.md) | Détection de la partie par l'application Electron | Acceptée |
 | [0011](0011-hebergement-de-l-api-sur-le-raspberry-pi.md) | Hébergement de l'API sur le Raspberry Pi | Acceptée |
 | [0012](0012-releve-automatique-du-rang-des-joueurs-suivis.md) | Relevé automatique du rang des joueurs suivis | Acceptée |
+| [0013](0013-distribution-de-l-application-pc.md) | Distribution de l'application PC par les releases GitHub | Acceptée |
