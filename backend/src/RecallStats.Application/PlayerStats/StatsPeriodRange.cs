@@ -46,6 +46,18 @@ public static class StatsPeriodRange
         };
     }
 
+    /// <summary>Intervalle de temps d'une période, saison en cours comprise.</summary>
+    /// <param name="period">La période choisie, déjà validée.</param>
+    /// <param name="from">Premier jour inclus, pour une période entre deux dates.</param>
+    /// <param name="to">Dernier jour inclus, pour une période entre deux dates.</param>
+    /// <param name="seasonStart">Premier jour de la saison en cours.</param>
+    /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
+    /// <returns>Le début inclus et la fin exclue.</returns>
+    public static (DateTimeOffset From, DateTimeOffset To) IntervalWithSeason(StatsPeriod period, DateOnly? from, DateOnly? to, DateOnly seasonStart, TimeProvider timeProvider)
+    {
+        return Interval(period, from, to, timeProvider) ?? (StartOfDay(seasonStart, timeProvider), timeProvider.GetUtcNow().AddMinutes(1));
+    }
+
     /// <summary>Jour d'un moment dans le fuseau du joueur.</summary>
     /// <param name="moment">Le moment.</param>
     /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
