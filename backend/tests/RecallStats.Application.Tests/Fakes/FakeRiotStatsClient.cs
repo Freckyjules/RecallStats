@@ -56,7 +56,7 @@ public class FakeRiotStatsClient : IRiotStatsClient
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         ThrowIfUnavailable();
         IReadOnlyList<string> result = _matches

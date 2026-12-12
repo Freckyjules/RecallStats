@@ -34,6 +34,24 @@ public static class RankParser
     /// <returns>La file.</returns>
     public static RankedQueue Queue(string label) => label == "Flex" ? RankedQueue.Flex : RankedQueue.SoloDuo;
 
+    /// <summary>Type de partie écrit dans le scénario.</summary>
+    /// <param name="label">« Solo/Duo », « Flex » ou « Normale ».</param>
+    /// <returns>Le type de partie.</returns>
+    public static MatchQueue MatchQueue(string label)
+    {
+        return label switch
+        {
+            "Flex" => Domain.Enums.MatchQueue.Flex,
+            "Normale" => Domain.Enums.MatchQueue.Normal,
+            _ => Domain.Enums.MatchQueue.SoloDuo
+        };
+    }
+
+    /// <summary>Rôle écrit dans le scénario.</summary>
+    /// <param name="label">« Top », « Jungle », « Mid », « ADC » ou « Support ».</param>
+    /// <returns>Le rôle.</returns>
+    public static LaneRole Role(string label) => Enum.Parse<LaneRole>(label, true);
+
     /// <summary>Date écrite dans le scénario au format JJ/MM/AAAA.</summary>
     /// <param name="text">La date.</param>
     /// <returns>Le jour correspondant.</returns>

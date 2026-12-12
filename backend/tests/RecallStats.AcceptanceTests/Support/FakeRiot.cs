@@ -77,22 +77,37 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     /// <returns><c>true</c> s'il est classé.</returns>
     public bool HasRank(RankedQueue queue) => _entries.ContainsKey(queue);
 
-    /// <summary>Ajoute une partie terminée.</summary>
-    /// <param name="queue">La file.</param>
+    /// <summary>Ajoute une partie terminée, sans toucher au bilan de la saison.</summary>
+    /// <param name="queue">Type de partie.</param>
     /// <param name="gameEndAt">Fin de la partie.</param>
     /// <param name="win">Résultat.</param>
     /// <param name="championName">Champion joué.</param>
-    public void AddMatch(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName = "Ahri")
+    /// <param name="opponentName">Champion ennemi du même rôle.</param>
+    /// <param name="role">Rôle réellement joué.</param>
+    /// <param name="isRemake">Partie annulée en remake.</param>
+    /// <returns>L'identifiant de la partie.</returns>
+    public string AddMatch(
+        MatchQueue queue,
+        DateTimeOffset gameEndAt,
+        bool win,
+        string championName = "Ahri",
+        string opponentName = "Zed",
+        LaneRole role = LaneRole.Mid,
+        bool isRemake = false)
     {
+        string matchId = $"EUW1_{_matches.Count + 1}";
         _matches.Add(new RiotMatchDto
         {
-            MatchId = $"EUW1_{_matches.Count + 1}",
+            MatchId = matchId,
             Queue = queue,
             GameEndAt = gameEndAt,
             Win = win,
-            Role = "MIDDLE",
-            ChampionName = championName
+            IsRemake = isRemake,
+            Role = role,
+            ChampionName = championName,
+            OpponentChampionName = opponentName
         });
+        return matchId;
     }
 
     /// <summary>Joue une partie classée : le bilan de la saison et la liste des parties sont mis à jour.</summary>
@@ -105,7 +120,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         RiotLeagueEntryDto entry = GetOrCreateEntry(queue);
         entry.Wins += win ? 1 : 0;
         entry.Losses += win ? 0 : 1;
-        AddMatch(queue, gameEndAt, win, championName);
+        AddMatch(queue == RankedQueue.SoloDuo ? MatchQueue.SoloDuo : MatchQueue.Flex, gameEndAt, win, championName);
     }
 
     /// <inheritdoc />
@@ -125,7 +140,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         ThrowIfUnavailable();
         IReadOnlyList<string> ids = _matches

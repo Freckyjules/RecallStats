@@ -26,6 +26,8 @@ public class ScenarioContextApi : IDisposable
     private string _historyQueue;
     private string _historyView;
     private RankPointDto? _hoveredPoint;
+    private RoleStatsDto? _lastRoleStats;
+    private string _roleQueue;
 
     /// <summary>Le faux Riot du scénario.</summary>
     public FakeRiot Riot
@@ -92,6 +94,8 @@ public class ScenarioContextApi : IDisposable
         _historyQueue = "SoloDuo";
         _historyView = "PerGame";
         _hoveredPoint = null;
+        _lastRoleStats = null;
+        _roleQueue = "SoloDuo";
     }
 
     /// <summary>Arrête l'application puis la relance sur la même base, comme un joueur qui ferme et rouvre l'application.</summary>
@@ -126,6 +130,37 @@ public class ScenarioContextApi : IDisposable
         HttpResponseMessage response = await _client.GetAsync($"/api/rank-history?queue={_historyQueue}&view={_historyView}{period}");
         response.EnsureSuccessStatusCode();
         _lastHistory = await response.Content.ReadFromJsonAsync<RankHistoryDto>(JsonOptions);
+    }
+
+    /// <summary>Dernières stats par rôle affichées.</summary>
+    /// <exception cref="InvalidOperationException">Les stats par rôle n'ont pas été ouvertes.</exception>
+    public RoleStatsDto LastRoleStats
+    {
+        get { return _lastRoleStats ?? throw new InvalidOperationException("Les stats par rôle n'ont pas été chargées."); }
+    }
+
+    /// <summary>Synchronise toutes les parties de la saison, comme l'application le fait en tâche de fond.</summary>
+    public async Task SyncMatchesAsync()
+    {
+        MatchSyncDto? progress;
+        do
+        {
+            HttpResponseMessage response = await _client.PostAsync("/api/match-sync", null);
+            response.EnsureSuccessStatusCode();
+            progress = await response.Content.ReadFromJsonAsync<MatchSyncDto>(JsonOptions);
+        }
+        while (progress is { Pending: > 0 });
+    }
+
+    /// <summary>Demande les stats par rôle, parties synchronisées ; garde le type de partie et la période choisis.</summary>
+    /// <param name="queue">Type de partie, <c>null</c> pour garder le précédent.</param>
+    public async Task LoadRoleStatsAsync(string? queue = null)
+    {
+        _roleQueue = queue ?? _roleQueue;
+        await SyncMatchesAsync();
+        string period = _lastStatsQuery.Length == 0 ? string.Empty : $"&{_lastStatsQuery}";
+        string url = queue is null && _lastRoleStats is null && period.Length == 0 ? "/api/role-stats" : $"/api/role-stats?queue={_roleQueue}{period}";
+        _lastRoleStats = await _client.GetFromJsonAsync<RoleStatsDto>(url, JsonOptions);
     }
 
     /// <summary>Courbe affichée ; la charge si l'écran vient d'être ouvert.</summary>

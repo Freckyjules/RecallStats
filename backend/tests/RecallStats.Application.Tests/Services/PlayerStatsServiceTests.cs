@@ -17,7 +17,7 @@ public class PlayerStatsServiceTests
 
     private readonly FakeTrackedAccountRepository _accounts;
     private readonly FakeRankedQueueStatsRepository _queueStats;
-    private readonly FakeRankedMatchRepository _matches;
+    private readonly FakePlayedMatchRepository _matches;
     private readonly FakeRankSnapshotRepository _snapshots;
     private readonly FakeRiotStatsClient _riot;
     private readonly FakeTimeProvider _time;
@@ -29,7 +29,7 @@ public class PlayerStatsServiceTests
         _accounts = new FakeTrackedAccountRepository();
         _accounts.Account = new TrackedAccount { Puuid = Puuid, GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _queueStats = new FakeRankedQueueStatsRepository();
-        _matches = new FakeRankedMatchRepository();
+        _matches = new FakePlayedMatchRepository();
         _snapshots = new FakeRankSnapshotRepository();
         _riot = new FakeRiotStatsClient();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
@@ -94,11 +94,11 @@ public class PlayerStatsServiceTests
     [Fact]
     public async Task GetAsync_ShouldCountMatchesOfPeriod_WhenPeriodIsLast30Days()
     {
-        _riot.Matches.Add(Match("EUW1_1", RankedQueue.SoloDuo, daysAgo: 2, win: true));
-        _riot.Matches.Add(Match("EUW1_2", RankedQueue.SoloDuo, daysAgo: 10, win: false));
-        _riot.Matches.Add(Match("EUW1_3", RankedQueue.SoloDuo, daysAgo: 5, win: false, isRemake: true));
-        _riot.Matches.Add(Match("EUW1_4", RankedQueue.SoloDuo, daysAgo: 40, win: true));
-        _riot.Matches.Add(Match("EUW1_5", RankedQueue.Flex, daysAgo: 3, win: true));
+        _riot.Matches.Add(Match("EUW1_1", MatchQueue.SoloDuo, daysAgo: 2, win: true));
+        _riot.Matches.Add(Match("EUW1_2", MatchQueue.SoloDuo, daysAgo: 10, win: false));
+        _riot.Matches.Add(Match("EUW1_3", MatchQueue.SoloDuo, daysAgo: 5, win: false, isRemake: true));
+        _riot.Matches.Add(Match("EUW1_4", MatchQueue.SoloDuo, daysAgo: 40, win: true));
+        _riot.Matches.Add(Match("EUW1_5", MatchQueue.Flex, daysAgo: 3, win: true));
 
         PlayerStatsDto stats = await GetValueAsync(new PlayerStatsQueryDto { Period = StatsPeriod.Last30Days });
 
@@ -111,10 +111,10 @@ public class PlayerStatsServiceTests
     [Fact]
     public async Task GetAsync_ShouldReadOnlyUnknownMatches_WhenSomeAreAlreadyStored()
     {
-        _riot.Matches.Add(Match("EUW1_1", RankedQueue.SoloDuo, daysAgo: 2, win: true));
-        _riot.Matches.Add(Match("EUW1_2", RankedQueue.SoloDuo, daysAgo: 3, win: true));
+        _riot.Matches.Add(Match("EUW1_1", MatchQueue.SoloDuo, daysAgo: 2, win: true));
+        _riot.Matches.Add(Match("EUW1_2", MatchQueue.SoloDuo, daysAgo: 3, win: true));
         await GetValueAsync(new PlayerStatsQueryDto { Period = StatsPeriod.Last30Days });
-        _riot.Matches.Add(Match("EUW1_3", RankedQueue.SoloDuo, daysAgo: 1, win: false));
+        _riot.Matches.Add(Match("EUW1_3", MatchQueue.SoloDuo, daysAgo: 1, win: false));
 
         PlayerStatsDto stats = await GetValueAsync(new PlayerStatsQueryDto { Period = StatsPeriod.Last30Days });
 
@@ -207,7 +207,7 @@ public class PlayerStatsServiceTests
         await GetValueAsync(new PlayerStatsQueryDto());
         _time.Advance(TimeSpan.FromMinutes(40));
         _riot.Entries[0] = Entry(RankedQueue.SoloDuo, "GOLD", "II", 63, 41, 35);
-        _riot.Matches.Add(new RiotMatchDto { MatchId = "EUW1_9", Queue = RankedQueue.SoloDuo, GameEndAt = _time.GetUtcNow().AddMinutes(-3), Win = true, ChampionName = "Ahri" });
+        _riot.Matches.Add(new RiotMatchDto { MatchId = "EUW1_9", Queue = MatchQueue.SoloDuo, GameEndAt = _time.GetUtcNow().AddMinutes(-3), Win = true, ChampionName = "Ahri" });
 
         await GetValueAsync(new PlayerStatsQueryDto());
 
@@ -256,13 +256,13 @@ public class PlayerStatsServiceTests
         return new RiotLeagueEntryDto { Queue = queue, Tier = tier, Division = division, LeaguePoints = leaguePoints, Wins = wins, Losses = losses };
     }
 
-    private RiotMatchDto Match(string matchId, RankedQueue queue, int daysAgo, bool win, bool isRemake = false)
+    private RiotMatchDto Match(string matchId, MatchQueue queue, int daysAgo, bool win, bool isRemake = false)
     {
         return new RiotMatchDto { MatchId = matchId, Queue = queue, GameEndAt = _time.GetUtcNow().AddDays(-daysAgo), Win = win, IsRemake = isRemake };
     }
 
     private static RiotMatchDto MatchAt(string matchId, DateTimeOffset gameEndAt, bool win)
     {
-        return new RiotMatchDto { MatchId = matchId, Queue = RankedQueue.SoloDuo, GameEndAt = gameEndAt, Win = win };
+        return new RiotMatchDto { MatchId = matchId, Queue = MatchQueue.SoloDuo, GameEndAt = gameEndAt, Win = win };
     }
 }

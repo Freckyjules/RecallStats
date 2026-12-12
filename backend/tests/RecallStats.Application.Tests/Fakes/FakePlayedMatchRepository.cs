@@ -5,20 +5,20 @@ using RecallStats.Domain.Repositories;
 namespace RecallStats.Application.Tests.Fakes;
 
 /// <summary>Parties classées déjà lues, en mémoire.</summary>
-public class FakeRankedMatchRepository : IRankedMatchRepository
+public class FakePlayedMatchRepository : IPlayedMatchRepository
 {
-    private readonly List<RankedMatch> _matches;
+    private readonly List<PlayedMatch> _matches;
 
     /// <summary>Toutes les parties stockées.</summary>
-    public List<RankedMatch> Matches
+    public List<PlayedMatch> Matches
     {
         get { return _matches; }
     }
 
     /// <summary>Initialise un stockage vide.</summary>
-    public FakeRankedMatchRepository()
+    public FakePlayedMatchRepository()
     {
-        _matches = new List<RankedMatch>();
+        _matches = new List<PlayedMatch>();
     }
 
     /// <inheritdoc />
@@ -29,22 +29,22 @@ public class FakeRankedMatchRepository : IRankedMatchRepository
     }
 
     /// <inheritdoc />
-    public Task<RankedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct)
+    public Task<PlayedMatch?> FindAsync(string puuid, string matchId, CancellationToken ct)
     {
         return Task.FromResult(_matches.FirstOrDefault(m => m.Puuid == puuid && m.MatchId == matchId));
     }
 
     /// <inheritdoc />
-    public Task AddRangeAsync(IReadOnlyList<RankedMatch> matches, CancellationToken ct)
+    public Task AddRangeAsync(IReadOnlyList<PlayedMatch> matches, CancellationToken ct)
     {
         _matches.AddRange(matches);
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<RankedMatch>> GetAsync(string puuid, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
-        IReadOnlyList<RankedMatch> result = _matches
+        IReadOnlyList<PlayedMatch> result = _matches
             .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
             .ToList();
         return Task.FromResult(result);

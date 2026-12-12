@@ -53,7 +53,7 @@ public class PlayerStatsSteps
     [Given("{string} a gagné {int} parties et perdu {int} en {string} pendant les 30 derniers jours")]
     public void GivenLast30DaysRecord(string riotId, int wins, int losses, string queue)
     {
-        AddMatches(RankParser.Queue(queue), _context.Time.GetUtcNow().AddDays(-5), wins, losses);
+        AddMatches(RankParser.MatchQueue(queue), _context.Time.GetUtcNow().AddDays(-5), wins, losses);
     }
 
     /// <summary>Ajoute des parties jouées entre deux dates.</summary>
@@ -69,7 +69,7 @@ public class PlayerStatsSteps
         DateOnly first = RankParser.Date(from);
         DateOnly middle = first.AddDays((RankParser.Date(to).DayNumber - first.DayNumber) / 2);
         DateTimeOffset gameEndAt = new DateTimeOffset(middle.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
-        AddMatches(RankParser.Queue(queue), gameEndAt, wins, losses);
+        AddMatches(RankParser.MatchQueue(queue), gameEndAt, wins, losses);
     }
 
     /// <summary>Aucune partie dans la file : rien à déclarer chez le faux Riot.</summary>
@@ -131,8 +131,9 @@ public class PlayerStatsSteps
         StatsPeriod value = period == "30 derniers jours" ? StatsPeriod.Last30Days : StatsPeriod.Season;
         await _context.LoadStatsAsync($"period={value}");
 
-        // Le filtre de période est partagé : la courbe d'évolution suit.
+        // Le filtre de période est partagé : la courbe d'évolution et les stats par rôle suivent.
         await _context.LoadHistoryAsync();
+        await _context.LoadRoleStatsAsync();
     }
 
     /// <summary>Choisit une période entre deux dates.</summary>
@@ -152,7 +153,7 @@ public class PlayerStatsSteps
         RankedQueue rankedQueue = RankParser.Queue(queue);
         QueueStatsDto before = Queue(await _context.CurrentStatsAsync(), queue);
         _context.Riot.SetSeasonRecord(rankedQueue, before.Wins + 1, before.Losses);
-        _context.Riot.AddMatch(rankedQueue, _context.Time.GetUtcNow(), true);
+        _context.Riot.AddMatch(RankParser.MatchQueue(queue), _context.Time.GetUtcNow(), true);
         await _context.LoadStatsAsync();
     }
 
@@ -257,7 +258,7 @@ public class PlayerStatsSteps
         _context.Riot.SetRank(RankParser.Queue(queue), tier, division, leaguePoints);
     }
 
-    private void AddMatches(RankedQueue queue, DateTimeOffset gameEndAt, int wins, int losses)
+    private void AddMatches(MatchQueue queue, DateTimeOffset gameEndAt, int wins, int losses)
     {
         for (int i = 0; i < wins + losses; i++)
         {
