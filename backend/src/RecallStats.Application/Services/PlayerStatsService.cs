@@ -18,7 +18,7 @@ public class PlayerStatsService : IPlayerStatsService
 
     private readonly ITrackedAccountRepository _trackedAccounts;
     private readonly IRankedQueueStatsRepository _queueStats;
-    private readonly IRankedMatchRepository _matches;
+    private readonly IPlayedMatchRepository _matches;
     private readonly IRankSnapshotRepository _snapshots;
     private readonly IRiotStatsClient _riot;
     private readonly TimeProvider _timeProvider;
@@ -35,7 +35,7 @@ public class PlayerStatsService : IPlayerStatsService
     public PlayerStatsService(
         ITrackedAccountRepository trackedAccounts,
         IRankedQueueStatsRepository queueStats,
-        IRankedMatchRepository matches,
+        IPlayedMatchRepository matches,
         IRankSnapshotRepository snapshots,
         IRiotStatsClient riot,
         TimeProvider timeProvider,
@@ -166,7 +166,7 @@ public class PlayerStatsService : IPlayerStatsService
                 continue;
             }
 
-            RankedMatch? lastMatch = isFirst || hasPlayed ? await FindLastMatchAsync(account, stats.Queue, now, ct) : null;
+            PlayedMatch? lastMatch = isFirst || hasPlayed ? await FindLastMatchAsync(account, stats.Queue, now, ct) : null;
             snapshots.Add(new RankSnapshot
             {
                 Puuid = account.Puuid,
@@ -185,15 +185,15 @@ public class PlayerStatsService : IPlayerStatsService
     }
 
     // La partie la plus récente de la journée est celle qui a fait bouger le rang ; elle est gardée en local au passage.
-    private async Task<RankedMatch?> FindLastMatchAsync(TrackedAccount account, RankedQueue queue, DateTimeOffset now, CancellationToken ct)
+    private async Task<PlayedMatch?> FindLastMatchAsync(TrackedAccount account, RankedQueue queue, DateTimeOffset now, CancellationToken ct)
     {
-        IReadOnlyList<string> ids = await _riot.GetMatchIdsAsync(account.Puuid, account.Region, queue, now.AddDays(-1), now, ct);
+        IReadOnlyList<string> ids = await _riot.GetMatchIdsAsync(account.Puuid, account.Region, PlayedMatches.ToMatchQueue(queue), now.AddDays(-1), now, ct);
         if (ids.Count == 0)
         {
             return null;
         }
 
-        RankedMatch? known = await _matches.FindAsync(account.Puuid, ids[0], ct);
+        PlayedMatch? known = await _matches.FindAsync(account.Puuid, ids[0], ct);
         if (known is not null)
         {
             return known;
@@ -205,18 +205,18 @@ public class PlayerStatsService : IPlayerStatsService
             return null;
         }
 
-        RankedMatch entity = ToEntity(account.Puuid, match);
-        await _matches.AddRangeAsync(new List<RankedMatch> { entity }, ct);
+        PlayedMatch entity = PlayedMatches.ToEntity(account.Puuid, match);
+        await _matches.AddRangeAsync(new List<PlayedMatch> { entity }, ct);
         return entity;
     }
 
     // Seules les parties encore inconnues sont lues chez Riot : un appel par partie, avec une limite d'appels par minute.
     private async Task SyncMatchesAsync(TrackedAccount account, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
-        IReadOnlyList<string> ids = await _riot.GetMatchIdsAsync(account.Puuid, account.Region, queue, from, to, ct);
+        IReadOnlyList<string> ids = await _riot.GetMatchIdsAsync(account.Puuid, account.Region, PlayedMatches.ToMatchQueue(queue), from, to, ct);
         IReadOnlySet<string> known = await _matches.GetKnownIdsAsync(account.Puuid, ids, ct);
 
-        List<RankedMatch> batch = new List<RankedMatch>();
+        List<PlayedMatch> batch = new List<PlayedMatch>();
         try
         {
             foreach (string id in ids.Where(id => !known.Contains(id)))
@@ -227,7 +227,7 @@ public class PlayerStatsService : IPlayerStatsService
                     continue;
                 }
 
-                batch.Add(ToEntity(account.Puuid, match));
+                batch.Add(PlayedMatches.ToEntity(account.Puuid, match));
                 if (batch.Count >= MatchSaveBatchSize)
                 {
                     await _matches.AddRangeAsync(batch, ct);
@@ -258,7 +258,7 @@ public class PlayerStatsService : IPlayerStatsService
 
         if (interval is not null)
         {
-            IReadOnlyList<RankedMatch> matches = await _matches.GetAsync(puuid, queue, interval.Value.From, interval.Value.To, ct);
+            IReadOnlyList<PlayedMatch> matches = await _matches.GetAsync(puuid, PlayedMatches.ToMatchQueue(queue), interval.Value.From, interval.Value.To, ct);
             wins = matches.Count(m => !m.IsRemake && m.Win);
             losses = matches.Count(m => !m.IsRemake && !m.Win);
         }
@@ -273,28 +273,7 @@ public class PlayerStatsService : IPlayerStatsService
             LeaguePoints = isRanked && stats is not null ? stats.LeaguePoints : 0,
             Wins = wins,
             Losses = losses,
-            WinRate = WinRate(wins, losses)
-        };
-    }
-
-    private static double WinRate(int wins, int losses)
-    {
-        int games = wins + losses;
-        return games == 0 ? 0 : Math.Round(wins * 100.0 / games, 1, MidpointRounding.AwayFromZero);
-    }
-
-    private static RankedMatch ToEntity(string puuid, RiotMatchDto match)
-    {
-        return new RankedMatch
-        {
-            MatchId = match.MatchId,
-            Puuid = puuid,
-            Queue = match.Queue,
-            GameEndAt = match.GameEndAt,
-            Win = match.Win,
-            IsRemake = match.IsRemake,
-            Role = match.Role,
-            ChampionName = match.ChampionName
+            WinRate = PlayedMatches.WinRate(wins, wins + losses)
         };
     }
 }

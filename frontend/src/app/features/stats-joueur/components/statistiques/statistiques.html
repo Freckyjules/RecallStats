@@ -36,6 +36,7 @@
         <app-carte-rang [file]="file" />
       }
     </div>
+    <app-stats-roles [periode]="periodeAppliquee()" [version]="version()" />
     <app-evolution-rang [periode]="periodeAppliquee()" [version]="version()" />
   } @else if (erreur()) {
     <div class="carte">

@@ -27,18 +27,26 @@ builder.Services.AddOptions<RiotOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<RiotOptions>, RiotOptionsValidator>();
 
+builder.Services.AddOptions<SeasonOptions>()
+    .Bind(builder.Configuration.GetSection("Season"))
+    .ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<SeasonOptions>, SeasonOptionsValidator>();
+
 builder.Services.AddDbContext<RecallStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("RecallStats")));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PlayerStatsRefreshLock>();
+builder.Services.AddSingleton<SeasonMatchIndex>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
 builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsRepository>();
-builder.Services.AddScoped<IRankedMatchRepository, EfRankedMatchRepository>();
+builder.Services.AddScoped<IPlayedMatchRepository, EfPlayedMatchRepository>();
 builder.Services.AddScoped<IRankSnapshotRepository, EfRankSnapshotRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
+builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
+builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
 AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
 AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());
 

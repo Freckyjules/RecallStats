@@ -53,3 +53,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0005](0005-base-locale-sqlite.md) | Base de données locale SQLite avec EF Core | Acceptée |
 | [0006](0006-cache-local-des-parties-riot.md) | Cache local des parties et du classement Riot | Acceptée |
 | [0007](0007-historique-du-rang-releve-par-l-application.md) | Historique du rang relevé par l'application | Acceptée |
+| [0008](0008-lecture-progressive-des-parties-de-la-saison.md) | Lecture progressive des parties de la saison | Acceptée |

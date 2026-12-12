@@ -134,3 +134,27 @@ textarea {
     color: var(--color-text-muted);
   }
 }
+
+// Titre d'une carte, avec ses filtres à droite.
+.entete-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 {
+    font-size: 15px;
+  }
+}
+
+// Contenu lu par les lecteurs d'écran, invisible à l'écran.
+.lecteur-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

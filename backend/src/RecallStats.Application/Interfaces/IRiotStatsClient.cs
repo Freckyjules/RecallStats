@@ -3,7 +3,7 @@ using RecallStats.Domain.Enums;
 
 namespace RecallStats.Application.Interfaces;
 
-/// <summary>Lecture du classement et des parties classées d'un joueur chez Riot.</summary>
+/// <summary>Lecture du classement et des parties d'un joueur chez Riot.</summary>
 public interface IRiotStatsClient
 {
     /// <summary>Lit le classement du moment dans les files classées.</summary>
@@ -14,16 +14,16 @@ public interface IRiotStatsClient
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
     Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct);
 
-    /// <summary>Liste les parties classées d'une file terminées dans un intervalle.</summary>
+    /// <summary>Liste les parties d'un type donné terminées dans un intervalle.</summary>
     /// <param name="puuid">Identifiant Riot du joueur.</param>
     /// <param name="region">Code du serveur.</param>
-    /// <param name="queue">La file.</param>
+    /// <param name="queue">Le type de partie.</param>
     /// <param name="from">Début de l'intervalle, inclus.</param>
     /// <param name="to">Fin de l'intervalle, exclue.</param>
     /// <param name="ct">Jeton d'annulation.</param>
     /// <returns>Les identifiants des parties, de la plus récente à la plus ancienne.</returns>
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
-    Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+    Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
 
     /// <summary>Lit le détail d'une partie, du point de vue d'un joueur.</summary>
     /// <param name="matchId">Identifiant de la partie.</param>

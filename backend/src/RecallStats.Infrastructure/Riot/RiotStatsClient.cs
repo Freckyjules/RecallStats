@@ -52,28 +52,16 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, RankedQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public async Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         List<string> ids = new List<string>();
-        int start = 0;
-        while (true)
+        foreach (int queueId in RiotQueues.QueueIds(queue))
         {
-            Uri uri = new Uri(RiotRouting.MatchHost(region),
-                $"/lol/match/v5/matches/by-puuid/{Uri.EscapeDataString(puuid)}/ids"
-                + $"?queue={RiotQueues.QueueId(queue)}&startTime={from.ToUnixTimeSeconds()}&endTime={to.ToUnixTimeSeconds()}"
-                + $"&start={start}&count={MatchIdsPageSize}");
-            using HttpResponseMessage response = await SendAsync(uri, ct);
-            EnsureAvailable(response);
-
-            List<string> page = await response.Content.ReadFromJsonAsync<List<string>>(ct) ?? new List<string>();
-            ids.AddRange(page);
-            if (page.Count < MatchIdsPageSize)
-            {
-                return ids;
-            }
-
-            start += MatchIdsPageSize;
+            ids.AddRange(await GetQueueMatchIdsAsync(puuid, region, queueId, from, to, ct));
         }
+
+        // Riot numérote les parties d'un serveur dans l'ordre : trier les remet de la plus récente à la plus ancienne, toutes files mélangées.
+        return ids.OrderByDescending(id => long.TryParse(id[(id.IndexOf('_') + 1)..], out long number) ? number : 0).ToList();
     }
 
     /// <inheritdoc />
@@ -94,11 +82,17 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
         }
 
         RiotMatchParticipantResponse? player = match.Info.Participants.FirstOrDefault(p => p.Puuid == puuid);
-        RankedQueue? queue = RiotQueues.FromQueueId(match.Info.QueueId);
+        MatchQueue? queue = RiotQueues.FromQueueId(match.Info.QueueId);
         if (player is null || queue is null)
         {
             return null;
         }
+
+        // teamPosition est le rôle réellement joué, après les échanges : c'est lui qui désigne aussi l'adversaire de lane.
+        LaneRole? role = RiotQueues.FromPosition(player.TeamPosition);
+        RiotMatchParticipantResponse? opponent = role is null
+            ? null
+            : match.Info.Participants.FirstOrDefault(p => p.TeamId != player.TeamId && p.TeamPosition == player.TeamPosition);
 
         long endMilliseconds = match.Info.GameEndTimestamp ?? match.Info.GameCreation;
         return new RiotMatchDto
@@ -108,8 +102,33 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             GameEndAt = DateTimeOffset.FromUnixTimeMilliseconds(endMilliseconds),
             Win = player.Win,
             IsRemake = player.GameEndedInEarlySurrender,
-            Role = player.TeamPosition,
-            ChampionName = player.ChampionName
+            Role = role,
+            ChampionName = player.ChampionName,
+            OpponentChampionName = opponent?.ChampionName ?? string.Empty
         };
+    }
+
+    private async Task<List<string>> GetQueueMatchIdsAsync(string puuid, string region, int queueId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        List<string> ids = new List<string>();
+        int start = 0;
+        while (true)
+        {
+            Uri uri = new Uri(RiotRouting.MatchHost(region),
+                $"/lol/match/v5/matches/by-puuid/{Uri.EscapeDataString(puuid)}/ids"
+                + $"?queue={queueId}&startTime={from.ToUnixTimeSeconds()}&endTime={to.ToUnixTimeSeconds()}"
+                + $"&start={start}&count={MatchIdsPageSize}");
+            using HttpResponseMessage response = await SendAsync(uri, ct);
+            EnsureAvailable(response);
+
+            List<string> page = await response.Content.ReadFromJsonAsync<List<string>>(ct) ?? new List<string>();
+            ids.AddRange(page);
+            if (page.Count < MatchIdsPageSize)
+            {
+                return ids;
+            }
+
+            start += MatchIdsPageSize;
+        }
     }
 }

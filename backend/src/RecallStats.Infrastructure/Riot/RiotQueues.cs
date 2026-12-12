@@ -11,20 +11,47 @@ public static class RiotQueues
     /// <summary>Identifiant Match-v5 de la classée Flex.</summary>
     public const int FlexQueueId = 440;
 
-    /// <summary>Identifiant Match-v5 d'une file.</summary>
-    /// <param name="queue">La file.</param>
-    /// <returns>L'identifiant de file chez Riot.</returns>
-    public static int QueueId(RankedQueue queue) => queue == RankedQueue.SoloDuo ? SoloDuoQueueId : FlexQueueId;
+    // Normales sur la Faille : sélection alternée, sélection aveugle, Swiftplay et partie rapide.
+    private static readonly IReadOnlyList<int> _normalQueueIds = new List<int> { 400, 430, 480, 490 };
 
-    /// <summary>File correspondant à un identifiant Match-v5.</summary>
+    /// <summary>Identifiants Match-v5 d'un type de partie ; les normales en regroupent plusieurs.</summary>
+    /// <param name="queue">Le type de partie.</param>
+    /// <returns>Les identifiants de file chez Riot.</returns>
+    public static IReadOnlyList<int> QueueIds(MatchQueue queue)
+    {
+        return queue switch
+        {
+            MatchQueue.SoloDuo => new List<int> { SoloDuoQueueId },
+            MatchQueue.Flex => new List<int> { FlexQueueId },
+            _ => _normalQueueIds
+        };
+    }
+
+    /// <summary>Type de partie correspondant à un identifiant Match-v5.</summary>
     /// <param name="queueId">L'identifiant de file chez Riot.</param>
-    /// <returns>La file, ou <c>null</c> pour une file non classée.</returns>
-    public static RankedQueue? FromQueueId(int queueId)
+    /// <returns>Le type de partie, ou <c>null</c> pour un mode non pris en charge (ARAM, Arena…).</returns>
+    public static MatchQueue? FromQueueId(int queueId)
     {
         return queueId switch
         {
-            SoloDuoQueueId => RankedQueue.SoloDuo,
-            FlexQueueId => RankedQueue.Flex,
+            SoloDuoQueueId => MatchQueue.SoloDuo,
+            FlexQueueId => MatchQueue.Flex,
+            _ => _normalQueueIds.Contains(queueId) ? MatchQueue.Normal : null
+        };
+    }
+
+    /// <summary>Rôle correspondant à une position Riot.</summary>
+    /// <param name="position">La position (ex. <c>MIDDLE</c>, <c>UTILITY</c>).</param>
+    /// <returns>Le rôle, ou <c>null</c> si la position est vide ou inconnue.</returns>
+    public static LaneRole? FromPosition(string position)
+    {
+        return position switch
+        {
+            "TOP" => LaneRole.Top,
+            "JUNGLE" => LaneRole.Jungle,
+            "MIDDLE" => LaneRole.Mid,
+            "BOTTOM" => LaneRole.Adc,
+            "UTILITY" => LaneRole.Support,
             _ => null
         };
     }

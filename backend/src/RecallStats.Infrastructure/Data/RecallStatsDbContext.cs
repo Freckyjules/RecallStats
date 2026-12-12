@@ -12,8 +12,8 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Dernier état connu de chaque file classée, par joueur.</summary>
     public DbSet<RankedQueueStats> RankedQueueStats => Set<RankedQueueStats>();
 
-    /// <summary>Parties classées déjà lues chez Riot.</summary>
-    public DbSet<RankedMatch> RankedMatches => Set<RankedMatch>();
+    /// <summary>Parties déjà lues chez Riot, toutes files confondues.</summary>
+    public DbSet<PlayedMatch> PlayedMatches => Set<PlayedMatch>();
 
     /// <summary>Historique du rang relevé par l'application.</summary>
     public DbSet<RankSnapshot> RankSnapshots => Set<RankSnapshot>();

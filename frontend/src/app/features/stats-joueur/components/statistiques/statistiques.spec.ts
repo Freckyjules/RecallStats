@@ -74,8 +74,8 @@ describe('Statistiques', () => {
   });
 
   afterEach(() => {
-    // La courbe d'évolution a ses propres tests.
-    http.match((r) => r.url === '/api/rank-history');
+    // La courbe d'évolution et les stats par rôle ont leurs propres tests.
+    http.match((r) => r.url === '/api/rank-history' || r.url === '/api/role-stats');
     http.verify();
   });
 

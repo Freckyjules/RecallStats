@@ -2,18 +2,19 @@ using RecallStats.Domain.Enums;
 
 namespace RecallStats.Domain.Entities;
 
-/// <summary>Partie classée déjà lue chez Riot, gardée en local pour ne pas la redemander.</summary>
-public class RankedMatch
+/// <summary>Partie déjà lue chez Riot, gardée en local pour ne pas la redemander.</summary>
+public class PlayedMatch
 {
     private int _id;
     private string _matchId;
     private string _puuid;
-    private RankedQueue _queue;
+    private MatchQueue _queue;
     private DateTimeOffset _gameEndAt;
     private bool _win;
     private bool _isRemake;
-    private string _role;
+    private LaneRole? _role;
     private string _championName;
+    private string _opponentChampionName;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -36,8 +37,8 @@ public class RankedMatch
         set { _puuid = value; }
     }
 
-    /// <summary>File de la partie.</summary>
-    public RankedQueue Queue
+    /// <summary>Type de partie.</summary>
+    public MatchQueue Queue
     {
         get { return _queue; }
         set { _queue = value; }
@@ -64,8 +65,8 @@ public class RankedMatch
         set { _isRemake = value; }
     }
 
-    /// <summary>Rôle joué au lancement de la partie, au format Riot (ex. <c>MIDDLE</c>).</summary>
-    public string Role
+    /// <summary>Rôle réellement joué, après les échanges de rôle ; <c>null</c> si Riot ne l'a pas déterminé.</summary>
+    public LaneRole? Role
     {
         get { return _role; }
         set { _role = value; }
@@ -78,17 +79,25 @@ public class RankedMatch
         set { _championName = value; }
     }
 
+    /// <summary>Champion ennemi qui jouait le même rôle, au format Riot ; vide s'il est inconnu.</summary>
+    public string OpponentChampionName
+    {
+        get { return _opponentChampionName; }
+        set { _opponentChampionName = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
-    public RankedMatch()
+    public PlayedMatch()
     {
         _id = 0;
         _matchId = string.Empty;
         _puuid = string.Empty;
-        _queue = RankedQueue.SoloDuo;
+        _queue = MatchQueue.SoloDuo;
         _gameEndAt = DateTimeOffset.MinValue;
         _win = false;
         _isRemake = false;
-        _role = string.Empty;
+        _role = null;
         _championName = string.Empty;
+        _opponentChampionName = string.Empty;
     }
 }

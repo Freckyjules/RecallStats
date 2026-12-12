@@ -6,6 +6,7 @@ namespace RecallStats.Infrastructure.Riot;
 public class RiotMatchParticipantResponse
 {
     private string _puuid;
+    private int _teamId;
     private bool _win;
     private bool _gameEndedInEarlySurrender;
     private string _teamPosition;
@@ -17,6 +18,14 @@ public class RiotMatchParticipantResponse
     {
         get { return _puuid; }
         set { _puuid = value; }
+    }
+
+    /// <summary>Équipe du joueur (100 ou 200).</summary>
+    [JsonPropertyName("teamId")]
+    public int TeamId
+    {
+        get { return _teamId; }
+        set { _teamId = value; }
     }
 
     /// <summary>Indique que l'équipe du joueur a gagné.</summary>
@@ -55,6 +64,7 @@ public class RiotMatchParticipantResponse
     public RiotMatchParticipantResponse()
     {
         _puuid = string.Empty;
+        _teamId = 0;
         _win = false;
         _gameEndedInEarlySurrender = false;
         _teamPosition = string.Empty;
