@@ -7,7 +7,7 @@ import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { PartiePage } from './partie-page';
 
-const ATTENTE: LiveGame = { status: 'Waiting', champion: null, matchup: null, enemies: [], needsRole: false, otherRiotId: null, notePrompt: null };
+const ATTENTE: LiveGame = { status: 'Waiting', champion: null, matchup: null, enemies: [], needsRole: false, recentNotes: [], notesCount: 0, otherRiotId: null, notePrompt: null };
 
 describe('PartiePage', () => {
   let fixture: ComponentFixture<PartiePage>;

@@ -25,6 +25,9 @@
         <button type="button" class="bouton-secondaire corriger" (click)="correction.set(true)">Changer d'adversaire</button>
       }
       <p class="message-erreur" role="alert">{{ erreur() }}</p>
+      @if (partie?.matchup; as matchup) {
+        <app-notes-partie [matchup]="matchup" [recentes]="partie!.recentNotes" [total]="partie!.notesCount" />
+      }
     }
     @case ('UnsupportedMode') {
       <h1>Mode non pris en charge</h1>

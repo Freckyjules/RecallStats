@@ -6,6 +6,7 @@ namespace RecallStats.AcceptanceTests.Support;
 public class NotesState
 {
     private List<MatchupNoteDto> _displayed;
+    private MatchupNoteDto? _focused;
     private int _lastNoteId;
     private string _lastText;
     private string _lastMatchup;
@@ -16,6 +17,13 @@ public class NotesState
     {
         get { return _displayed; }
         set { _displayed = value; }
+    }
+
+    /// <summary>Note dont parle la dernière étape « Alors ».</summary>
+    public MatchupNoteDto? Focused
+    {
+        get { return _focused; }
+        set { _focused = value; }
     }
 
     /// <summary>Dernière note écrite.</summary>
@@ -50,6 +58,7 @@ public class NotesState
     public NotesState()
     {
         _displayed = new List<MatchupNoteDto>();
+        _focused = null;
         _lastNoteId = 0;
         _lastText = string.Empty;
         _lastMatchup = "Ahri vs Zed";

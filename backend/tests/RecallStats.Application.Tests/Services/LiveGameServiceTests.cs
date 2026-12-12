@@ -14,6 +14,7 @@ public class LiveGameServiceTests
 {
     private readonly FakeLiveClient _client;
     private readonly FakePlayedMatchRepository _matches;
+    private readonly FakeMatchupNoteRepository _notes;
     private readonly FakeTimeProvider _time;
     private readonly LiveGameService _service;
 
@@ -24,9 +25,10 @@ public class LiveGameServiceTests
         accounts.Account = new TrackedAccount { Puuid = "puuid", GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _client = new FakeLiveClient();
         _matches = new FakePlayedMatchRepository();
+        _notes = new FakeMatchupNoteRepository();
         FakeChampionCatalog champions = new FakeChampionCatalog();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
-        _service = new LiveGameService(accounts, _client, champions, new MatchupService(_matches, champions), _matches, new LiveGameTracker(), _time);
+        _service = new LiveGameService(accounts, _client, champions, new MatchupService(_matches, champions), _matches, _notes, new LiveGameTracker(), _time);
     }
 
     /// <summary>Le mode et le joueur décident de la situation annoncée.</summary>
@@ -106,6 +108,24 @@ public class LiveGameServiceTests
         Assert.Equal(50.0, game.Matchup?.WinRate);
     }
 
+    /// <summary>Seules les trois notes les plus récentes du matchup sont affichées, avec le nombre total.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldShowThreeMostRecentNotes_OfTheMatchup()
+    {
+        _client.Game = LaneGame(LaneRole.Mid);
+        for (int day = 1; day <= 4; day++)
+        {
+            AddNote("Zed", $"note {day}", day);
+        }
+
+        AddNote("Garen", "autre matchup", 9);
+
+        LiveGameDto game = await GetValueAsync();
+
+        Assert.Equal(4, game.NotesCount);
+        Assert.Equal(new[] { "note 4", "note 3", "note 2" }, game.RecentNotes.Select(n => n.Text));
+    }
+
     /// <summary>L'adversaire corrigé à la main est gardé aux regards suivants, jusqu'à la partie suivante.</summary>
     [Fact]
     public async Task ChooseOpponentAsync_ShouldKeepChoice_UntilNextGame()
@@ -160,6 +180,21 @@ public class LiveGameServiceTests
         game.Players.Add(new LiveClientPlayerDto { RiotId = "a#1", ChampionId = "Garen", Team = "CHAOS", Role = role is null ? null : LaneRole.Top });
         game.Players.Add(new LiveClientPlayerDto { RiotId = "b#1", ChampionId = "Zed", Team = "CHAOS", Role = role is null ? null : LaneRole.Mid });
         return game;
+    }
+
+    private void AddNote(string opponent, string text, int day)
+    {
+        _notes.Notes.Add(new MatchupNote
+        {
+            Id = _notes.Notes.Count + 1,
+            Puuid = "puuid",
+            ChampionId = "Ahri",
+            OpponentId = opponent,
+            Role = LaneRole.Mid,
+            Text = text,
+            OccurredAt = new DateTimeOffset(2026, 12, day, 12, 0, 0, TimeSpan.Zero),
+            Win = true
+        });
     }
 
     private void AddMatch(string opponent, LaneRole role, bool win, MatchQueue queue, bool isRemake = false)

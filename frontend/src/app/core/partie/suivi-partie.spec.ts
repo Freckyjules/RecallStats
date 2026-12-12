@@ -5,7 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { LiveGame } from './live-game';
 import { DELAI_REGARD_MS, SuiviPartie } from './suivi-partie';
 
-const ATTENTE: LiveGame = { status: 'Waiting', champion: null, matchup: null, enemies: [], needsRole: false, otherRiotId: null, notePrompt: null };
+const ATTENTE: LiveGame = { status: 'Waiting', champion: null, matchup: null, enemies: [], needsRole: false, recentNotes: [], notesCount: 0, otherRiotId: null, notePrompt: null };
 const EN_JEU: LiveGame = { ...ATTENTE, status: 'InGame', champion: { id: 'Ahri', name: 'Ahri', imageUrl: '' } };
 
 describe('SuiviPartie', () => {

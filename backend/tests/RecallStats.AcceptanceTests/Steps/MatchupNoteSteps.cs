@@ -86,6 +86,11 @@ public class MatchupNoteSteps
     {
         foreach (DataTableRow row in table.Rows)
         {
+            if (row["résultat"] == "Note libre")
+            {
+                throw new PendingStepException();
+            }
+
             await WritePastNoteAsync(Noon(row["date"]), row["résultat"] == "Victoire", matchup, role, row["note"]);
         }
     }
@@ -100,6 +105,39 @@ public class MatchupNoteSteps
     {
         await WritePastNoteAsync(_context.Time.GetUtcNow().AddHours(1), true, matchup, role, text);
     }
+
+    /// <summary>Écrit une note sur une partie perdue un jour donné.</summary>
+    /// <param name="text">Le texte.</param>
+    /// <param name="riotId">Le compte suivi.</param>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="date">Le jour, JJ/MM/AAAA.</param>
+    [Given("une note {string} existe pour {string} sur le matchup {string} en {string}, écrite le {word} après une défaite")]
+    public async Task GivenNoteAfterDefeatAsync(string text, string riotId, string matchup, string role, string date)
+    {
+        await WritePastNoteAsync(Noon(date), false, matchup, role, text);
+    }
+
+    /// <summary>Écrit plusieurs notes sur un matchup.</summary>
+    /// <param name="count">Nombre de notes.</param>
+    /// <param name="riotId">Le compte suivi.</param>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    [Given("{int} notes existent pour {string} sur le matchup {string} en {string}")]
+    public async Task GivenSeveralNotesAsync(int count, string riotId, string matchup, string role)
+    {
+        for (int i = 1; i <= count; i++)
+        {
+            await GivenNoteExistsAsync($"Note {i}", riotId, matchup, role);
+        }
+    }
+
+    /// <summary>Le matchup n'a aucune note.</summary>
+    /// <param name="riotId">Le compte suivi.</param>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    [Given("aucune note n'existe pour {string} sur le matchup {string} en {string}")]
+    public async Task GivenNoNoteAsync(string riotId, string matchup, string role) => Assert.Empty(await NotesAsync(matchup, role));
 
     /// <summary>Change de compte suivi.</summary>
     /// <param name="riotId">Le nouveau compte.</param>
@@ -165,6 +203,14 @@ public class MatchupNoteSteps
     /// <param name="role">Le rôle.</param>
     [When("j'ouvre les notes du matchup {string} en {string}")]
     public async Task WhenIOpenNotesAsync(string matchup, string role) => _state.Displayed = await NotesAsync(matchup, role);
+
+    /// <summary>Affiche toutes les notes du matchup de la partie en cours.</summary>
+    [When("j'appuie sur \"Voir toutes les notes\"")]
+    public async Task WhenIShowAllNotesAsync()
+    {
+        MatchupDto matchup = _context.LastLive.Matchup ?? throw new InvalidOperationException("Aucun matchup en cours.");
+        _state.Displayed = await NotesAsync($"{matchup.Champion.Id} vs {matchup.Opponent.Id}", matchup.RoleLabel);
+    }
 
     /// <summary>Remplace le texte de la dernière note écrite.</summary>
     /// <param name="text">Le nouveau texte.</param>
@@ -234,7 +280,12 @@ public class MatchupNoteSteps
     /// <summary>Vérifie qu'une note est à l'écran.</summary>
     /// <param name="text">Le texte.</param>
     [Then("la note {string} est affichée")]
-    public void ThenNoteIsDisplayed(string text) => Assert.Contains(_state.Displayed, n => n.Text == text);
+    public void ThenNoteIsDisplayed(string text) => _state.Focused = Assert.Single(_state.Displayed, n => n.Text == text);
+
+    /// <summary>Vérifie l'entête de la note dont on vient de parler.</summary>
+    /// <param name="heading">L'entête attendu, ex. « 11/12/2026 · Défaite ».</param>
+    [Then("la note est précédée de {string}")]
+    public void ThenNoteHasHeading(string heading) => Assert.Equal(heading, _state.Focused?.Heading);
 
     /// <summary>Vérifie qu'une note n'est pas à l'écran.</summary>
     /// <param name="text">Le texte.</param>
