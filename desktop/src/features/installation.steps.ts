@@ -4,11 +4,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createAppContent } from '../app-content';
+import { ApplicationWorld } from './application.steps';
 
 const SERVER = 'https://serveur.test';
 
 /** État d'un scénario : l'application installée dans un dossier temporaire, devant un faux serveur. */
-interface InstallationWorld {
+interface InstallationWorld extends ApplicationWorld {
   directory: string;
   serverAnswers: boolean;
   received: { url: string; body: string }[];
@@ -17,13 +18,17 @@ interface InstallationWorld {
   open: (path: string, init?: RequestInit) => Promise<Response>;
 }
 
-Before(async function (this: InstallationWorld) {
+Before({ tags: '@US-4.2' }, async function (this: InstallationWorld) {
   this.directory = await mkdtemp(join(tmpdir(), 'recallstats-'));
   this.serverAnswers = true;
   this.received = [];
+  this.openApplication = async () => {
+    this.screen = await (await this.open('/')).text();
+    this.data = await this.open('/api/tracked-account');
+  };
 });
 
-After(async function (this: InstallationWorld) {
+After({ tags: '@US-4.2' }, async function (this: InstallationWorld) {
   await rm(this.directory, { recursive: true });
 });
 
@@ -45,11 +50,6 @@ Given("l'application est installée", async function (this: InstallationWorld) {
 
 Given('le serveur de RecallStats ne répond pas', function (this: InstallationWorld) {
   this.serverAnswers = false;
-});
-
-When("j'ouvre l'application", async function (this: InstallationWorld) {
-  this.screen = await (await this.open('/')).text();
-  this.data = await this.open('/api/tracked-account');
 });
 
 When("j'enregistre la note {string} depuis l'application", async function (this: InstallationWorld, text: string) {

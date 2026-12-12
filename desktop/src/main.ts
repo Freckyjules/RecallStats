@@ -1,7 +1,9 @@
 import { BrowserWindow, app, ipcMain, net, protocol, session, shell } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { join } from 'node:path';
 import { createAppContent } from './app-content';
 import { readGame } from './live-client';
+import { UpdateManager } from './update-manager';
 
 const APP_SCHEME = 'app';
 /** Adresse du front : livré avec l'application installée, servi par Angular en développement. */
@@ -72,6 +74,11 @@ function open(window: BrowserWindow): void {
   }
 }
 
+/** Ouvre une porte à la page, et à elle seule : un autre site n'obtient rien. */
+function handle<T>(channel: string, action: () => Promise<T>): void {
+  ipcMain.handle(channel, (event) => (isAppUrl(event.senderFrame?.url ?? '') ? action() : null));
+}
+
 function openOutside(url: string): void {
   if (url.startsWith('https://')) {
     void shell.openExternal(url);
@@ -98,7 +105,13 @@ if (!app.requestSingleInstanceLock()) {
       const frontDirectory = join(app.getAppPath(), 'front');
       protocol.handle(APP_SCHEME, createAppContent({ frontDirectory, serverUrl: SERVER_URL, send: (url, init) => net.fetch(url, init) }));
     }
-    ipcMain.handle('read-game', (event) => (isAppUrl(event.senderFrame?.url ?? '') ? readGame() : null));
+    const updates = new UpdateManager(autoUpdater, async () => (await readGame()) !== null);
+    if (app.isPackaged) {
+      updates.start();
+    }
+    handle('read-game', () => readGame());
+    handle('ready-update', () => updates.readyVersion());
+    handle('install-update', () => updates.install());
     createWindow();
   });
 }
