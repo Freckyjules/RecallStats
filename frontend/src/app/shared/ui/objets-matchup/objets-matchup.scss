@@ -56,7 +56,10 @@ li {
 }
 
 .nom {
+  // Un nom long d'un seul mot se coupe, au lieu de pousser les chiffres hors de la case.
+  min-width: 0;
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 .fleche {
