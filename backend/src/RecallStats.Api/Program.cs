@@ -47,6 +47,7 @@ builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository
 builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsRepository>();
 builder.Services.AddScoped<IPlayedMatchRepository, EfPlayedMatchRepository>();
 builder.Services.AddScoped<IRankSnapshotRepository, EfRankSnapshotRepository>();
+builder.Services.AddScoped<IMatchupNoteRepository, EfMatchupNoteRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
@@ -54,6 +55,7 @@ builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
 builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
 builder.Services.AddScoped<IMatchupService, MatchupService>();
 builder.Services.AddScoped<ILiveGameService, LiveGameService>();
+builder.Services.AddScoped<IMatchupNoteService, MatchupNoteService>();
 AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
 AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());
 
