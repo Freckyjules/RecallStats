@@ -50,6 +50,8 @@ npm --prefix desktop start
 
 Le premier lancement télécharge Electron. La variable d'environnement `RECALLSTATS_URL` change l'adresse du front (`http://localhost:4200` par défaut).
 
+L'application **installée** ne demande rien de tout cela : elle contient le front et utilise l'API hébergée. Voir [Publier l'application PC](publier-l-application-pc.md).
+
 La base SQLite `recallstats.db` est créée au premier lancement, à côté de l'API ([ADR 0005](../decisions/0005-base-locale-sqlite.md)). La supprimer remet l'application à zéro.
 
 ## Tests
