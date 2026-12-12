@@ -15,25 +15,22 @@ main → GitHub Actions → image sur GHCR → webhook Portainer → conteneur s
 ## Première installation
 
 1. **Livrer `dev` sur `main`** : le workflow « Déploiement API » publie la première image. Son étape « Mise à jour du Pi » échoue, c'est normal : le webhook n'existe pas encore.
-2. **Créer un jeton GitHub** (*Settings > Developer settings > Personal access tokens*) qui permet de lire le dépôt et ses paquets (`repo` et `read:packages`) : le dépôt et l'image sont privés.
-3. **Portainer > Registries** : ajouter `ghcr.io`, avec le nom d'utilisateur GitHub et ce jeton.
-4. **Portainer > Stacks > Add stack > Repository** :
+2. **Rendre l'image publique**, une seule fois : sur GitHub, page du paquet `recallstats-api` > *Package settings* > *Change visibility*. Le dépôt public ne suffit pas, c'est un réglage séparé.
+3. **Portainer > Stacks > Add stack > Repository** :
    - nom : `recallstats-api` ;
-   - dépôt : `https://github.com/Freckyjules/RecallStats`, authentification avec le même jeton ;
-   - référence : `refs/heads/main`, fichier : `deploy/api/docker-compose.yml` ;
+   - dépôt : `https://github.com/Freckyjules/RecallStats`, sans authentification ;
+   - référence : `refs/heads/main` ;
+   - **Compose path** : `deploy/api/docker-compose.yml` (la valeur affichée par défaut, `docker-compose.yml`, ne marche pas) ;
    - variable d'environnement : `RIOT_API_KEY` ;
-   - *GitOps updates* : activé, mécanisme **Webhook**, avec **Re-pull image**.
-5. **Donner l'adresse du webhook à GitHub**, sur le domaine `deploy.tradia.tech` déjà ouvert pour Tradia. La commande demande la valeur, sans l'afficher dans l'historique :
+   - *GitOps updates* : activé, mécanisme **Webhook**.
+4. Déployer, puis copier l'adresse du webhook.
+5. **Donner l'adresse du webhook à GitHub**, en remplaçant l'adresse locale du Pi par `https://deploy.tradia.tech`, déjà ouvert pour Tradia : GitHub ne peut pas joindre le réseau local. La commande demande la valeur, sans l'afficher dans l'historique :
 
    ```powershell
    gh secret set DEPLOY_API_WEBHOOK_URL --repo Freckyjules/RecallStats
    ```
 
-6. Relancer le workflow pour vérifier toute la chaîne :
-
-   ```powershell
-   gh workflow run deploy-api.yml --repo Freckyjules/RecallStats --ref main
-   ```
+6. Vérifier toute la chaîne à la livraison suivante. Portainer ne redéploie que si `main` a un **nouveau commit** : relancer le workflow à la main republie l'image sans redémarrer le conteneur.
 
 ## Vérifier
 
