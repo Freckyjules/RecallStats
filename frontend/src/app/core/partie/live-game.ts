@@ -19,6 +19,13 @@ export interface LiveMatchup {
   winRate: number;
 }
 
+/** Note affichée pendant la partie : sans identifiant, elle est en lecture seule. */
+export interface LiveNote {
+  heading: string;
+  win: boolean | null;
+  text: string;
+}
+
 /** Situation du compte suivi dans le jeu. */
 export type LiveGameStatus = 'Waiting' | 'InGame' | 'UnsupportedMode' | 'OtherAccount';
 
@@ -52,6 +59,9 @@ export interface LiveGame {
   enemies: Champion[];
   /** Le jeu ne donne pas mon rôle : il se choisit avec l'adversaire. */
   needsRole: boolean;
+  /** Les trois notes les plus récentes du matchup. */
+  recentNotes: LiveNote[];
+  notesCount: number;
   otherRiotId: string | null;
   notePrompt: NotePrompt | null;
 }

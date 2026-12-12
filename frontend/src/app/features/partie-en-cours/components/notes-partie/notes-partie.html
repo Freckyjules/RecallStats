@@ -1,0 +1,9 @@
+<h2 class="libelle-section">Mes notes</h2>
+@for (note of affichees(); track $index) {
+  <app-note [note]="note" />
+} @empty {
+  <p class="vide">Aucune note sur ce matchup</p>
+}
+@if (total() > affichees().length) {
+  <button type="button" class="bouton-secondaire" (click)="voirToutes()">Voir toutes les notes ({{ total() }})</button>
+}
