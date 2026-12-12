@@ -32,6 +32,19 @@ jobs:
         continue-on-error: true
         run: dotnet test backend/tests/RecallStats.AcceptanceTests/RecallStats.AcceptanceTests.csproj --configuration Release
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # Installation et mise à jour de l'application PC : une seconde page, /application-pc.html.
+      - name: Exécution des scénarios de l'application PC
+        continue-on-error: true
+        working-directory: desktop
+        run: |
+          npm ci
+          npm test
+          cp dist/living-doc/application-pc.html ../backend/tests/RecallStats.AcceptanceTests/bin/Release/net10.0/living-doc/
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: backend/tests/RecallStats.AcceptanceTests/bin/Release/net10.0/living-doc

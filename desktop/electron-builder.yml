@@ -9,6 +9,10 @@ files:
   - "!dist/features"
   - from: ../frontend/dist/frontend/browser
     to: front
+publish:
+  provider: github
+  owner: Freckyjules
+  repo: RecallStats
 win:
   target:
     - target: nsis
