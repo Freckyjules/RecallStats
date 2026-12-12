@@ -20,5 +20,8 @@
     "electron-builder": "^26.18.0",
     "typescript": "~6.0.2"
   },
-  "author": "Freckyjules"
+  "author": "Freckyjules",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
 }

@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
-// Seule porte entre la page et le PC : lire la partie. La page n'a accès ni à Node, ni aux fichiers.
+// Seules portes entre la page et le PC : lire la partie et mettre à jour l'application. La page n'a accès ni à Node, ni aux fichiers.
 contextBridge.exposeInMainWorld('recallStats', {
   readGame: () => ipcRenderer.invoke('read-game'),
+  readyUpdate: () => ipcRenderer.invoke('ready-update'),
+  installUpdate: () => ipcRenderer.invoke('install-update'),
 });
