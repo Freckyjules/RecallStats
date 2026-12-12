@@ -56,3 +56,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0008](0008-lecture-progressive-des-parties-de-la-saison.md) | Lecture progressive des parties de la saison | Acceptée |
 | [0009](0009-detection-de-partie-par-l-api-locale-du-jeu.md) | Détection de la partie par l'API locale du jeu, appelée par le back | Remplacée par [0010](0010-detection-de-partie-par-l-application-electron.md) |
 | [0010](0010-detection-de-partie-par-l-application-electron.md) | Détection de la partie par l'application Electron | Acceptée |
+| [0011](0011-hebergement-de-l-api-sur-le-raspberry-pi.md) | Hébergement de l'API sur le Raspberry Pi | Acceptée |
