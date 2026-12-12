@@ -17,6 +17,7 @@ public class ScenarioContextApi : IDisposable
     private readonly string _databasePath;
     private readonly FakeRiot _riot;
     private readonly FakeTimeProvider _time;
+    private readonly FakeLiveClient _live;
     private RecallStatsApplication _application;
     private HttpClient _client;
     private HttpResponseMessage? _lastResponse;
@@ -28,6 +29,8 @@ public class ScenarioContextApi : IDisposable
     private RankPointDto? _hoveredPoint;
     private RoleStatsDto? _lastRoleStats;
     private string _roleQueue;
+    private LiveGameDto? _lastLive;
+    private string _lastLiveJson;
 
     /// <summary>Le faux Riot du scénario.</summary>
     public FakeRiot Riot
@@ -39,6 +42,28 @@ public class ScenarioContextApi : IDisposable
     public FakeTimeProvider Time
     {
         get { return _time; }
+    }
+
+    /// <summary>Le faux client de jeu du scénario.</summary>
+    public FakeLiveClient Live
+    {
+        get { return _live; }
+    }
+
+    /// <summary>Dernière situation de la partie en cours affichée.</summary>
+    /// <exception cref="InvalidOperationException">L'application n'a pas encore regardé le jeu.</exception>
+    public LiveGameDto LastLive
+    {
+        get { return _lastLive ?? throw new InvalidOperationException("La partie en cours n'a pas été demandée."); }
+    }
+
+    /// <summary>Indique que l'application a déjà regardé le jeu.</summary>
+    public bool HasLive => _lastLive is not null;
+
+    /// <summary>Réponse brute de la partie en cours, pour vérifier ce qui n'y figure pas.</summary>
+    public string LastLiveJson
+    {
+        get { return _lastLiveJson; }
     }
 
     /// <summary>Client HTTP vers l'application actuellement lancée.</summary>
@@ -85,7 +110,8 @@ public class ScenarioContextApi : IDisposable
         _riot = new FakeRiot();
         // Départ fin novembre : les historiques des scénarios (décembre 2026) se rejouent en avançant l'horloge.
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 25, 0, 0, 0, TimeSpan.Zero));
-        _application = new RecallStatsApplication(_databasePath, _riot, _time);
+        _live = new FakeLiveClient();
+        _application = new RecallStatsApplication(_databasePath, _riot, _live, _time);
         _client = _application.CreateClient();
         _lastResponse = null;
         _lastStats = null;
@@ -96,6 +122,8 @@ public class ScenarioContextApi : IDisposable
         _hoveredPoint = null;
         _lastRoleStats = null;
         _roleQueue = "SoloDuo";
+        _lastLive = null;
+        _lastLiveJson = string.Empty;
     }
 
     /// <summary>Arrête l'application puis la relance sur la même base, comme un joueur qui ferme et rouvre l'application.</summary>
@@ -103,7 +131,7 @@ public class ScenarioContextApi : IDisposable
     {
         _client.Dispose();
         _application.Dispose();
-        _application = new RecallStatsApplication(_databasePath, _riot, _time);
+        _application = new RecallStatsApplication(_databasePath, _riot, _live, _time);
         _client = _application.CreateClient();
         _lastStats = null;
         _lastHistory = null;
@@ -130,6 +158,15 @@ public class ScenarioContextApi : IDisposable
         HttpResponseMessage response = await _client.GetAsync($"/api/rank-history?queue={_historyQueue}&view={_historyView}{period}");
         response.EnsureSuccessStatusCode();
         _lastHistory = await response.Content.ReadFromJsonAsync<RankHistoryDto>(JsonOptions);
+    }
+
+    /// <summary>Regarde le jeu, comme l'application le fait toutes les quelques secondes.</summary>
+    public async Task LoadLiveAsync()
+    {
+        HttpResponseMessage response = await _client.GetAsync("/api/live-game");
+        response.EnsureSuccessStatusCode();
+        _lastLiveJson = await response.Content.ReadAsStringAsync();
+        _lastLive = JsonSerializer.Deserialize<LiveGameDto>(_lastLiveJson, JsonOptions);
     }
 
     /// <summary>Dernières stats par rôle affichées.</summary>

@@ -1,0 +1,30 @@
+<section class="carte partie" aria-label="Partie en cours">
+  @let partie = suivi.partie();
+  @switch (partie?.status) {
+    @case ('InGame') {
+      <p class="indicateur"><span class="pastille" aria-hidden="true"></span>Partie en cours</p>
+      @if (partie?.champion; as champion) {
+        <div class="champion">
+          <app-portrait [nom]="champion.name" [source]="champion.imageUrl" />
+          <h1>{{ champion.name }}</h1>
+        </div>
+      }
+    }
+    @case ('UnsupportedMode') {
+      <h1>Mode non pris en charge</h1>
+      <p class="texte-aide">Les matchups sont suivis en Solo/Duo, en Flex et en partie normale.</p>
+    }
+    @case ('OtherAccount') {
+      <h1>Cette partie est jouée avec un autre compte que le compte suivi</h1>
+      <p class="texte-aide">{{ partie?.otherRiotId }}</p>
+      <button type="button" class="bouton-principal" [disabled]="enCours()" (click)="suivreCompte(partie?.otherRiotId ?? '')">
+        Suivre ce compte
+      </button>
+      <p class="message-erreur" role="alert">{{ erreur() }}</p>
+    }
+    @default {
+      <h1>En attente d'une partie</h1>
+      <p class="texte-aide">Cet écran s'ouvre tout seul au lancement de la partie.</p>
+    }
+  }
+</section>

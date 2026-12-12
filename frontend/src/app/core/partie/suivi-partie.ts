@@ -1,0 +1,72 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { SynchroParties } from '../synchro/synchro-parties';
+import { LiveGame } from './live-game';
+
+/** Délai entre deux regards sur le jeu : l'API du jeu est locale, rien n'est demandé à Riot. */
+export const DELAI_REGARD_MS = 5_000;
+/** Riot met environ une minute à publier une partie terminée. */
+export const DELAI_PUBLICATION_MS = 60_000;
+
+/** Regarde si une partie est en cours et bascule d'écran à son début et à sa fin. */
+@Injectable({ providedIn: 'root' })
+export class SuiviPartie {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly synchro = inject(SynchroParties);
+  private minuterie: ReturnType<typeof setTimeout> | undefined;
+  private publication: ReturnType<typeof setTimeout> | undefined;
+
+  /** Dernière situation connue ; `null` tant que le jeu n'a pas été regardé. */
+  readonly partie = signal<LiveGame | null>(null);
+  /** Une partie est ouverte dans le jeu, prise en charge ou non. */
+  readonly enJeu = computed(() => (this.partie()?.status ?? 'Waiting') !== 'Waiting');
+
+  /** Regarde tout de suite, puis toutes les quelques secondes. */
+  demarrer(): void {
+    clearTimeout(this.minuterie);
+    this.http.get<LiveGame>('/api/live-game').subscribe({
+      next: (partie) => {
+        this.appliquer(partie);
+        this.programmer();
+      },
+      // Aucun compte suivi, ou API arrêtée : l'écran du compte le dit déjà.
+      error: () => this.programmer(),
+    });
+  }
+
+  /** Arrête de regarder. */
+  arreter(): void {
+    clearTimeout(this.minuterie);
+    clearTimeout(this.publication);
+  }
+
+  /** Remplace la situation par celle renvoyée après une action du joueur. */
+  remplacer(partie: LiveGame): void {
+    this.partie.set(partie);
+  }
+
+  /** Écarte la proposition de note. */
+  ignorerNote(): void {
+    this.partie.update((p) => (p ? { ...p, notePrompt: null } : p));
+    this.http.delete<void>('/api/live-game/note-prompt').subscribe({ error: () => undefined });
+  }
+
+  private appliquer(partie: LiveGame): void {
+    const etaitEnJeu = this.enJeu();
+    this.partie.set(partie);
+    if (!etaitEnJeu && this.enJeu()) {
+      void this.router.navigateByUrl('/partie-en-cours');
+    } else if (etaitEnJeu && !this.enJeu()) {
+      void this.router.navigateByUrl('/');
+      clearTimeout(this.publication);
+      this.publication = setTimeout(() => this.synchro.demarrer(), DELAI_PUBLICATION_MS);
+    }
+  }
+
+  private programmer(): void {
+    clearTimeout(this.minuterie);
+    this.minuterie = setTimeout(() => this.demarrer(), DELAI_REGARD_MS);
+  }
+}

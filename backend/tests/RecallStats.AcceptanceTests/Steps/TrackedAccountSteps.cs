@@ -66,7 +66,14 @@ public class TrackedAccountSteps
 
     /// <summary>Demande ce que l'écran d'accueil affiche : le compte suivi.</summary>
     [When("j'ouvre l'application")]
-    public async Task WhenIOpenTheApplicationAsync() => _context.LastResponse = await _context.Client.GetAsync(TrackedAccountUrl);
+    public async Task WhenIOpenTheApplicationAsync()
+    {
+        _context.LastResponse = await _context.Client.GetAsync(TrackedAccountUrl);
+        if (_context.LastResponse.IsSuccessStatusCode)
+        {
+            await _context.LoadLiveAsync();
+        }
+    }
 
     /// <summary>Ferme et rouvre l'application, puis demande le compte suivi.</summary>
     [When("je relance l'application")]
@@ -120,6 +127,11 @@ public class TrackedAccountSteps
         if (_context.LastHistory is { Points.Count: < 2 })
         {
             displayed.Add(RankHistorySteps.NotEnoughPointsMessage);
+        }
+
+        if (_context.HasLive)
+        {
+            displayed.Add(LiveGameSteps.MessageOf(_context.LastLive.Status));
         }
 
         Assert.Contains(message, displayed);

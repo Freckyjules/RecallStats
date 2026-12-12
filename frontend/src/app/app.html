@@ -1,4 +1,7 @@
-<app-en-tete />
+<app-en-tete [enJeu]="suivi.enJeu()" />
 <main class="page">
+  @if (suivi.partie()?.notePrompt; as partie) {
+    <app-proposition-note [partie]="partie" (ignorer)="suivi.ignorerNote()" />
+  }
   <router-outlet />
 </main>

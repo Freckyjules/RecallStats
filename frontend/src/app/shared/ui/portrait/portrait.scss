@@ -1,0 +1,28 @@
+:host {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+}
+
+:host(.adverse) {
+  box-shadow: 0 0 0 2px var(--color-loss);
+}
+
+img {
+  display: block;
+
+  // Les portraits de Data Dragon ont un liseré carré : on le rogne.
+  transform: scale(1.12);
+}
+
+.initiale {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-accent);
+}

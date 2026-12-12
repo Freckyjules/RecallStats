@@ -4,10 +4,13 @@ using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using RecallStats.Api.ExceptionHandling;
 using RecallStats.Application.Interfaces;
+using RecallStats.Application.LiveGame;
 using RecallStats.Application.PlayerStats;
 using RecallStats.Application.Services;
 using RecallStats.Domain.Repositories;
 using RecallStats.Infrastructure.Data;
+using RecallStats.Infrastructure.DataDragon;
+using RecallStats.Infrastructure.LiveClient;
 using RecallStats.Infrastructure.Repositories;
 using RecallStats.Infrastructure.Riot;
 
@@ -38,6 +41,8 @@ builder.Services.AddDbContext<RecallStatsDbContext>(options =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PlayerStatsRefreshLock>();
 builder.Services.AddSingleton<SeasonMatchIndex>();
+builder.Services.AddSingleton<LiveGameTracker>();
+builder.Services.AddSingleton<IChampionCatalog, DataDragonChampionCatalog>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
 builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsRepository>();
 builder.Services.AddScoped<IPlayedMatchRepository, EfPlayedMatchRepository>();
@@ -47,8 +52,25 @@ builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
 builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
 builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
+builder.Services.AddScoped<ILiveGameService, LiveGameService>();
 AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
 AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());
+
+builder.Services.AddHttpClient(DataDragonChampionCatalog.HttpClientName, client =>
+{
+    client.BaseAddress = new Uri("https://ddragon.leagueoflegends.com/");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddHttpClient<ILiveClient, LocalLiveClient>(client =>
+{
+    client.BaseAddress = new Uri(LocalLiveClient.BaseAddress);
+    client.Timeout = TimeSpan.FromSeconds(3);
+})
+.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+{
+    // Le jeu signe son API avec un certificat propre à Riot, inconnu de Windows ; on ne l'accepte que pour cette machine.
+    ServerCertificateCustomValidationCallback = (request, _, _, _) => request.RequestUri?.IsLoopback == true
+});
 
 WebApplication app = builder.Build();
 
