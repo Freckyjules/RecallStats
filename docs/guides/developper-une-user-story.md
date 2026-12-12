@@ -72,6 +72,7 @@ Une US est **Fait** quand ses scénarios sont écrits et relus, le code est fait
 | Piège | Parade |
 |---|---|
 | Riot répond 401 « Unknown apikey » | la clé de développement expire après 24 h ; une clé toute neuve peut aussi mettre un moment à être acceptée |
+| Riot répond 400 sur un joueur connu | la clé vient d'une autre application Riot : les PUUID sont chiffrés selon la clé. Le relevé automatique retrouve le joueur par son Riot ID ([ADR 0012](../decisions/0012-releve-automatique-du-rang-des-joueurs-suivis.md)) |
 | La compilation échoue, DLL verrouillées | une API lancée tourne encore : l'arrêter avant de compiler |
 | `dotnet ef` ne trouve pas le `DbContext` | un service n'est pas enregistré dans `Program.cs` (lancer avec `--verbose` pour le voir) |
 | Une copie de la base n'a pas les dernières données | SQLite garde les écritures récentes dans `-wal` : copier aussi `-wal` et `-shm` |
