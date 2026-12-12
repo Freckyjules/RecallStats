@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
+import { dateFrancaise } from '../../../../shared/format/format';
 import { Filtres, OptionFiltre } from '../../../../shared/ui/filtres/filtres';
-import { dateFrancaise } from '../../models/detail-point';
 import { PlayerStatsQuery } from '../../models/player-stats';
 import { RankHistory, RankHistoryView, RankedQueue } from '../../models/rank-history';
 import { EvolutionRangApi } from '../../services/evolution-rang';

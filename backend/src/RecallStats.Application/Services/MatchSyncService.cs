@@ -17,7 +17,7 @@ public class MatchSyncService : IMatchSyncService
     public const int ChunkSize = 12;
 
     // Riot n'est réinterrogé sur les nouvelles parties qu'après ce délai.
-    private static readonly TimeSpan _relistDelay = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan _relistDelay = TimeSpan.FromSeconds(45);
 
     // Recouvrement entre deux demandes, pour une partie commencée avant la première et terminée après.
     private static readonly TimeSpan _relistOverlap = TimeSpan.FromHours(2);

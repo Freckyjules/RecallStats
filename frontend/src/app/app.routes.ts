@@ -7,6 +7,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    loadChildren: () => import('./features/stats-joueur/stats-joueur.routes').then((m) => m.routes),
+    loadComponent: () => import('./accueil/accueil-page').then((m) => m.AccueilPage),
+    title: 'RecallStats',
   },
 ];

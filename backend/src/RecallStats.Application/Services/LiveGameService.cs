@@ -2,6 +2,7 @@ using RecallStats.Application.Common;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
 using RecallStats.Application.LiveGame;
+using RecallStats.Application.MatchupNotes;
 using RecallStats.Application.TrackedAccounts;
 using RecallStats.Domain.Entities;
 using RecallStats.Domain.Enums;
@@ -16,6 +17,7 @@ public class LiveGameService : ILiveGameService
     private readonly ILiveClient _liveClient;
     private readonly IChampionCatalog _champions;
     private readonly IMatchupService _matchups;
+    private readonly IPlayedMatchRepository _matches;
     private readonly LiveGameTracker _tracker;
     private readonly TimeProvider _timeProvider;
 
@@ -24,6 +26,7 @@ public class LiveGameService : ILiveGameService
     /// <param name="liveClient">La lecture de la partie ouverte dans le jeu.</param>
     /// <param name="champions">La liste des champions.</param>
     /// <param name="matchups">La description des matchups.</param>
+    /// <param name="matches">Les parties déjà lues, où retrouver celle qui vient de se terminer.</param>
     /// <param name="tracker">La mémoire partagée de la partie.</param>
     /// <param name="timeProvider">L'horloge.</param>
     public LiveGameService(
@@ -31,6 +34,7 @@ public class LiveGameService : ILiveGameService
         ILiveClient liveClient,
         IChampionCatalog champions,
         IMatchupService matchups,
+        IPlayedMatchRepository matches,
         LiveGameTracker tracker,
         TimeProvider timeProvider)
     {
@@ -38,6 +42,7 @@ public class LiveGameService : ILiveGameService
         _liveClient = liveClient;
         _champions = champions;
         _matchups = matchups;
+        _matches = matches;
         _tracker = tracker;
         _timeProvider = timeProvider;
     }
@@ -149,11 +154,32 @@ public class LiveGameService : ILiveGameService
         TrackedLiveGame? ended = _tracker.Ended(account.Puuid);
         if (ended is not null)
         {
-            waiting.NotePrompt = new NotePromptDto { Champion = await _champions.GetAsync(ended.ChampionId, ct), GameStartedAt = ended.StartedAt };
+            waiting.NotePrompt = new NotePromptDto
+            {
+                Champion = await _champions.GetAsync(ended.ChampionId, ct),
+                GameStartedAt = ended.StartedAt,
+                Game = await FindPublishedGameAsync(ended, ct)
+            };
         }
 
         return waiting;
     }
+
+    // Le jeu ne donne ni le résultat ni l'identifiant : la partie est retrouvée dans l'historique une fois publiée par Riot.
+    private async Task<RecentGameDto?> FindPublishedGameAsync(TrackedLiveGame ended, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> recent = await _matches.GetRecentAsync(ended.Puuid, 1, ct);
+        PlayedMatch? match = recent.FirstOrDefault(m => m.GameEndAt > ended.StartedAt && SameId(m.ChampionName, ended.ChampionId));
+        if (match?.Role is not LaneRole role)
+        {
+            return null;
+        }
+
+        string opponentId = ended.ChosenOpponentId ?? match.OpponentChampionName;
+        return await RecentGames.ToDtoAsync(match, opponentId, role, null, _champions, _timeProvider, ct);
+    }
+
+    private static bool SameId(string first, string second) => string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
 
     private static bool SameRiotId(string? first, string? second) => string.Equals(first, second, StringComparison.OrdinalIgnoreCase);
 }

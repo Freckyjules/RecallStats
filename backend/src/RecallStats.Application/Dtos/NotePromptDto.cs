@@ -5,6 +5,7 @@ public class NotePromptDto
 {
     private ChampionDto _champion;
     private DateTimeOffset _gameStartedAt;
+    private RecentGameDto? _game;
 
     /// <summary>Champion joué.</summary>
     public ChampionDto Champion
@@ -13,11 +14,18 @@ public class NotePromptDto
         set { _champion = value; }
     }
 
-    /// <summary>Début de la partie, pour la retrouver dans l'historique.</summary>
+    /// <summary>Début de la partie.</summary>
     public DateTimeOffset GameStartedAt
     {
         get { return _gameStartedAt; }
         set { _gameStartedAt = value; }
+    }
+
+    /// <summary>La partie une fois publiée par Riot ; <c>null</c> pendant la minute environ que cela prend.</summary>
+    public RecentGameDto? Game
+    {
+        get { return _game; }
+        set { _game = value; }
     }
 
     /// <summary>Initialise une proposition vide.</summary>
@@ -25,5 +33,6 @@ public class NotePromptDto
     {
         _champion = new ChampionDto();
         _gameStartedAt = DateTimeOffset.MinValue;
+        _game = null;
     }
 }

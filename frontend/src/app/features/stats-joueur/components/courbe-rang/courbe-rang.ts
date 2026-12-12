@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { dateFrancaise, ecartDuPoint, rangDuPoint, resultatDuPoint } from '../../models/detail-point';
+import { dateFrancaise } from '../../../../shared/format/format';
+import { ecartDuPoint, rangDuPoint, resultatDuPoint } from '../../models/detail-point';
 import { RankAxisMark, RankPoint } from '../../models/rank-history';
 
 const LARGEUR = 640;

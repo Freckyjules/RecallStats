@@ -1,0 +1,31 @@
+<ul>
+  @for (note of notes(); track note.id) {
+    <li>
+      @if (enModification() === note.id) {
+        <app-editeur-note
+          [initial]="note.text"
+          [enCours]="enCours()"
+          [erreur]="erreur()"
+          (valider)="enregistrer(note.id, $event)"
+          (annuler)="enModification.set(null)"
+        />
+      } @else {
+        <app-note [note]="note">
+          <span class="actions">
+            @if (aConfirmer() === note.id) {
+              <span role="alert">Supprimer cette note ?</span>
+              <button type="button" class="danger" [disabled]="enCours()" (click)="supprimer(note.id, true)">Supprimer</button>
+              <button type="button" (click)="aConfirmer.set(null)">Annuler</button>
+            } @else {
+              <button type="button" (click)="modifier(note.id)">Modifier</button>
+              <button type="button" [disabled]="enCours()" (click)="supprimer(note.id, false)">Supprimer</button>
+            }
+          </span>
+        </app-note>
+      }
+    </li>
+  }
+</ul>
+@if (erreur() && enModification() === null) {
+  <p class="message-erreur" role="alert">{{ erreur() }}</p>
+}

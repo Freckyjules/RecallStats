@@ -59,4 +59,15 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetRecentAsync(string puuid, int count, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = _matches
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.Role is not null && m.OpponentChampionName.Length > 0)
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToList();
+        return Task.FromResult(result);
+    }
 }

@@ -1,8 +1,20 @@
-<section class="carte proposition" aria-label="Note sur la partie terminée">
-  <app-portrait [nom]="partie().champion.name" [source]="partie().champion.imageUrl" [taille]="48" />
-  <div class="texte">
-    <h2>Partie terminée avec {{ partie().champion.name }}</h2>
-    <p class="texte-aide">Que faut-il retenir de ce matchup ?</p>
+<section class="carte" aria-label="Note sur la partie terminée">
+  <div class="entete">
+    <app-portrait [nom]="partie().champion.name" [source]="partie().champion.imageUrl" [taille]="48" />
+    @if (publiee(); as jeu) {
+      <app-portrait [nom]="jeu.opponent.name" [source]="jeu.opponent.imageUrl" [taille]="48" />
+    }
+    <div>
+      <h2>{{ titre() }}</h2>
+      <p class="texte-aide">Que faut-il retenir de ce matchup ?</p>
+    </div>
   </div>
-  <button type="button" class="bouton-secondaire" (click)="ignorer.emit()">Ignorer</button>
+  <app-editeur-note
+    libelleAnnuler="Ignorer"
+    [attente]="attente()"
+    [enCours]="enCours()"
+    [erreur]="erreur()"
+    (valider)="ecrire($event)"
+    (annuler)="ignorer.emit()"
+  />
 </section>

@@ -1,0 +1,8 @@
+<article>
+  <header>
+    <span class="point" [class.victoire]="note().win === true" [class.defaite]="note().win === false" aria-hidden="true"></span>
+    <span class="texte-aide num">{{ note().heading }}</span>
+    <ng-content />
+  </header>
+  <p>{{ note().text }}</p>
+</article>
