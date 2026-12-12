@@ -49,14 +49,18 @@ jobs:
         working-directory: desktop
         run: npm ci && npm test
 
-      # La release reste en brouillon tant que tous ses fichiers ne sont pas envoyés.
-      - name: Fabrication et envoi de l'installeur
+      - name: Fabrication de l'installeur
         working-directory: desktop
-        run: npx electron-builder --win --publish always --config.extraMetadata.version="$VERSION"
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: npx electron-builder --win --publish never --config.extraMetadata.version="$VERSION"
 
+      # electron-builder sait publier lui-même, mais ses envois parallèles créent parfois deux releases
+      # pour la même version. Ici, une seule release, visible une fois tous ses fichiers envoyés.
       - name: Publication de la release
-        run: gh release edit "v$VERSION" --draft=false --latest --target "$GITHUB_SHA" --title "RecallStats $VERSION"
+        working-directory: desktop/release
+        run: |
+          gh release create "v$VERSION" \
+            RecallStats-Setup.exe RecallStats-Setup.exe.blockmap latest.yml \
+            --target "$GITHUB_SHA" --title "RecallStats $VERSION" --generate-notes --latest
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
