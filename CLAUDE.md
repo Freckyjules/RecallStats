@@ -41,6 +41,8 @@ Particularité du projet : les branches de tâche liées à une US portent son n
 - [Développer une user story de bout en bout](docs/guides/developper-une-user-story.md) : **à suivre pour coder chaque US**, de l'issue à la fusion
 - [Conventions Git](docs/guides/conventions-git.md)
 - [Lancer le projet](docs/guides/lancer-le-projet.md) : prérequis, clé Riot, lancement et tests
+- [Se connecter au Pi](docs/guides/se-connecter-au-pi.md) : connexion SSH au serveur par le tunnel Cloudflare
+- [Déployer l'API](docs/guides/deployer-l-api.md) : image Docker, Portainer, première installation sur le Pi
 - [Charte graphique (Nocturne)](docs/design/charte-graphique.md) : à respecter pour tout écran du front et du desktop
 
 ## Décisions d'architecture
