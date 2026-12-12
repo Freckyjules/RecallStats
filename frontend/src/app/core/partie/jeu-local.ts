@@ -20,6 +20,9 @@ export interface ObservedGame {
 /** Pont ajouté à la page par l'application PC (`desktop/src/preload.ts`) ; absent dans un navigateur. */
 export interface PontPc {
   readGame(): Promise<ObservedGame | null>;
+  /** Version téléchargée, prête à installer ; `null` s'il n'y en a pas, ou pendant une partie. */
+  readyUpdate(): Promise<string | null>;
+  installUpdate(): Promise<void>;
 }
 
 declare global {
