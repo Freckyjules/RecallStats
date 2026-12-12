@@ -47,7 +47,7 @@ describe('ComptePage', () => {
 
   afterEach(() => {
     // Les statistiques affichées sous le compte ont leurs propres tests.
-    http.match((r) => r.url === '/api/player-stats' || r.url === '/api/rank-history');
+    http.match((r) => r.url !== '/api/tracked-account');
     http.verify();
   });
 

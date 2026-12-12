@@ -1,0 +1,58 @@
+// Charte : nombre de parties, barre accent, pourcentage aligné à droite ; « Aucune partie » en texte secondaire.
+.roles {
+  margin-top: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody th {
+  width: 92px;
+  text-align: left;
+  font-weight: 600;
+}
+
+tbody th,
+td {
+  height: 36px;
+  padding: 0;
+}
+
+.parties {
+  width: 104px;
+  color: var(--color-text-muted);
+}
+
+.cellule-barre {
+  padding-right: 16px;
+}
+
+.barre {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+}
+
+.pourcentage {
+  width: 64px;
+  text-align: right;
+  font-weight: 700;
+}
+
+.aucune {
+  color: var(--color-text-muted);
+}
+
+.texte-aide {
+  margin: 12px 0 0;
+}

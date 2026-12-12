@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
+import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { FormulaireCompte } from '../../components/formulaire-compte/formulaire-compte';
 import { Statistiques } from '../../components/statistiques/statistiques';
 import { Region, TrackAccountRequest, TrackedAccount } from '../../models/tracked-account';
@@ -18,6 +19,7 @@ type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
 })
 export class ComptePage implements OnInit {
   private readonly compteSuivi = inject(CompteSuivi);
+  private readonly synchro = inject(SynchroParties);
 
   protected readonly etat = signal<Etat>('chargement');
   protected readonly serveurs = signal<Region[]>([]);
@@ -58,6 +60,9 @@ export class ComptePage implements OnInit {
       next: (compte) => {
         this.enCours.set(false);
         this.afficherCompte(compte);
+
+        // Nouveau compte : ses parties se lisent tout de suite, sans attendre la prochaine vérification.
+        this.synchro.demarrer();
       },
       error: (e) => {
         this.enCours.set(false);
