@@ -23,17 +23,19 @@ public class LiveGameTracker
     }
 
     /// <summary>Enregistre la partie annoncée par le client ; une nouvelle partie remplace la précédente.</summary>
-    /// <param name="puuid">Compte qui joue.</param>
-    /// <param name="championId">Champion joué.</param>
-    /// <param name="startedAt">Début de la partie.</param>
+    /// <param name="observed">La partie vue à l'instant : compte, champion, rôle, début et équipe ennemie.</param>
     /// <param name="now">Moment présent.</param>
-    /// <returns>La partie suivie.</returns>
-    public TrackedLiveGame Observe(string puuid, string championId, DateTimeOffset startedAt, DateTimeOffset now)
+    /// <returns>La partie suivie, avec les choix déjà faits par le joueur.</returns>
+    public TrackedLiveGame Observe(TrackedLiveGame observed, DateTimeOffset now)
     {
         lock (_lock)
         {
-            TrackedLiveGame? known = IsSame(_current, puuid, championId, startedAt) ? _current : IsSame(_ended, puuid, championId, startedAt) ? _ended : null;
-            _current = known ?? new TrackedLiveGame { Puuid = puuid, ChampionId = championId, StartedAt = startedAt };
+            TrackedLiveGame? known = IsSame(_current, observed) ? _current : IsSame(_ended, observed) ? _ended : null;
+            _current = known ?? observed;
+
+            // Les rôles et l'équipe ennemie peuvent n'arriver qu'après quelques secondes ; un rôle choisi à la main est gardé.
+            _current.Role = observed.Role ?? _current.Role;
+            _current.Enemies = observed.Enemies;
             _current.LastSeenAt = now;
             _ended = null;
             return _current;
@@ -54,6 +56,24 @@ public class LiveGameTracker
             }
 
             return _current;
+        }
+    }
+
+    /// <summary>Retient l'adversaire choisi à la main pour la partie en cours.</summary>
+    /// <param name="puuid">Le compte suivi.</param>
+    /// <param name="choose">Applique le choix à la partie, sous verrou.</param>
+    /// <returns><c>false</c> si ce compte n'a pas de partie en cours.</returns>
+    public bool Update(string puuid, Action<TrackedLiveGame> choose)
+    {
+        lock (_lock)
+        {
+            if (_current?.Puuid != puuid)
+            {
+                return false;
+            }
+
+            choose(_current);
+            return true;
         }
     }
 
@@ -87,11 +107,11 @@ public class LiveGameTracker
         }
     }
 
-    private static bool IsSame(TrackedLiveGame? game, string puuid, string championId, DateTimeOffset startedAt)
+    private static bool IsSame(TrackedLiveGame? game, TrackedLiveGame observed)
     {
         return game is not null
-            && game.Puuid == puuid
-            && game.ChampionId == championId
-            && (game.StartedAt - startedAt).Duration() < _startTolerance;
+            && game.Puuid == observed.Puuid
+            && game.ChampionId == observed.ChampionId
+            && (game.StartedAt - observed.StartedAt).Duration() < _startTolerance;
     }
 }

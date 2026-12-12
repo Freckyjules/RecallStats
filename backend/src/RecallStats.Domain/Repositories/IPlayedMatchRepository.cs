@@ -25,6 +25,15 @@ public interface IPlayedMatchRepository
     /// <param name="ct">Jeton d'annulation.</param>
     Task AddRangeAsync(IReadOnlyList<PlayedMatch> matches, CancellationToken ct);
 
+    /// <summary>Lit les parties d'un joueur sur un matchup, tous types confondus, de la plus récente à la plus ancienne.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="championId">Champion du joueur, sans tenir compte de la casse.</param>
+    /// <param name="opponentId">Champion ennemi du même rôle, sans tenir compte de la casse.</param>
+    /// <param name="role">Le rôle joué.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties, remakes compris.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct);
+
     /// <summary>Lit les parties d'un joueur d'un type donné, terminées dans l'intervalle donné.</summary>
     /// <param name="puuid">Identifiant Riot du joueur.</param>
     /// <param name="queue">Le type de partie.</param>
