@@ -54,7 +54,7 @@ Conventions : skill `angular-architecture` et [charte Nocturne](../design/charte
 2. Essayer le cas normal **avec la vraie API Riot**, puis chaque cas d'erreur des scénarios (Riot indisponible, période invalide…).
 3. Quand les vraies données ne suffisent pas (un historique vide, par exemple), lancer l'API sur une **copie** de la base complétée de données fictives (variable `ConnectionStrings__RecallStats`) ; ne jamais modifier la vraie base.
 4. Regarder l'écran (capture) : débordements, chevauchements, respect de la charte.
-5. Relancer tous les tests : `dotnet test backend/RecallStats.slnx` et `npm --prefix frontend test -- --watch=false`.
+5. Relancer tous les tests : `dotnet test backend/RecallStats.slnx`, `npm --prefix frontend test -- --watch=false` et `npm --prefix desktop test`.
 
 ## 6. Livrer
 
@@ -80,5 +80,5 @@ Une US est **Fait** quand ses scénarios sont écrits et relus, le code est fait
 | Une donnée datée de « maintenant » sort d'une période | les fins d'intervalle sont exclues : prévoir une marge |
 | Riot renvoie les parties de la plus récente à la plus ancienne | les faux Riot doivent faire de même |
 | Un scénario d'une autre US passe au vert sans avoir été codé | une étape partagée l'interprète mal : lever `PendingStepException` pour le cas non géré, jamais laisser un faux vert |
-| Tester la partie en cours sans lancer de partie | un petit serveur HTTPS local sur le port 2999, avec un certificat auto-signé, suffit à jouer le rôle du jeu ; l'arrêter ensuite, sinon le vrai jeu ne peut pas ouvrir son API |
+| Tester la partie en cours sans lancer de partie | un petit serveur HTTPS local sur le port 2999, avec un certificat auto-signé, suffit à jouer le rôle du jeu, lu par l'application PC (`npm --prefix desktop start`) ; l'arrêter ensuite, sinon le vrai jeu ne peut pas ouvrir son API |
 | Riot ne liste pas toute la saison | `match-v5` oublie les parties les plus anciennes : ne pas s'attendre à retrouver le total de `league-v4` |

@@ -54,4 +54,5 @@ Ce que ça implique, en bien comme en moins bien.
 | [0006](0006-cache-local-des-parties-riot.md) | Cache local des parties et du classement Riot | Acceptée |
 | [0007](0007-historique-du-rang-releve-par-l-application.md) | Historique du rang relevé par l'application | Acceptée |
 | [0008](0008-lecture-progressive-des-parties-de-la-saison.md) | Lecture progressive des parties de la saison | Acceptée |
-| [0009](0009-detection-de-partie-par-l-api-locale-du-jeu.md) | Détection de la partie par l'API locale du jeu, appelée par le back | Acceptée |
+| [0009](0009-detection-de-partie-par-l-api-locale-du-jeu.md) | Détection de la partie par l'API locale du jeu, appelée par le back | Remplacée par [0010](0010-detection-de-partie-par-l-application-electron.md) |
+| [0010](0010-detection-de-partie-par-l-application-electron.md) | Détection de la partie par l'application Electron | Acceptée |

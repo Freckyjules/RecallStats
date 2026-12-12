@@ -6,7 +6,7 @@ Application desktop (Electron + Angular) avec un back ASP.NET Core, pour mémori
 
 - `backend/` : API ASP.NET Core
 - `frontend/` : application Angular (indépendante d'Electron, utilisable seule dans un navigateur)
-- `desktop/` : coque Electron (fenêtre, overlay, client LoL local)
+- `desktop/` : application PC Electron (fenêtre, lecture de la partie dans le client LoL local, overlay plus tard)
 - `docs/` : documentation, guides, décisions d'architecture et features Gherkin
 
 ## Langue

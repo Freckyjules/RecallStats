@@ -1,7 +1,7 @@
 # 0009. Détection de la partie par l'API locale du jeu, appelée par le back
 
 - **Date** : 12/12/2026
-- **Statut** : Acceptée
+- **Statut** : Remplacée par [0010](0010-detection-de-partie-par-l-application-electron.md)
 
 ## Contexte
 
