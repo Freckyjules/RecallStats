@@ -52,6 +52,7 @@ builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
 builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
 builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
+builder.Services.AddScoped<IMatchupService, MatchupService>();
 builder.Services.AddScoped<ILiveGameService, LiveGameService>();
 AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
 AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());

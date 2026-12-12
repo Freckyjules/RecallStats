@@ -41,6 +41,33 @@ public class LiveGameController : ControllerBase
         return Ok(result.Value);
     }
 
+    /// <summary>Choisit ou corrige l'adversaire de la partie en cours.</summary>
+    /// <param name="request">Le champion ennemi, et le rôle si le jeu ne le donne pas.</param>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec le nouveau matchup, <c>400</c> si le champion n'est pas un ennemi ou si le rôle manque, <c>404</c> si aucun compte n'est suivi, <c>409</c> sans partie en cours.</returns>
+    [HttpPut("opponent")]
+    [EndpointSummary("Choisir son adversaire")]
+    [EndpointDescription("Le choix l'emporte sur l'adversaire du même rôle jusqu'à la fin de la partie.")]
+    [ProducesResponseType<LiveGameDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<LiveGameDto>> ChooseOpponentAsync([FromBody] ChooseOpponentRequestDto request, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        Result<LiveGameDto> result = await _liveGameService.ChooseOpponentAsync(request, ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
     /// <summary>Écarte la proposition d'écrire une note sur la partie terminée.</summary>
     /// <returns><c>204</c> dans tous les cas.</returns>
     [HttpDelete("note-prompt")]
