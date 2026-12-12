@@ -1,0 +1,55 @@
+using Microsoft.AspNetCore.Mvc;
+using RecallStats.Api.Extensions;
+using RecallStats.Application.Common;
+using RecallStats.Application.Dtos;
+using RecallStats.Application.Interfaces;
+
+namespace RecallStats.Api.Controllers;
+
+/// <summary>Points d'entrée de la partie en cours du compte suivi.</summary>
+/// <remarks>Pas d'authentification : l'API ne sert que l'application desktop, sur la machine du joueur.</remarks>
+[ApiController]
+[Route("api/live-game")]
+[Produces("application/json")]
+public class LiveGameController : ControllerBase
+{
+    private readonly ILiveGameService _liveGameService;
+
+    /// <summary>Initialise le contrôleur avec le service de la partie en cours.</summary>
+    /// <param name="liveGameService">Le service applicatif de la partie en cours.</param>
+    public LiveGameController(ILiveGameService liveGameService)
+    {
+        _liveGameService = liveGameService;
+    }
+
+    /// <summary>Renvoie la situation du compte suivi dans le jeu.</summary>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec la situation, <c>404</c> si aucun compte n'est suivi.</returns>
+    [HttpGet]
+    [EndpointSummary("Partie en cours")]
+    [EndpointDescription("Lit l'API locale du jeu, sur cette machine ; à rappeler toutes les quelques secondes. Annonce aussi la partie qui vient de se terminer (notePrompt).")]
+    [ProducesResponseType<LiveGameDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LiveGameDto>> GetAsync(CancellationToken ct)
+    {
+        Result<LiveGameDto> result = await _liveGameService.GetAsync(ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>Écarte la proposition d'écrire une note sur la partie terminée.</summary>
+    /// <returns><c>204</c> dans tous les cas.</returns>
+    [HttpDelete("note-prompt")]
+    [EndpointSummary("Ignorer la proposition de note")]
+    [EndpointDescription("Une note pourra toujours être écrite plus tard, depuis la liste des dernières parties.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public ActionResult DismissNotePrompt()
+    {
+        _liveGameService.DismissNotePrompt();
+        return NoContent();
+    }
+}
