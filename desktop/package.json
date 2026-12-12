@@ -1,0 +1,20 @@
+{
+  "name": "recallstats-desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Application PC de RecallStats",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "tsc && electron .",
+    "test": "tsc && node --test dist/live-client.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "electron": "^45.7.0",
+    "typescript": "~6.0.2"
+  }
+}
