@@ -12,23 +12,23 @@ namespace RecallStats.Application.Tests.Services;
 /// <summary>Tests de la détection de la partie en cours par <see cref="LiveGameService"/>.</summary>
 public class LiveGameServiceTests
 {
-    private readonly FakeLiveClient _client;
     private readonly FakePlayedMatchRepository _matches;
     private readonly FakeMatchupNoteRepository _notes;
     private readonly FakeTimeProvider _time;
     private readonly LiveGameService _service;
+    private LiveClientGameDto? _game;
 
-    /// <summary>Prépare un service neuf : Zephyr#EUW est suivi, le jeu est fermé.</summary>
+    /// <summary>Prépare un service neuf : Zephyr#EUW est suivi, aucune partie n'a été lue.</summary>
     public LiveGameServiceTests()
     {
         FakeTrackedAccountRepository accounts = new FakeTrackedAccountRepository();
         accounts.Account = new TrackedAccount { Puuid = "puuid", GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
-        _client = new FakeLiveClient();
+        _game = null;
         _matches = new FakePlayedMatchRepository();
         _notes = new FakeMatchupNoteRepository();
         FakeChampionCatalog champions = new FakeChampionCatalog();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
-        _service = new LiveGameService(accounts, _client, champions, new MatchupService(accounts, _matches, champions), _matches, _notes, new LiveGameTracker(), _time);
+        _service = new LiveGameService(accounts, champions, new MatchupService(accounts, _matches, champions), _matches, _notes, new LiveGameTracker(), _time);
     }
 
     /// <summary>Le mode et le joueur décident de la situation annoncée.</summary>
@@ -42,28 +42,46 @@ public class LiveGameServiceTests
     [InlineData("CLASSIC", "Nova#EUW", LiveGameStatus.OtherAccount)]
     [InlineData("PRACTICETOOL", "Zephyr#EUW", LiveGameStatus.Waiting)]
     [InlineData("CLASSIC", null, LiveGameStatus.Waiting)]
-    public async Task GetAsync_ShouldDescribeSituation(string mode, string? riotId, LiveGameStatus expected)
+    public async Task ObserveAsync_ShouldDescribeSituation(string mode, string? riotId, LiveGameStatus expected)
     {
-        _client.Game = Game(mode, riotId);
+        _game = Game(mode, riotId);
 
         LiveGameDto game = await GetValueAsync();
 
         Assert.Equal(expected, game.Status);
     }
 
-    /// <summary>Une réponse manquée du jeu ne termine pas la partie.</summary>
+    /// <summary>Une observation manquée ne termine pas la partie.</summary>
     [Fact]
-    public async Task GetAsync_ShouldStayInGame_WhenClientMissesOneAnswer()
+    public async Task GetAsync_ShouldStayInGame_WhenOneObservationIsMissing()
     {
-        _client.Game = Game("CLASSIC", "Zephyr#EUW");
+        _game = Game("CLASSIC", "Zephyr#EUW");
         await GetValueAsync();
-        _client.Game = null;
+        _game = null;
         _time.Advance(TimeSpan.FromSeconds(5));
 
         LiveGameDto game = await GetValueAsync();
 
         Assert.Equal(LiveGameStatus.InGame, game.Status);
         Assert.Equal("Ahri", game.Champion?.Name);
+    }
+
+    /// <summary>L'application PC fermée puis rouverte pendant la partie retrouve l'adversaire choisi, même si la fin a été annoncée entre-temps.</summary>
+    [Fact]
+    public async Task ObserveAsync_ShouldResumeGame_WhenObservationsComeBack()
+    {
+        _game = LaneGame(LaneRole.Mid);
+        await GetValueAsync();
+        await _service.ChooseOpponentAsync(new ChooseOpponentRequestDto { ChampionId = "Garen" }, CancellationToken.None);
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Result<LiveGameDto> closed = await _service.GetAsync(CancellationToken.None);
+        _game.GameTimeSeconds += 60;
+
+        LiveGameDto reopened = await GetValueAsync();
+
+        Assert.Equal(LiveGameStatus.Waiting, closed.Value.Status);
+        Assert.Equal("Garen", reopened.Matchup?.Opponent.Name);
+        Assert.Null(reopened.NotePrompt);
     }
 
     /// <summary>À la fin de la partie, une note est proposée jusqu'à ce qu'elle soit écartée.</summary>
@@ -93,9 +111,9 @@ public class LiveGameServiceTests
 
     /// <summary>L'adversaire est l'ennemi du même rôle, avec l'historique joué contre lui dans ce rôle, remakes exclus.</summary>
     [Fact]
-    public async Task GetAsync_ShouldDescribeMatchupAgainstSameRole()
+    public async Task ObserveAsync_ShouldDescribeMatchupAgainstSameRole()
     {
-        _client.Game = LaneGame(LaneRole.Mid);
+        _game = LaneGame(LaneRole.Mid);
         AddMatch("Zed", LaneRole.Mid, true, MatchQueue.SoloDuo);
         AddMatch("Zed", LaneRole.Mid, false, MatchQueue.Normal);
         AddMatch("Zed", LaneRole.Mid, true, MatchQueue.SoloDuo, isRemake: true);
@@ -110,9 +128,9 @@ public class LiveGameServiceTests
 
     /// <summary>Seules les trois notes les plus récentes du matchup sont affichées, avec le nombre total.</summary>
     [Fact]
-    public async Task GetAsync_ShouldShowThreeMostRecentNotes_OfTheMatchup()
+    public async Task ObserveAsync_ShouldShowThreeMostRecentNotes_OfTheMatchup()
     {
-        _client.Game = LaneGame(LaneRole.Mid);
+        _game = LaneGame(LaneRole.Mid);
         for (int day = 1; day <= 4; day++)
         {
             AddNote("Zed", $"note {day}", day);
@@ -130,7 +148,7 @@ public class LiveGameServiceTests
     [Fact]
     public async Task ChooseOpponentAsync_ShouldKeepChoice_UntilNextGame()
     {
-        _client.Game = LaneGame(LaneRole.Mid);
+        _game = LaneGame(LaneRole.Mid);
         await GetValueAsync();
         Result<LiveGameDto> chosen = await _service.ChooseOpponentAsync(new ChooseOpponentRequestDto { ChampionId = "Garen" }, CancellationToken.None);
         LiveGameDto later = await GetValueAsync();
@@ -147,7 +165,7 @@ public class LiveGameServiceTests
     [Fact]
     public async Task ChooseOpponentAsync_ShouldRequireRole_WhenGameDoesNotGiveIt()
     {
-        _client.Game = LaneGame(null);
+        _game = LaneGame(null);
         LiveGameDto before = await GetValueAsync();
 
         Result<LiveGameDto> withoutRole = await _service.ChooseOpponentAsync(new ChooseOpponentRequestDto { ChampionId = "Zed" }, CancellationToken.None);
@@ -164,7 +182,7 @@ public class LiveGameServiceTests
     public async Task ChooseOpponentAsync_ShouldFail_WhenChampionIsNotAnEnemyOrNoGame()
     {
         Result<LiveGameDto> withoutGame = await _service.ChooseOpponentAsync(new ChooseOpponentRequestDto { ChampionId = "Zed" }, CancellationToken.None);
-        _client.Game = LaneGame(LaneRole.Mid);
+        _game = LaneGame(LaneRole.Mid);
         await GetValueAsync();
 
         Result<LiveGameDto> notAnEnemy = await _service.ChooseOpponentAsync(new ChooseOpponentRequestDto { ChampionId = "Jinx" }, CancellationToken.None);
@@ -214,9 +232,9 @@ public class LiveGameServiceTests
 
     private async Task PlayAndEndAsync(string mode)
     {
-        _client.Game = Game(mode, "Zephyr#EUW");
+        _game = Game(mode, "Zephyr#EUW");
         await GetValueAsync();
-        _client.Game = null;
+        _game = null;
         _time.Advance(TimeSpan.FromMinutes(1));
     }
 
@@ -228,9 +246,10 @@ public class LiveGameServiceTests
         return game;
     }
 
+    // Comme l'application PC : la partie lue est envoyée ; sans partie, la situation est seulement demandée.
     private async Task<LiveGameDto> GetValueAsync()
     {
-        Result<LiveGameDto> result = await _service.GetAsync(CancellationToken.None);
+        Result<LiveGameDto> result = _game is null ? await _service.GetAsync(CancellationToken.None) : await _service.ObserveAsync(_game, CancellationToken.None);
         Assert.True(result.IsSuccess);
         return result.Value;
     }

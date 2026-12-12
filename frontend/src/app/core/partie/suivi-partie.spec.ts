@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { ObservedGame } from './jeu-local';
 import { LiveGame } from './live-game';
 import { DELAI_REGARD_MS, SuiviPartie } from './suivi-partie';
 
@@ -49,5 +50,45 @@ describe('SuiviPartie', () => {
     regarder(ATTENTE);
 
     expect(naviguer).toHaveBeenLastCalledWith('/');
+  });
+});
+
+describe("SuiviPartie dans l'application PC", () => {
+  const PARTIE: ObservedGame = { gameMode: 'CLASSIC', gameTimeSeconds: 30, activeRiotId: 'Zephyr#EUW', players: [] };
+  let http: HttpTestingController;
+  let suivi: SuiviPartie;
+
+  function ouvrir(readGame: () => Promise<ObservedGame | null>): void {
+    window.recallStats = { readGame };
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    suivi = TestBed.inject(SuiviPartie);
+    suivi.demarrer();
+  }
+
+  afterEach(() => {
+    suivi.arreter();
+    delete window.recallStats;
+  });
+
+  it("envoie à l'API la partie lue dans le jeu", async () => {
+    ouvrir(() => Promise.resolve(PARTIE));
+    const envoi = await vi.waitFor(() => http.expectOne({ method: 'POST', url: '/api/live-game/observation' }));
+
+    expect(envoi.request.body).toEqual(PARTIE);
+    envoi.flush(EN_JEU);
+
+    expect(suivi.enJeu()).toBe(true);
+  });
+
+  it.each([
+    ['sans partie', () => Promise.resolve(null)],
+    ["quand le jeu n'a pas pu être lu", () => Promise.reject(new Error('pont fermé'))],
+  ])('demande seulement la situation %s', async (_cas, readGame) => {
+    ouvrir(readGame);
+
+    await vi.waitFor(() => http.expectOne({ method: 'GET', url: '/api/live-game' }));
+    http.expectNone('/api/live-game/observation');
   });
 });

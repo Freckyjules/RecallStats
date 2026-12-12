@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using RecallStats.Domain.Enums;
 
 namespace RecallStats.Application.Dtos;
@@ -10,7 +11,8 @@ public class LiveClientPlayerDto
     private string _team;
     private LaneRole? _role;
 
-    /// <summary>Riot ID du joueur ; ne sert qu'à reconnaître le compte suivi, jamais renvoyé à l'écran pour un adversaire.</summary>
+    /// <summary>Riot ID du joueur du PC ; vide pour les autres, dont l'application PC n'envoie pas le Riot ID.</summary>
+    [MaxLength(32)]
     public string RiotId
     {
         get { return _riotId; }
@@ -18,6 +20,7 @@ public class LiveClientPlayerDto
     }
 
     /// <summary>Identifiant Riot du champion.</summary>
+    [MaxLength(32)]
     public string ChampionId
     {
         get { return _championId; }
@@ -25,6 +28,7 @@ public class LiveClientPlayerDto
     }
 
     /// <summary>Équipe (<c>ORDER</c> ou <c>CHAOS</c>).</summary>
+    [MaxLength(16)]
     public string Team
     {
         get { return _team; }

@@ -1,10 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Observable, Subscription, from, switchMap } from 'rxjs';
 import { SynchroParties } from '../synchro/synchro-parties';
+import { JeuLocal } from './jeu-local';
 import { LiveGame } from './live-game';
 
-/** Délai entre deux regards sur le jeu : l'API du jeu est locale, rien n'est demandé à Riot. */
+/** Délai entre deux regards sur le jeu : le jeu est lu sur ce PC, rien n'est demandé à Riot. */
 export const DELAI_REGARD_MS = 5_000;
 /** Riot met environ une minute à publier une partie terminée : on la redemande à ce rythme, un nombre limité de fois. */
 export const DELAI_PUBLICATION_MS = 50_000;
@@ -16,6 +18,8 @@ export class SuiviPartie {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly synchro = inject(SynchroParties);
+  private readonly jeu = inject(JeuLocal);
+  private regard: Subscription | undefined;
   private minuterie: ReturnType<typeof setTimeout> | undefined;
   private publication: ReturnType<typeof setTimeout> | undefined;
 
@@ -30,7 +34,8 @@ export class SuiviPartie {
   /** Regarde tout de suite, puis toutes les quelques secondes. */
   demarrer(): void {
     clearTimeout(this.minuterie);
-    this.http.get<LiveGame>('/api/live-game').subscribe({
+    this.regard?.unsubscribe();
+    this.regard = this.regarder().subscribe({
       next: (partie) => {
         this.appliquer(partie);
         this.programmer();
@@ -42,6 +47,7 @@ export class SuiviPartie {
 
   /** Arrête de regarder. */
   arreter(): void {
+    this.regard?.unsubscribe();
     clearTimeout(this.minuterie);
     clearTimeout(this.publication);
   }
@@ -61,6 +67,15 @@ export class SuiviPartie {
   ignorerNote(): void {
     this.partie.update((p) => (p ? { ...p, notePrompt: null } : p));
     this.http.delete<void>('/api/live-game/note-prompt').subscribe({ error: () => undefined });
+  }
+
+  /** L'application PC envoie la partie qu'elle lit ; sans partie, ou dans un navigateur, la situation connue suffit. */
+  private regarder(): Observable<LiveGame> {
+    const situation = this.http.get<LiveGame>('/api/live-game');
+    if (!this.jeu.disponible) {
+      return situation;
+    }
+    return from(this.jeu.lire()).pipe(switchMap((partie) => (partie ? this.http.post<LiveGame>('/api/live-game/observation', partie) : situation)));
   }
 
   private appliquer(partie: LiveGame): void {

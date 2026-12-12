@@ -44,6 +44,9 @@
     @default {
       <h1>En attente d'une partie</h1>
       <p class="texte-aide">Cet écran s'ouvre tout seul au lancement de la partie.</p>
+      @if (!jeu.disponible) {
+        <p class="texte-aide">Gardez l'application RecallStats ouverte sur le PC où vous jouez : c'est elle qui reconnaît la partie, pas le navigateur.</p>
+      }
     }
   }
 </section>

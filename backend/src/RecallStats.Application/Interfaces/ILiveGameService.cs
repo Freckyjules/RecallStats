@@ -6,7 +6,13 @@ namespace RecallStats.Application.Interfaces;
 /// <summary>Cas d'usage de la partie en cours.</summary>
 public interface ILiveGameService
 {
-    /// <summary>Regarde le jeu et dit où en est le compte suivi ; à rappeler toutes les quelques secondes.</summary>
+    /// <summary>Prend en compte la partie que l'application PC vient de lire dans le jeu ; à rappeler toutes les quelques secondes.</summary>
+    /// <param name="game">La partie lue.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>La situation, ou une erreur si aucun compte n'est suivi.</returns>
+    Task<Result<LiveGameDto>> ObserveAsync(LiveClientGameDto game, CancellationToken ct);
+
+    /// <summary>Dit où en est le compte suivi d'après les dernières nouvelles du jeu, sans en apporter de nouvelles.</summary>
     /// <param name="ct">Jeton d'annulation.</param>
     /// <returns>La situation, ou une erreur si aucun compte n'est suivi.</returns>
     Task<Result<LiveGameDto>> GetAsync(CancellationToken ct);
