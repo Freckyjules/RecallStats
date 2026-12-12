@@ -247,6 +247,12 @@ public class PlayerStatsSteps
         }
 
         MatchupDto? matchup = _context.MatchupPage ?? (_context.HasLive ? _context.LastLive.Matchup : null);
+        if (text == MatchupItemsSteps.NoItemsText)
+        {
+            Assert.Equal(0, matchup?.Items.Games);
+            return;
+        }
+
         if (matchup is not null)
         {
             Assert.Equal(text, MatchupSteps.HistoryText(matchup));

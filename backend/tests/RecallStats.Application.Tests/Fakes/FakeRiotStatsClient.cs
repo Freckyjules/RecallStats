@@ -13,6 +13,7 @@ public class FakeRiotStatsClient : IRiotStatsClient
     private bool _isUnavailable;
     private string? _unavailablePuuid;
     private int _matchReadCount;
+    private int _itemsReadCount;
 
     /// <summary>Classement du moment, une entrée par file classée.</summary>
     public List<RiotLeagueEntryDto> Entries
@@ -54,6 +55,7 @@ public class FakeRiotStatsClient : IRiotStatsClient
         _isUnavailable = false;
         _unavailablePuuid = null;
         _matchReadCount = 0;
+        _itemsReadCount = 0;
     }
 
     /// <inheritdoc />
@@ -82,6 +84,21 @@ public class FakeRiotStatsClient : IRiotStatsClient
         ThrowIfUnavailable(puuid);
         _matchReadCount++;
         return Task.FromResult(_matches.FirstOrDefault(m => m.MatchId == matchId));
+    }
+
+    /// <summary>Nombre de chronologies lues.</summary>
+    public int ItemsReadCount
+    {
+        get { return _itemsReadCount; }
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable(puuid);
+        _itemsReadCount++;
+        IReadOnlyList<RiotItemEventDto> events = new List<RiotItemEventDto> { new RiotItemEventDto { ItemId = 3118 } };
+        return Task.FromResult(events);
     }
 
     private void ThrowIfUnavailable(string puuid)

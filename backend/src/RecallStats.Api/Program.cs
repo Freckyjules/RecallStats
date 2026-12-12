@@ -49,6 +49,7 @@ builder.Services.AddSingleton<PlayerStatsRefreshLock>();
 builder.Services.AddSingleton<SeasonMatchIndex>();
 builder.Services.AddSingleton<LiveGameTracker>();
 builder.Services.AddSingleton<IChampionCatalog, DataDragonChampionCatalog>();
+builder.Services.AddSingleton<IItemCatalog, DataDragonItemCatalog>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IRequestedPlayer, HeaderRequestedPlayer>();

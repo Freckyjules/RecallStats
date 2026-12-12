@@ -6,6 +6,9 @@ import { Subscription } from 'rxjs';
 export interface MatchSync {
   total: number;
   pending: number;
+  /** Parties dont les objets sont utiles ; absent si l'API est plus ancienne que l'application. */
+  itemsTotal?: number;
+  itemsPending?: number;
 }
 
 /** Délai entre deux paquets tant qu'il reste des parties à lire : sous la limite d'appels de Riot (ADR 0008). */
@@ -31,18 +34,26 @@ export class SynchroParties {
     return a && a.pending > 0 ? `Lecture des parties de la saison : ${a.total - a.pending} / ${a.total}` : '';
   });
 
+  /** « Lecture des objets : 120 / 640 », vide quand tout est lu. */
+  readonly texteObjets = computed(() => {
+    const { itemsTotal = 0, itemsPending = 0 } = this.avancement() ?? {};
+    return itemsPending > 0 ? `Lecture des objets : ${itemsTotal - itemsPending} / ${itemsTotal}` : '';
+  });
+
   /** Lit un paquet tout de suite, puis continue en tâche de fond. */
   demarrer(): void {
     clearTimeout(this.minuterie);
     const restaient = this.avancement()?.pending ?? -1;
     const total = this.avancement()?.total ?? -1;
+    const objetsRestaient = this.avancement()?.itemsPending ?? 0;
     this.lecture = this.http.post<MatchSync>('/api/match-sync', null).subscribe({
       next: (avancement) => {
         this.avancement.set(avancement);
-        if (avancement.pending !== restaient || avancement.total !== total) {
+        const objetsRestent = avancement.itemsPending ?? 0;
+        if (avancement.pending !== restaient || avancement.total !== total || objetsRestent !== objetsRestaient) {
           this.version.update((v) => v + 1);
         }
-        this.programmer(avancement.pending > 0 ? DELAI_PAQUET_MS : DELAI_VEILLE_MS);
+        this.programmer(avancement.pending + objetsRestent > 0 ? DELAI_PAQUET_MS : DELAI_VEILLE_MS);
       },
       // Aucun compte suivi, ou Riot indisponible : les écrans le disent déjà, on réessaie plus tard.
       error: () => this.programmer(DELAI_VEILLE_MS),

@@ -38,6 +38,7 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
             services.RemoveAll<IRiotAccountClient>();
             services.RemoveAll<IRiotStatsClient>();
             services.RemoveAll<IChampionCatalog>();
+            services.RemoveAll<IItemCatalog>();
             services.RemoveAll<TimeProvider>();
 
             // Le relevé automatique est déclenché par les étapes : en tâche de fond, il se mêlerait au hasard à leurs appels.
@@ -45,6 +46,7 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
             services.AddSingleton<IRiotAccountClient>(_riot);
             services.AddSingleton<IRiotStatsClient>(_riot);
             services.AddSingleton<IChampionCatalog, FakeChampionCatalog>();
+            services.AddSingleton<IItemCatalog, FakeItemCatalog>();
             services.AddSingleton<TimeProvider>(_time);
         });
     }

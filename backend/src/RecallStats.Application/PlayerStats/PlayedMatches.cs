@@ -36,5 +36,11 @@ public static class PlayedMatches
     /// <param name="wins">Nombre de victoires.</param>
     /// <param name="games">Nombre de parties.</param>
     /// <returns>Le pourcentage, 0 sans partie.</returns>
-    public static double WinRate(int wins, int games) => games == 0 ? 0 : Math.Round(wins * 100.0 / games, 1, MidpointRounding.AwayFromZero);
+    public static double WinRate(int wins, int games) => Percentage(wins, games);
+
+    /// <summary>Calcule une part, en pourcentage arrondi à une décimale.</summary>
+    /// <param name="part">La part.</param>
+    /// <param name="total">Le total.</param>
+    /// <returns>Le pourcentage, ou 0 si le total est nul.</returns>
+    public static double Percentage(int part, int total) => total == 0 ? 0 : Math.Round(part * 100.0 / total, 1, MidpointRounding.AwayFromZero);
 }

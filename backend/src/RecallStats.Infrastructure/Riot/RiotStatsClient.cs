@@ -13,6 +13,9 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
     // Maximum autorisé par Riot pour une page d'identifiants de parties.
     private const int MatchIdsPageSize = 100;
 
+    private const string ItemPurchased = "ITEM_PURCHASED";
+    private const string ItemUndo = "ITEM_UNDO";
+
     /// <summary>Initialise le client ; le <see cref="HttpClient"/> porte déjà la clé, les délais et les nouvelles tentatives.</summary>
     /// <param name="httpClient">Le client HTTP configuré pour Riot.</param>
     public RiotStatsClient(HttpClient httpClient)
@@ -106,6 +109,31 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             ChampionName = player.ChampionName,
             OpponentChampionName = opponent?.ChampionName ?? string.Empty
         };
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        Uri uri = new Uri(RiotRouting.MatchHost(region), $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}/timeline");
+        using HttpResponseMessage response = await SendAsync(uri, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return new List<RiotItemEventDto>();
+        }
+
+        EnsureAvailable(response);
+        RiotTimelineResponse? timeline = await response.Content.ReadFromJsonAsync<RiotTimelineResponse>(ct);
+        if (timeline is null)
+        {
+            throw new ExternalServiceUnavailableException(ServiceName, "Chronologie Match-v5 vide ou illisible.");
+        }
+
+        int? player = timeline.Info.Participants.FirstOrDefault(p => p.Puuid == puuid)?.ParticipantId;
+        return timeline.Info.Frames
+            .SelectMany(f => f.Events)
+            .Where(e => e.ParticipantId == player && (e.Type == ItemPurchased || (e.Type == ItemUndo && e.BeforeId != 0)))
+            .Select(e => new RiotItemEventDto { ItemId = e.Type == ItemUndo ? e.BeforeId : e.ItemId, IsUndo = e.Type == ItemUndo })
+            .ToList();
     }
 
     private async Task<List<string>> GetQueueMatchIdsAsync(string puuid, string region, int queueId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)

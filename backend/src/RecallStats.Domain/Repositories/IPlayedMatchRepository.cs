@@ -49,4 +49,25 @@ public interface IPlayedMatchRepository
     /// <param name="ct">Jeton d'annulation.</param>
     /// <returns>Les parties, remakes compris.</returns>
     Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+
+    /// <summary>Compte les parties avec un adversaire de lane, remakes exclus : celles dont les objets sont utiles.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="withoutItemsOnly">Ne compter que celles dont les objets ne sont pas encore lus.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Le nombre de parties.</returns>
+    Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct);
+
+    /// <summary>Liste les parties dont les objets restent à lire, de la plus récente à la plus ancienne.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="count">Nombre maximal de parties.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les identifiants Riot des parties.</returns>
+    Task<IReadOnlyList<string>> GetIdsWithoutItemsAsync(string puuid, int count, CancellationToken ct);
+
+    /// <summary>Enregistre les objets achetés dans une partie déjà connue.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="matchId">L'identifiant Riot de la partie.</param>
+    /// <param name="itemIds">Les objets achetés, dans l'ordre.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    Task SetPurchasedItemsAsync(string puuid, string matchId, IReadOnlyList<int> itemIds, CancellationToken ct);
 }

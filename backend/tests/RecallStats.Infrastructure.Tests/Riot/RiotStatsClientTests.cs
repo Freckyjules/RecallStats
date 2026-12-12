@@ -51,5 +51,21 @@ public class RiotStatsClientTests
         Assert.Equal(new[] { "EUW1_100", "EUW1_90", "EUW1_10" }, ids);
     }
 
+    /// <summary>Seuls les achats du joueur sont lus ; annuler une vente (beforeId à 0) n'annule aucun achat.</summary>
+    [Fact]
+    public async Task GetItemEventsAsync_ShouldReadPurchasesAndUndos_OfThePlayer()
+    {
+        RiotStatsClient client = Client(uri => uri.AbsolutePath.EndsWith("/EUW1_1/timeline") ? """
+            { "info": { "participants": [ { "participantId": 1, "puuid": "autre" }, { "participantId": 2, "puuid": "moi" } ], "frames": [
+              { "events": [ { "type": "ITEM_PURCHASED", "participantId": 2, "itemId": 3118, "timestamp": 1 }, { "type": "ITEM_PURCHASED", "participantId": 1, "itemId": 3089 } ] },
+              { "events": [ { "type": "ITEM_UNDO", "participantId": 2, "beforeId": 3118, "afterId": 0 }, { "type": "ITEM_UNDO", "participantId": 2, "beforeId": 0, "afterId": 1056 },
+                            { "type": "ITEM_SOLD", "participantId": 2, "itemId": 1056 }, { "type": "ITEM_PURCHASED", "participantId": 2, "itemId": 4645 } ] } ] } }
+            """ : null);
+
+        IReadOnlyList<RiotItemEventDto> events = await client.GetItemEventsAsync("EUW1_1", "moi", "EUW", CancellationToken.None);
+
+        Assert.Equal(new[] { (3118, false), (3118, true), (4645, false) }, events.Select(e => (e.ItemId, e.IsUndo)));
+    }
+
     private static RiotStatsClient Client(Func<Uri, string?> respond) => new RiotStatsClient(new HttpClient(new StubHttpHandler(respond)));
 }

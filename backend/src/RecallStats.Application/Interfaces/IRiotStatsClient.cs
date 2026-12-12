@@ -33,4 +33,12 @@ public interface IRiotStatsClient
     /// <returns>La partie, ou <c>null</c> si Riot ne la connaît plus ou si le joueur n'y figure pas.</returns>
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
     Task<RiotMatchDto?> GetMatchAsync(string matchId, string puuid, string region, CancellationToken ct);
+
+    /// <summary>Lit les achats d'un joueur dans la chronologie d'une partie (Match-v5).</summary>
+    /// <param name="matchId">L'identifiant Riot de la partie.</param>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="region">Code du serveur du joueur.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les achats et leurs annulations, dans l'ordre ; vide si Riot n'a pas la chronologie.</returns>
+    Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct);
 }
