@@ -27,12 +27,38 @@ public class LiveGameController : ControllerBase
     /// <returns><c>200</c> avec la situation, <c>404</c> si aucun compte n'est suivi.</returns>
     [HttpGet]
     [EndpointSummary("Partie en cours")]
-    [EndpointDescription("Lit l'API locale du jeu, sur cette machine ; à rappeler toutes les quelques secondes. Annonce aussi la partie qui vient de se terminer (notePrompt).")]
+    [EndpointDescription("Situation connue d'après la dernière partie envoyée par l'application PC ; à rappeler toutes les quelques secondes. Annonce aussi la partie qui vient de se terminer (notePrompt).")]
     [ProducesResponseType<LiveGameDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LiveGameDto>> GetAsync(CancellationToken ct)
     {
         Result<LiveGameDto> result = await _liveGameService.GetAsync(ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>Reçoit la partie que l'application PC vient de lire dans le jeu.</summary>
+    /// <param name="game">La partie lue.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>200 avec la situation, 400 si la partie est illisible, 404 si aucun compte n'est suivi.</returns>
+    [HttpPost("observation")]
+    [EndpointSummary("Envoyer la partie lue dans le jeu")]
+    [EndpointDescription("Appelé par l'application PC toutes les quelques secondes tant qu'une partie est ouverte ; sans nouvelles, la partie est annoncée terminée.")]
+    [ProducesResponseType<LiveGameDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LiveGameDto>> ObserveAsync([FromBody] LiveClientGameDto game, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        Result<LiveGameDto> result = await _liveGameService.ObserveAsync(game, ct);
         if (result.IsFailure)
         {
             return this.ToProblem(result.Error);

@@ -21,7 +21,7 @@ L'API tourne aujourd'hui sur le PC du joueur, à démarrer à la main. Elle doit
 - La compilation se fait sur la machine qui construit, pour l'architecture visée : ni émulation, ni machine ARM nécessaires.
 - La base SQLite ([ADR 0005](0005-base-locale-sqlite.md)) vit dans un volume Docker.
 - La clé Riot est une variable de la stack Portainer, jamais dans l'image ni dans le dépôt.
-- **Le front n'est pas hébergé** : il est livré dans l'installeur de l'application PC.
+- **Le front n'est pas hébergé** : il sera livré dans l'installeur de l'application PC. Aujourd'hui, l'application l'ouvre par son adresse ([ADR 0010](0010-detection-de-partie-par-l-application-electron.md)) : ce point sera revu avec US-4.2.
 - L'API est exposée par le tunnel Cloudflare sur `https://recallstats-api.tradia.tech` ; sur le Pi, elle n'écoute qu'en local (`127.0.0.1:8082`).
 - **Elle est en accès libre, sans compte ni mot de passe** : choix assumé tant que RecallStats reste un projet personnel sans système de compte.
 

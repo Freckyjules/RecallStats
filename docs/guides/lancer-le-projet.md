@@ -32,6 +32,24 @@ npm --prefix frontend start
 
 Puis ouvrir http://localhost:4200. Le front redirige les appels `/api/…` vers l'API (`frontend/proxy.conf.json`).
 
+### L'application PC
+
+Pour que RecallStats reconnaisse la partie, il faut l'application Electron, sur le PC où l'on joue ([ADR 0010](../decisions/0010-detection-de-partie-par-l-application-electron.md)). Dans un navigateur, tout fonctionne sauf la détection.
+
+Une seule fois :
+
+```powershell
+npm --prefix desktop install
+```
+
+Puis, l'API et le front étant lancés :
+
+```powershell
+npm --prefix desktop start
+```
+
+Le premier lancement télécharge Electron. La variable d'environnement `RECALLSTATS_URL` change l'adresse du front (`http://localhost:4200` par défaut).
+
 La base SQLite `recallstats.db` est créée au premier lancement, à côté de l'API ([ADR 0005](../decisions/0005-base-locale-sqlite.md)). La supprimer remet l'application à zéro.
 
 ## Tests
@@ -42,6 +60,10 @@ dotnet test backend/RecallStats.slnx
 
 ```powershell
 npm --prefix frontend test -- --watch=false
+```
+
+```powershell
+npm --prefix desktop test
 ```
 
 Les tests d'acceptation (`RecallStats.AcceptanceTests`) jouent les scénarios Gherkin de `docs/features/` sur l'API, avec un faux Riot : ils ne demandent ni clé ni réseau.

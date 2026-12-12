@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { switchMap } from 'rxjs';
+import { JeuLocal } from '../../../../core/partie/jeu-local';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { Matchup } from '../../../../shared/ui/matchup/matchup';
@@ -22,6 +23,7 @@ export class PartiePage {
   private readonly adversaire = inject(AdversaireApi);
   protected readonly synchro = inject(SynchroParties);
   protected readonly suivi = inject(SuiviPartie);
+  protected readonly jeu = inject(JeuLocal);
 
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);

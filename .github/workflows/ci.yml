@@ -1,4 +1,4 @@
-# Vérifie chaque pull request avant sa fusion : le back et le front doivent compiler et leurs tests passer.
+# Vérifie chaque pull request avant sa fusion : le back, le front et l'application PC doivent compiler et leurs tests passer.
 name: CI
 
 on:
@@ -52,3 +52,25 @@ jobs:
 
       - name: Tests
         run: npx ng test --watch=false
+
+  desktop:
+    name: Application PC (build et tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Installation
+        run: npm ci
+
+      # Compile puis teste la lecture du jeu ; aucune fenêtre n'est ouverte.
+      - name: Compilation et tests
+        run: npm test

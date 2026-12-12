@@ -8,7 +8,7 @@ using Xunit;
 
 namespace RecallStats.AcceptanceTests.Steps;
 
-/// <summary>Étapes de la détection de la partie en cours (US-2.1), jouées sur l'API avec un faux client de jeu.</summary>
+/// <summary>Étapes de la détection de la partie en cours (US-2.1), jouées sur l'API avec une fausse application PC.</summary>
 /// <remarks>L'écran affiché découle de la situation renvoyée par l'API : c'est la même règle que dans l'application.</remarks>
 [Binding]
 public class LiveGameSteps

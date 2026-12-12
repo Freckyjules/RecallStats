@@ -40,6 +40,12 @@ describe('PartiePage', () => {
     expect(element().querySelector('h1')?.textContent).toContain(attendu);
   });
 
+  it("explique dans un navigateur que la détection demande l'application PC", async () => {
+    await afficher(ATTENTE);
+
+    expect(element().textContent).toContain("Gardez l'application RecallStats ouverte");
+  });
+
   it("affiche le matchup et permet de corriger l'adversaire", async () => {
     const ahri = { id: 'Ahri', name: 'Ahri', imageUrl: '' };
     const zed = { id: 'Zed', name: 'Zed', imageUrl: '' };

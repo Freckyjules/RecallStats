@@ -10,7 +10,6 @@ using RecallStats.Application.Services;
 using RecallStats.Domain.Repositories;
 using RecallStats.Infrastructure.Data;
 using RecallStats.Infrastructure.DataDragon;
-using RecallStats.Infrastructure.LiveClient;
 using RecallStats.Infrastructure.Repositories;
 using RecallStats.Infrastructure.Riot;
 
@@ -63,16 +62,6 @@ builder.Services.AddHttpClient(DataDragonChampionCatalog.HttpClientName, client 
 {
     client.BaseAddress = new Uri("https://ddragon.leagueoflegends.com/");
     client.Timeout = TimeSpan.FromSeconds(10);
-});
-builder.Services.AddHttpClient<ILiveClient, LocalLiveClient>(client =>
-{
-    client.BaseAddress = new Uri(LocalLiveClient.BaseAddress);
-    client.Timeout = TimeSpan.FromSeconds(3);
-})
-.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-{
-    // Le jeu signe son API avec un certificat propre à Riot, inconnu de Windows ; on ne l'accepte que pour cette machine.
-    ServerCertificateCustomValidationCallback = (request, _, _, _) => request.RequestUri?.IsLoopback == true
 });
 
 WebApplication app = builder.Build();

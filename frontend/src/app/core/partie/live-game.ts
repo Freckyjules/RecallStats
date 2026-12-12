@@ -49,7 +49,7 @@ export interface NotePrompt {
   game: FinishedGame | null;
 }
 
-/** Partie en cours (`GET /api/live-game`). */
+/** Partie en cours (`GET /api/live-game`, `POST /api/live-game/observation`). */
 export interface LiveGame {
   status: LiveGameStatus;
   champion: Champion | null;
