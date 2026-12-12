@@ -1,6 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { CompteAffiche } from '../../../../core/compte/compte-affiche';
+import { SuiviPartie } from '../../../../core/partie/suivi-partie';
+import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { ComptePage } from './compte-page';
 
 const SERVEURS = [
@@ -16,14 +20,14 @@ describe('ComptePage', () => {
   const element = () => fixture.nativeElement as HTMLElement;
 
   async function ouvrir(compte: 'aucun' | typeof ZEPHYR): Promise<void> {
+    if (compte !== 'aucun') {
+      TestBed.inject(CompteAffiche).choisir(compte);
+    }
     fixture = TestBed.createComponent(ComptePage);
     fixture.detectChanges();
     http.expectOne('/api/tracked-account/regions').flush(SERVEURS);
-    const lecture = http.expectOne('/api/tracked-account');
-    if (compte === 'aucun') {
-      lecture.flush({ code: 'TrackedAccount.NoneTracked' }, { status: 404, statusText: 'Not Found' });
-    } else {
-      lecture.flush(compte);
+    if (compte !== 'aucun') {
+      http.expectOne('/api/tracked-account').flush(compte);
     }
     await fixture.whenStable();
   }
@@ -40,7 +44,7 @@ describe('ComptePage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [ComptePage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -49,9 +53,12 @@ describe('ComptePage', () => {
     // Les statistiques affichées sous le compte ont leurs propres tests.
     http.match((r) => r.url !== '/api/tracked-account');
     http.verify();
+    TestBed.inject(SuiviPartie).arreter();
+    TestBed.inject(SynchroParties).arreter();
+    localStorage.clear();
   });
 
-  it("demande le Riot ID avec EUW présélectionné quand aucun compte n'est suivi", async () => {
+  it("demande le Riot ID avec EUW présélectionné quand aucun compte n'est choisi sur cet appareil", async () => {
     await ouvrir('aucun');
 
     expect(element().querySelector('input[name="riotId"]')).not.toBeNull();
@@ -63,6 +70,18 @@ describe('ComptePage', () => {
 
     expect(element().querySelector('.riot-id')?.textContent).toContain('Zephyr#EUW');
     expect(element().querySelector('input[name="riotId"]')).toBeNull();
+  });
+
+  it("propose les joueurs suivis quand l'API ne connaît plus le compte de cet appareil", async () => {
+    TestBed.inject(CompteAffiche).choisir(ZEPHYR);
+    fixture = TestBed.createComponent(ComptePage);
+    fixture.detectChanges();
+    http.expectOne('/api/tracked-account/regions').flush(SERVEURS);
+    http.expectOne('/api/tracked-account').flush({ code: 'TrackedAccount.NoneTracked' }, { status: 404, statusText: 'Not Found' });
+    http.expectOne('/api/tracked-account/all').flush([ZEPHYR]);
+    await fixture.whenStable();
+
+    expect(element().querySelector('app-joueurs-suivis button')?.textContent).toContain('Zephyr#EUW');
   });
 
   it('affiche le compte renvoyé par Riot après la déclaration', async () => {
@@ -111,6 +130,7 @@ describe('ComptePage', () => {
     await fixture.whenStable();
     const boutons = [...element().querySelectorAll<HTMLButtonElement>('app-joueurs-suivis button')];
     expect(boutons.map((b) => b.disabled)).toEqual([false, true]);
+    expect(TestBed.inject(CompteAffiche).joueur()?.riotId).toBe('Zephyr#EUW');
 
     boutons[0].click();
     const envoi = http.expectOne({ method: 'PUT', url: '/api/tracked-account' });
@@ -119,6 +139,7 @@ describe('ComptePage', () => {
     await fixture.whenStable();
 
     expect(element().querySelector('.riot-id')?.textContent).toContain('Nova#NA1');
+    expect(TestBed.inject(CompteAffiche).joueur()).toEqual({ riotId: 'Nova#NA1', region: 'NA' });
   });
 
   it('garde le compte suivi quand le joueur annule le changement', async () => {

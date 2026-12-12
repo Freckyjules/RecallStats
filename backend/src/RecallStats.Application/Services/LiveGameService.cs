@@ -15,7 +15,7 @@ public class LiveGameService : ILiveGameService
 {
     private const int RecentNotesCount = 3;
 
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IChampionCatalog _champions;
     private readonly IMatchupService _matchups;
     private readonly IPlayedMatchRepository _matches;
@@ -24,7 +24,7 @@ public class LiveGameService : ILiveGameService
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Initialise le service avec le compte suivi, les champions, les matchups et la mémoire de la partie.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="champions">La liste des champions.</param>
     /// <param name="matchups">La description des matchups.</param>
     /// <param name="matches">Les parties déjà lues, où retrouver celle qui vient de se terminer.</param>
@@ -32,7 +32,7 @@ public class LiveGameService : ILiveGameService
     /// <param name="tracker">La mémoire partagée de la partie.</param>
     /// <param name="timeProvider">L'horloge.</param>
     public LiveGameService(
-        ITrackedAccountRepository trackedAccounts,
+        IRequestedPlayer requestedPlayer,
         IChampionCatalog champions,
         IMatchupService matchups,
         IPlayedMatchRepository matches,
@@ -40,7 +40,7 @@ public class LiveGameService : ILiveGameService
         LiveGameTracker tracker,
         TimeProvider timeProvider)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _champions = champions;
         _matchups = matchups;
         _matches = matches;
@@ -52,14 +52,14 @@ public class LiveGameService : ILiveGameService
     /// <inheritdoc />
     public async Task<Result<LiveGameDto>> GetAsync(CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         return account is null ? TrackedAccountErrors.NoneTracked : await DescribeAsync(account, ct);
     }
 
     /// <inheritdoc />
     public async Task<Result<LiveGameDto>> ObserveAsync(LiveClientGameDto game, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -75,13 +75,13 @@ public class LiveGameService : ILiveGameService
         string championId = me?.ChampionId ?? string.Empty;
         if (!SameRiotId(game.ActiveRiotId, account.RiotId))
         {
-            _tracker.Clear();
+            // Le compte affiché joue peut-être ailleurs, sur un autre PC : sa partie n'est pas touchée.
             return new LiveGameDto { Status = LiveGameStatus.OtherAccount, OtherRiotId = game.ActiveRiotId, Champion = await _champions.GetAsync(championId, ct) };
         }
 
         if (!LiveGameModes.IsSupported(game.GameMode))
         {
-            _tracker.Clear();
+            _tracker.Clear(account.Puuid);
             return new LiveGameDto { Status = LiveGameStatus.UnsupportedMode, Champion = await _champions.GetAsync(championId, ct) };
         }
 
@@ -101,7 +101,7 @@ public class LiveGameService : ILiveGameService
     /// <inheritdoc />
     public async Task<Result<LiveGameDto>> ChooseOpponentAsync(ChooseOpponentRequestDto request, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -129,12 +129,19 @@ public class LiveGameService : ILiveGameService
     }
 
     /// <inheritdoc />
-    public void DismissNotePrompt() => _tracker.DismissEnded();
+    public async Task DismissNotePromptAsync(CancellationToken ct)
+    {
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
+        if (account is not null)
+        {
+            _tracker.DismissEnded(account.Puuid);
+        }
+    }
 
     private async Task<LiveGameDto> DescribeAsync(TrackedAccount account, CancellationToken ct)
     {
-        TrackedLiveGame? current = _tracker.ObserveNothing(_timeProvider.GetUtcNow());
-        return current?.Puuid == account.Puuid ? await BuildInGameAsync(current, ct) : await BuildWaitingAsync(account, ct);
+        TrackedLiveGame? current = _tracker.ObserveNothing(account.Puuid, _timeProvider.GetUtcNow());
+        return current is not null ? await BuildInGameAsync(current, ct) : await BuildWaitingAsync(account, ct);
     }
 
     private async Task<LiveGameDto> BuildInGameAsync(TrackedLiveGame game, CancellationToken ct)

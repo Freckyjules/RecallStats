@@ -13,7 +13,7 @@ const MIME_TYPES: Readonly<Record<string, string>> = {
 };
 
 /** En-têtes utiles à l'API ; les autres décrivent la fenêtre et ne la regardent pas. */
-const FORWARDED_HEADERS = ['accept', 'content-type'];
+const FORWARDED_HEADERS = ['accept', 'content-type', 'x-player-riot-id', 'x-player-region'];
 
 export interface AppContentOptions {
   /** Dossier du front compilé, livré avec l'application. */

@@ -11,17 +11,17 @@ namespace RecallStats.Application.Services;
 /// <summary>Cas d'usage de l'évolution du rang : courbe par partie ou par jour.</summary>
 public class RankHistoryService : IRankHistoryService
 {
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IRankSnapshotRepository _snapshots;
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Initialise le service avec ses stockages et l'horloge.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="snapshots">L'historique des relevés de rang.</param>
     /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
-    public RankHistoryService(ITrackedAccountRepository trackedAccounts, IRankSnapshotRepository snapshots, TimeProvider timeProvider)
+    public RankHistoryService(IRequestedPlayer requestedPlayer, IRankSnapshotRepository snapshots, TimeProvider timeProvider)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _snapshots = snapshots;
         _timeProvider = timeProvider;
     }
@@ -29,7 +29,7 @@ public class RankHistoryService : IRankHistoryService
     /// <inheritdoc />
     public async Task<Result<RankHistoryDto>> GetAsync(RankHistoryQueryDto query, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;

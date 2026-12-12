@@ -24,5 +24,6 @@ public interface ILiveGameService
     Task<Result<LiveGameDto>> ChooseOpponentAsync(ChooseOpponentRequestDto request, CancellationToken ct);
 
     /// <summary>Écarte la proposition d'écrire une note sur la partie terminée.</summary>
-    void DismissNotePrompt();
+    /// <param name="ct">Jeton d'annulation.</param>
+    Task DismissNotePromptAsync(CancellationToken ct);
 }

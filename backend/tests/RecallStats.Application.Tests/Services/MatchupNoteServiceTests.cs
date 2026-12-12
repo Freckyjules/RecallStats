@@ -13,7 +13,7 @@ namespace RecallStats.Application.Tests.Services;
 /// <summary>Tests des notes de matchup de <see cref="MatchupNoteService"/>.</summary>
 public class MatchupNoteServiceTests
 {
-    private readonly FakeTrackedAccountRepository _accounts;
+    private readonly FakeRequestedPlayer _accounts;
     private readonly FakeMatchupNoteRepository _notes;
     private readonly FakePlayedMatchRepository _matches;
     private readonly MatchupNoteService _service;
@@ -21,7 +21,7 @@ public class MatchupNoteServiceTests
     /// <summary>Prépare un service neuf : Zephyr#EUW est suivi et a perdu une partie Ahri contre Zed en Mid.</summary>
     public MatchupNoteServiceTests()
     {
-        _accounts = new FakeTrackedAccountRepository();
+        _accounts = new FakeRequestedPlayer();
         _accounts.Account = new TrackedAccount { Puuid = "puuid", GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _notes = new FakeMatchupNoteRepository();
         _matches = new FakePlayedMatchRepository();

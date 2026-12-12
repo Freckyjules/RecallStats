@@ -1,6 +1,6 @@
 namespace RecallStats.Domain.Entities;
 
-/// <summary>Compte League of Legends suivi par l'application : celui dont on affiche les statistiques.</summary>
+/// <summary>Compte League of Legends suivi par l'application : son rang est relevé automatiquement, et chaque appareil peut l'afficher.</summary>
 public class TrackedAccount
 {
     private int _id;
@@ -9,7 +9,6 @@ public class TrackedAccount
     private string _tagLine;
     private string _region;
     private DateTimeOffset _trackedAt;
-    private bool _isCurrent;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -53,13 +52,6 @@ public class TrackedAccount
         set { _trackedAt = value; }
     }
 
-    /// <summary>Indique le compte affiché ; les autres joueurs suivis sont seulement relevés.</summary>
-    public bool IsCurrent
-    {
-        get { return _isCurrent; }
-        set { _isCurrent = value; }
-    }
-
     /// <summary>Riot ID complet, au format <c>Nom#TAG</c>.</summary>
     public string RiotId => $"{_gameName}#{_tagLine}";
 
@@ -72,6 +64,5 @@ public class TrackedAccount
         _tagLine = string.Empty;
         _region = string.Empty;
         _trackedAt = DateTimeOffset.MinValue;
-        _isCurrent = false;
     }
 }

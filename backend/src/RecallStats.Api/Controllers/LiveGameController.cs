@@ -95,14 +95,15 @@ public class LiveGameController : ControllerBase
     }
 
     /// <summary>Écarte la proposition d'écrire une note sur la partie terminée.</summary>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
     /// <returns><c>204</c> dans tous les cas.</returns>
     [HttpDelete("note-prompt")]
     [EndpointSummary("Ignorer la proposition de note")]
     [EndpointDescription("Une note pourra toujours être écrite plus tard, depuis la liste des dernières parties.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public ActionResult DismissNotePrompt()
+    public async Task<ActionResult> DismissNotePromptAsync(CancellationToken ct)
     {
-        _liveGameService.DismissNotePrompt();
+        await _liveGameService.DismissNotePromptAsync(ct);
         return NoContent();
     }
 }

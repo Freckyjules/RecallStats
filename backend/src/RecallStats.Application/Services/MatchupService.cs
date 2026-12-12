@@ -14,17 +14,17 @@ namespace RecallStats.Application.Services;
 /// <summary>Description d'un matchup et de son historique.</summary>
 public class MatchupService : IMatchupService
 {
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IPlayedMatchRepository _matches;
     private readonly IChampionCatalog _champions;
 
     /// <summary>Initialise le service avec le compte suivi, les parties locales et les champions.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="matches">Les parties déjà lues.</param>
     /// <param name="champions">La liste des champions.</param>
-    public MatchupService(ITrackedAccountRepository trackedAccounts, IPlayedMatchRepository matches, IChampionCatalog champions)
+    public MatchupService(IRequestedPlayer requestedPlayer, IPlayedMatchRepository matches, IChampionCatalog champions)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _matches = matches;
         _champions = champions;
     }
@@ -32,7 +32,7 @@ public class MatchupService : IMatchupService
     /// <inheritdoc />
     public async Task<Result<MatchupDto>> GetAsync(MatchupQueryDto query, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;

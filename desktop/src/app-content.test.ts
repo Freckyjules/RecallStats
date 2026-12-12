@@ -45,10 +45,10 @@ test('aucun fichier hors du front n’est lisible', async () => {
   }
 });
 
-test('un appel à l’API part au serveur avec sa recherche, sans les en-têtes de la fenêtre', async () => {
+test('un appel à l’API part au serveur avec sa recherche et le joueur affiché, sans les en-têtes de la fenêtre', async () => {
   sent = [];
-  await content(new Request('app://recallstats/api/matchups?championId=Ahri', { headers: { accept: 'application/json', 'x-fenetre': '1' } }));
+  await content(new Request('app://recallstats/api/matchups?championId=Ahri', { headers: { accept: 'application/json', 'x-player-riot-id': 'Zephyr%23EUW', 'x-player-region': 'EUW', 'x-fenetre': '1' } }));
 
   assert.equal(sent[0]?.url, 'https://serveur.test/api/matchups?championId=Ahri');
-  assert.deepEqual([...new Headers(sent[0]?.init.headers).keys()], ['accept']);
+  assert.deepEqual([...new Headers(sent[0]?.init.headers).keys()], ['accept', 'x-player-region', 'x-player-riot-id']);
 });

@@ -28,13 +28,13 @@ public class RankSurveyServiceTests
         _riot.Entries.Add(new RiotLeagueEntryDto { Queue = RankedQueue.SoloDuo, Tier = "GOLD", Division = "II", LeaguePoints = 45, Wins = 40, Losses = 35 });
         FakeTimeProvider time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 12, 20, 0, 0, TimeSpan.Zero));
         PlayerStatsService playerStats = new PlayerStatsService(
-            _accounts, new FakeRankedQueueStatsRepository(), new FakePlayedMatchRepository(), _snapshots, _riot, time, new PlayerStatsRefreshLock());
+            new FakeRequestedPlayer(), new FakeRankedQueueStatsRepository(), new FakePlayedMatchRepository(), _snapshots, _riot, time, new PlayerStatsRefreshLock());
         _service = new RankSurveyService(_accounts, playerStats, _riotAccounts, NullLogger<RankSurveyService>.Instance);
-        _accounts.SetCurrentAsync(Account("zephyr"), CancellationToken.None);
-        _accounts.SetCurrentAsync(Account("nova"), CancellationToken.None);
+        _accounts.Accounts.Add(Account("zephyr"));
+        _accounts.Accounts.Add(Account("nova"));
     }
 
-    /// <summary>Tous les joueurs suivis sont relevés, affichés ou non.</summary>
+    /// <summary>Tous les joueurs suivis sont relevés, sans qu'aucun appareil ne les affiche.</summary>
     [Fact]
     public async Task SurveyAllAsync_ShouldRecordEveryTrackedPlayer()
     {
