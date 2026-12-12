@@ -276,6 +276,52 @@ Fonctionnalité: Statistiques du joueur
       Quand j'ouvre l'évolution de mon rang
       Alors le texte "Historique enregistré depuis le 11/12/2026" est affiché
 
+  Règle: Le rang de chaque joueur suivi est relevé toutes les 5 minutes, même application fermée
+
+    @US-1.5 @smoke
+    Scénario: Relever chaque partie jouée application fermée
+      Étant donné que l'application enregistre le rang de "Zephyr#EUW" depuis le 11/12/2026
+      Et que l'application est fermée
+      Quand "Zephyr#EUW" enchaîne les parties suivantes en "Solo/Duo" :
+        | résultat | champion | rang  | lp |
+        | Victoire | Ahri     | Or II | 63 |
+        | Défaite  | Viktor   | Or II | 47 |
+      Et que j'ouvre l'évolution de mon rang
+      Alors la courbe affiche 3 points
+      Et le dernier point correspond à "Or II 47 LP"
+
+    @US-1.5
+    Scénario: Relever le rang d'un joueur suivi qui n'est pas affiché
+      Étant donné que l'application enregistre le rang de "Zephyr#EUW" depuis le 11/12/2026
+      Et que le compte suivi est "Nova#EUW" sur le serveur "EUW"
+      Quand "Zephyr#EUW" enchaîne les parties suivantes en "Solo/Duo" :
+        | résultat | champion | rang  | lp |
+        | Victoire | Ahri     | Or II | 63 |
+      Et que je déclare le Riot ID "Zephyr#EUW" sur le serveur "EUW"
+      Et que j'ouvre l'évolution de mon rang
+      Alors la courbe affiche 2 points
+
+    @US-1.5
+    Scénario: Garder mon historique quand Riot change l'identifiant de mon compte
+      Étant donné que l'application enregistre le rang de "Zephyr#EUW" depuis le 11/12/2026
+      Et que Riot a changé l'identifiant interne de "Zephyr#EUW"
+      Quand "Zephyr#EUW" enchaîne les parties suivantes en "Solo/Duo" :
+        | résultat | champion | rang  | lp |
+        | Victoire | Ahri     | Or II | 63 |
+      Et que j'ouvre l'évolution de mon rang
+      Alors la courbe affiche 2 points
+
+    @US-1.5
+    Scénario: Reprendre les relevés après une panne du service Riot
+      Étant donné que l'application enregistre le rang de "Zephyr#EUW" depuis le 11/12/2026
+      Et que l'application est fermée
+      Et que le service Riot a été indisponible pendant 15 minutes
+      Quand "Zephyr#EUW" enchaîne les parties suivantes en "Solo/Duo" :
+        | résultat | champion | rang  | lp |
+        | Victoire | Ahri     | Or II | 63 |
+      Et que j'ouvre l'évolution de mon rang
+      Alors la courbe affiche 2 points
+
   Règle: Le survol d'un point affiche son détail
 
     @US-1.4

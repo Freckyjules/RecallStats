@@ -47,7 +47,7 @@ public class TrackedAccountController : ControllerBase
     /// <returns><c>200</c> avec le nouveau compte, <c>400</c> si la demande est invalide, <c>404</c> si aucun joueur ne correspond, <c>503</c> si Riot ne répond pas.</returns>
     [HttpPut]
     [EndpointSummary("Déclarer le compte suivi")]
-    [EndpointDescription("Vérifie le Riot ID auprès de Riot sur le serveur choisi, puis le retient comme compte suivi. En cas d'échec, le compte précédent reste suivi.")]
+    [EndpointDescription("Vérifie le Riot ID auprès de Riot sur le serveur choisi, puis l'affiche et l'ajoute aux joueurs suivis. En cas d'échec, le compte précédent reste suivi.")]
     [ProducesResponseType<TrackedAccountDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -67,6 +67,15 @@ public class TrackedAccountController : ControllerBase
 
         return Ok(result.Value);
     }
+
+    /// <summary>Liste les joueurs suivis, dont le rang est relevé automatiquement.</summary>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>200 avec les joueurs suivis, liste vide si aucun compte n'a été déclaré.</returns>
+    [HttpGet("all")]
+    [EndpointSummary("Joueurs suivis")]
+    [EndpointDescription("Tous les comptes déjà déclarés, compte affiché compris ; leur rang est relevé automatiquement.")]
+    [ProducesResponseType<IReadOnlyList<TrackedAccountDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<TrackedAccountDto>>> GetAllAsync(CancellationToken ct) => Ok(await _trackedAccountService.GetAllAsync(ct));
 
     /// <summary>Liste les serveurs proposés à la déclaration du compte.</summary>
     /// <returns><c>200</c> avec les serveurs, le serveur présélectionné marqué <c>isDefault</c>.</returns>
