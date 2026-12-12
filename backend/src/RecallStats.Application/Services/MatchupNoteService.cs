@@ -1,3 +1,4 @@
+using RecallStats.Application.Champions;
 using RecallStats.Application.Common;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
@@ -110,6 +111,39 @@ public class MatchupNoteService : IMatchupNoteService
             _tracker.DismissEnded();
         }
 
+        return NoteTexts.ToDto(note, _timeProvider);
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<MatchupNoteDto>> AddFreeAsync(AddFreeNoteRequestDto request, CancellationToken ct)
+    {
+        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        if (account is null)
+        {
+            return TrackedAccountErrors.NoneTracked;
+        }
+
+        string text = NoteTexts.Clean(request.Text);
+        if (text.Length == 0)
+        {
+            return MatchupNoteErrors.Empty;
+        }
+
+        if (!await ChampionRules.ExistAsync(_champions, ct, request.ChampionId, request.OpponentId))
+        {
+            return MatchupNoteErrors.UnknownChampion;
+        }
+
+        MatchupNote note = new MatchupNote
+        {
+            Puuid = account.Puuid,
+            ChampionId = (await _champions.GetAsync(request.ChampionId, ct)).Id,
+            OpponentId = (await _champions.GetAsync(request.OpponentId, ct)).Id,
+            Role = request.Role,
+            Text = text,
+            OccurredAt = _timeProvider.GetUtcNow()
+        };
+        await _notes.AddAsync(note, ct);
         return NoteTexts.ToDto(note, _timeProvider);
     }
 

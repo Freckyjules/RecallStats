@@ -57,21 +57,21 @@ public class MatchupNote
         set { _text = value; }
     }
 
-    /// <summary>Fin de la partie notée ; c'est elle qui date et classe la note.</summary>
+    /// <summary>Fin de la partie notée, ou moment d'écriture d'une note libre ; c'est lui qui date et classe la note.</summary>
     public DateTimeOffset OccurredAt
     {
         get { return _occurredAt; }
         set { _occurredAt = value; }
     }
 
-    /// <summary>Partie notée ; une seule note par partie.</summary>
+    /// <summary>Partie notée, une seule note par partie ; <c>null</c> pour une note libre.</summary>
     public string? MatchId
     {
         get { return _matchId; }
         set { _matchId = value; }
     }
 
-    /// <summary>Résultat de la partie notée.</summary>
+    /// <summary>Résultat de la partie notée ; <c>null</c> pour une note libre.</summary>
     public bool? Win
     {
         get { return _win; }
