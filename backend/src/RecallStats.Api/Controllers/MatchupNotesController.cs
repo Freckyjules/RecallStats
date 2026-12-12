@@ -75,6 +75,32 @@ public class MatchupNotesController : ControllerBase
         return Ok(result.Value);
     }
 
+    /// <summary>Écrit une note libre sur un matchup, hors partie.</summary>
+    /// <param name="request">Le matchup, le rôle et le texte.</param>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec la note, <c>400</c> si elle est vide ou si un champion n'existe pas, <c>404</c> si aucun compte n'est suivi.</returns>
+    [HttpPost("free")]
+    [EndpointSummary("Écrire une note libre")]
+    [EndpointDescription("Datée du jour, sans partie ni résultat ; un matchup peut en avoir plusieurs.")]
+    [ProducesResponseType<MatchupNoteDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MatchupNoteDto>> AddFreeAsync([FromBody] AddFreeNoteRequestDto request, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        Result<MatchupNoteDto> result = await _noteService.AddFreeAsync(request, ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
     /// <summary>Remplace le texte d'une note.</summary>
     /// <param name="id">La note.</param>
     /// <param name="request">Le nouveau texte.</param>
