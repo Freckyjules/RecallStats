@@ -1,0 +1,23 @@
+using RecallStats.Application.Dtos;
+using RecallStats.Application.Interfaces;
+
+namespace RecallStats.Application.Tests.Fakes;
+
+/// <summary>Faux catalogue : quelques champions, sans appeler Data Dragon.</summary>
+public class FakeChampionCatalog : IChampionCatalog
+{
+    private static readonly IReadOnlyList<ChampionDto> _champions = new List<string>
+    {
+        "Ahri", "Caitlyn", "Garen", "Jinx", "LeeSin", "Leona", "Lux", "Zed"
+    }.Select(id => new ChampionDto { Id = id, Name = id == "LeeSin" ? "Lee Sin" : id }).ToList();
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<ChampionDto>> GetAllAsync(CancellationToken ct) => Task.FromResult(_champions);
+
+    /// <inheritdoc />
+    public Task<ChampionDto> GetAsync(string championId, CancellationToken ct)
+    {
+        ChampionDto? known = _champions.FirstOrDefault(c => string.Equals(c.Id, championId, StringComparison.OrdinalIgnoreCase));
+        return Task.FromResult(known ?? new ChampionDto { Id = championId, Name = championId });
+    }
+}
