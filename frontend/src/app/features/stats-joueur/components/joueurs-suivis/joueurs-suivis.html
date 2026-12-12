@@ -1,0 +1,13 @@
+<h2 class="libelle-section">Joueurs suivis</h2>
+<p class="texte-aide">Leur rang est relevé toutes les 5 minutes, même quand RecallStats est fermé.</p>
+<ul>
+  @for (joueur of joueurs(); track joueur.riotId + joueur.region) {
+    @let affiche = joueur.riotId === actuel();
+    <li>
+      <button type="button" class="joueur" [disabled]="enCours() || affiche" [attr.aria-current]="affiche ? 'true' : null" (click)="choisir.emit(joueur)">
+        <span class="nom">{{ joueur.gameName }}<span class="tag">#{{ joueur.tagLine }}</span></span>
+        <span class="detail">{{ affiche ? 'Affiché' : joueur.region }}</span>
+      </button>
+    </li>
+  }
+</ul>

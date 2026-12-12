@@ -83,7 +83,7 @@ public class TrackedAccountServiceTests
 
     /// <summary>Un nouveau compte valide remplace le compte suivi.</summary>
     [Fact]
-    public async Task TrackAsync_ShouldReplaceAccount_WhenAnotherPlayerIsDeclared()
+    public async Task TrackAsync_ShouldDisplayNewAccountAndKeepPreviousTracked_WhenAnotherPlayerIsDeclared()
     {
         _repository.Account = Account("Zephyr", "EUW", "EUW");
         _riot.AddPlayer("Nova", "NA1", "NA");
@@ -92,6 +92,7 @@ public class TrackedAccountServiceTests
 
         Assert.Equal("Nova#NA1", _repository.Account?.RiotId);
         Assert.Equal("NA", _repository.Account?.Region);
+        Assert.Equal(new[] { "Nova#NA1", "Zephyr#EUW" }, (await _service.GetAllAsync(CancellationToken.None)).Select(a => a.RiotId));
     }
 
     /// <summary>Un nouveau Riot ID refusé laisse le compte suivi en place.</summary>

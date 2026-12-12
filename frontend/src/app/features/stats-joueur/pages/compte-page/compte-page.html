@@ -25,6 +25,14 @@
         (declarer)="declarer($event)"
         (annuler)="annuler()"
       />
+      @if (joueurs().length > 0) {
+        <app-joueurs-suivis
+          [joueurs]="joueurs()"
+          [actuel]="compte()?.riotId ?? null"
+          [enCours]="enCours()"
+          (choisir)="declarer({ riotId: $event.riotId, region: $event.region })"
+        />
+      }
     </section>
   }
 

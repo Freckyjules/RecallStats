@@ -59,7 +59,7 @@ Fonctionnalité: Compte suivi
       Quand je déclare le Riot ID "Nova#NA1" sur le serveur "EUW"
       Alors le message "Aucun joueur trouvé avec ce Riot ID sur ce serveur" est affiché
 
-  Règle: Le joueur peut changer de compte suivi, un seul compte est suivi à la fois
+  Règle: Le joueur peut changer de compte suivi, un seul compte est affiché à la fois
 
     @US-1.1
     Scénario: Remplacer le compte suivi par un autre
@@ -75,6 +75,22 @@ Fonctionnalité: Compte suivi
       Quand je déclare le Riot ID "Inconnu#0000" sur le serveur "EUW"
       Alors le message "Aucun joueur trouvé avec ce Riot ID sur ce serveur" est affiché
       Et le compte suivi est toujours "Zephyr#EUW" sur le serveur "EUW"
+
+  Règle: Tout compte déjà déclaré reste dans la liste des joueurs suivis
+
+    @US-1.5 @smoke
+    Scénario: Garder l'ancien compte parmi les joueurs suivis
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Et que le joueur "Nova#NA1" existe sur le serveur "NA"
+      Quand je déclare le Riot ID "Nova#NA1" sur le serveur "NA"
+      Alors les joueurs suivis sont "Nova#NA1" et "Zephyr#EUW"
+      Et le compte suivi est "Nova#NA1" sur le serveur "NA"
+
+    @US-1.5
+    Scénario: Ne pas ajouter deux fois le même joueur
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Quand je déclare le Riot ID "zephyr#euw" sur le serveur "EUW"
+      Alors le seul joueur suivi est "Zephyr#EUW"
 
   Règle: Le joueur est prévenu quand le service Riot ne répond pas
 
