@@ -3,6 +3,8 @@
 services:
   recallstats-api:
     image: ghcr.io/freckyjules/recallstats-api:latest
+    # Télécharge la nouvelle image à chaque redéploiement : l'option équivalente de Portainer est payante.
+    pull_policy: always
     container_name: recallstats-api
     restart: unless-stopped
     # Visible seulement depuis le Pi : c'est le tunnel Cloudflare qui l'expose sur Internet,
