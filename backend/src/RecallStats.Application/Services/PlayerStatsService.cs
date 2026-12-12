@@ -16,7 +16,7 @@ public class PlayerStatsService : IPlayerStatsService
 
     private static readonly IReadOnlyList<RankedQueue> _queues = new List<RankedQueue> { RankedQueue.SoloDuo, RankedQueue.Flex };
 
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IRankedQueueStatsRepository _queueStats;
     private readonly IPlayedMatchRepository _matches;
     private readonly IRankSnapshotRepository _snapshots;
@@ -25,7 +25,7 @@ public class PlayerStatsService : IPlayerStatsService
     private readonly PlayerStatsRefreshLock _refreshLock;
 
     /// <summary>Initialise le service avec ses stockages, l'accès à Riot, l'horloge et le verrou de mise à jour.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="queueStats">Le dernier état connu des files classées.</param>
     /// <param name="matches">Les parties classées déjà lues.</param>
     /// <param name="snapshots">L'historique des relevés de rang, complété à chaque changement.</param>
@@ -33,7 +33,7 @@ public class PlayerStatsService : IPlayerStatsService
     /// <param name="timeProvider">L'horloge, pour les périodes et la date de mise à jour.</param>
     /// <param name="refreshLock">Le verrou partagé entre les requêtes.</param>
     public PlayerStatsService(
-        ITrackedAccountRepository trackedAccounts,
+        IRequestedPlayer requestedPlayer,
         IRankedQueueStatsRepository queueStats,
         IPlayedMatchRepository matches,
         IRankSnapshotRepository snapshots,
@@ -41,7 +41,7 @@ public class PlayerStatsService : IPlayerStatsService
         TimeProvider timeProvider,
         PlayerStatsRefreshLock refreshLock)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _queueStats = queueStats;
         _matches = matches;
         _snapshots = snapshots;
@@ -53,7 +53,7 @@ public class PlayerStatsService : IPlayerStatsService
     /// <inheritdoc />
     public async Task<Result<PlayerStatsDto>> GetAsync(PlayerStatsQueryDto query, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;

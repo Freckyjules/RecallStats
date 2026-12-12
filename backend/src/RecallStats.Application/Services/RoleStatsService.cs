@@ -13,19 +13,19 @@ namespace RecallStats.Application.Services;
 /// <summary>Cas d'usage des statistiques par rôle.</summary>
 public class RoleStatsService : IRoleStatsService
 {
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IPlayedMatchRepository _matches;
     private readonly SeasonOptions _season;
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Initialise le service avec ses stockages, la saison et l'horloge.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="matches">Les parties déjà lues.</param>
     /// <param name="season">La saison en cours.</param>
     /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
-    public RoleStatsService(ITrackedAccountRepository trackedAccounts, IPlayedMatchRepository matches, IOptions<SeasonOptions> season, TimeProvider timeProvider)
+    public RoleStatsService(IRequestedPlayer requestedPlayer, IPlayedMatchRepository matches, IOptions<SeasonOptions> season, TimeProvider timeProvider)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _matches = matches;
         _season = season.Value;
         _timeProvider = timeProvider;
@@ -34,7 +34,7 @@ public class RoleStatsService : IRoleStatsService
     /// <inheritdoc />
     public async Task<Result<RoleStatsDto>> GetAsync(RoleStatsQueryDto query, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;

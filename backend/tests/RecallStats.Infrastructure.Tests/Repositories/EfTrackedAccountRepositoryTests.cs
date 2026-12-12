@@ -24,23 +24,23 @@ public class EfTrackedAccountRepositoryTests : IDisposable
         _repository = new EfTrackedAccountRepository(_context);
     }
 
-    /// <summary>Afficher un autre compte garde le précédent parmi les joueurs suivis.</summary>
+    /// <summary>Déclarer un autre compte garde le précédent parmi les joueurs suivis ; le redéclarer ne l'ajoute pas deux fois.</summary>
     [Fact]
-    public async Task SetCurrentAsync_ShouldKeepPreviousPlayerTracked()
+    public async Task SaveAsync_ShouldKeepEachPlayerOnce()
     {
-        await _repository.SetCurrentAsync(Account("zephyr"), CancellationToken.None);
+        await _repository.SaveAsync(Account("zephyr"), CancellationToken.None);
 
-        await _repository.SetCurrentAsync(Account("nova"), CancellationToken.None);
+        await _repository.SaveAsync(Account("nova"), CancellationToken.None);
+        await _repository.SaveAsync(Account("zephyr"), CancellationToken.None);
 
-        Assert.Equal("nova", (await _repository.GetAsync(CancellationToken.None))?.Puuid);
-        Assert.Equal(2, (await _repository.GetAllAsync(CancellationToken.None)).Count);
+        Assert.Equal(new[] { "zephyr", "nova" }, (await _repository.GetAllAsync(CancellationToken.None)).Select(a => a.Puuid));
     }
 
     /// <summary>L'historique suit le nouvel identifiant ; une partie en double n'est gardée qu'une fois, les notes le sont toutes.</summary>
     [Fact]
     public async Task ChangePuuidAsync_ShouldMoveHistory_WithoutLosingNotes()
     {
-        await _repository.SetCurrentAsync(Account("ancien"), CancellationToken.None);
+        await _repository.SaveAsync(Account("ancien"), CancellationToken.None);
         _context.PlayedMatches.AddRange(Match("ancien", "EUW1_1"), Match("ancien", "EUW1_2"), Match("nouveau", "EUW1_2"));
         _context.MatchupNotes.AddRange(Note("ancien", "EUW1_2", "avant"), Note("nouveau", "EUW1_2", "après"));
         _context.RankSnapshots.Add(new RankSnapshot { Puuid = "ancien", Queue = RankedQueue.SoloDuo, Tier = "GOLD", Division = "II" });
@@ -49,7 +49,7 @@ public class EfTrackedAccountRepositoryTests : IDisposable
 
         await _repository.ChangePuuidAsync("ancien", "nouveau", CancellationToken.None);
 
-        Assert.Equal("nouveau", (await _repository.GetAsync(CancellationToken.None))?.Puuid);
+        Assert.Equal("nouveau", Assert.Single(await _repository.GetAllAsync(CancellationToken.None)).Puuid);
         Assert.Equal(2, await _context.PlayedMatches.CountAsync(m => m.Puuid == "nouveau"));
         Assert.Equal(2, await _context.MatchupNotes.CountAsync(n => n.Puuid == "nouveau"));
         Assert.Equal(1, await _context.RankSnapshots.CountAsync(s => s.Puuid == "nouveau"));

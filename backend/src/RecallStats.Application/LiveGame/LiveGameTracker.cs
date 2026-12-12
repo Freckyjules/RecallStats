@@ -1,6 +1,6 @@
 namespace RecallStats.Application.LiveGame;
 
-/// <summary>Mémoire de la partie en cours et de celle qui vient de se terminer, partagée par toutes les requêtes.</summary>
+/// <summary>Mémoire, pour chaque joueur, de sa partie en cours et de celle qui vient de se terminer ; partagée par toutes les requêtes.</summary>
 /// <remarks>Volontairement pas enregistrée : après un redémarrage, une note s'écrit depuis la liste des dernières parties.</remarks>
 public class LiveGameTracker
 {
@@ -11,18 +11,18 @@ public class LiveGameTracker
     private static readonly TimeSpan _startTolerance = TimeSpan.FromMinutes(5);
 
     private readonly Lock _lock;
-    private TrackedLiveGame? _current;
-    private TrackedLiveGame? _ended;
+    private readonly Dictionary<string, TrackedLiveGame> _current;
+    private readonly Dictionary<string, TrackedLiveGame> _ended;
 
     /// <summary>Initialise une mémoire sans partie.</summary>
     public LiveGameTracker()
     {
         _lock = new Lock();
-        _current = null;
-        _ended = null;
+        _current = new Dictionary<string, TrackedLiveGame>();
+        _ended = new Dictionary<string, TrackedLiveGame>();
     }
 
-    /// <summary>Enregistre la partie annoncée par le client ; une nouvelle partie remplace la précédente.</summary>
+    /// <summary>Enregistre la partie annoncée par le client ; une nouvelle partie remplace la précédente du même joueur.</summary>
     /// <param name="observed">La partie vue à l'instant : compte, champion, rôle, début et équipe ennemie.</param>
     /// <param name="now">Moment présent.</param>
     /// <returns>La partie suivie, avec les choix déjà faits par le joueur.</returns>
@@ -30,32 +30,37 @@ public class LiveGameTracker
     {
         lock (_lock)
         {
-            TrackedLiveGame? known = IsSame(_current, observed) ? _current : IsSame(_ended, observed) ? _ended : null;
-            _current = known ?? observed;
+            TrackedLiveGame? current = _current.GetValueOrDefault(observed.Puuid);
+            TrackedLiveGame? ended = _ended.GetValueOrDefault(observed.Puuid);
+            TrackedLiveGame game = KnownOrNull(current, observed) ?? KnownOrNull(ended, observed) ?? observed;
 
             // Les rôles et l'équipe ennemie peuvent n'arriver qu'après quelques secondes ; un rôle choisi à la main est gardé.
-            _current.Role = observed.Role ?? _current.Role;
-            _current.Enemies = observed.Enemies;
-            _current.LastSeenAt = now;
-            _ended = null;
-            return _current;
+            game.Role = observed.Role ?? game.Role;
+            game.Enemies = observed.Enemies;
+            game.LastSeenAt = now;
+            _current[observed.Puuid] = game;
+            _ended.Remove(observed.Puuid);
+            return game;
         }
     }
 
-    /// <summary>Signale que le client n'annonce plus la partie ; elle se termine après un court délai de grâce.</summary>
+    /// <summary>Signale que le client n'annonce plus la partie d'un joueur ; elle se termine après un court délai de grâce.</summary>
+    /// <param name="puuid">Le joueur.</param>
     /// <param name="now">Moment présent.</param>
     /// <returns>La partie encore considérée en cours, ou <c>null</c> si elle est terminée.</returns>
-    public TrackedLiveGame? ObserveNothing(DateTimeOffset now)
+    public TrackedLiveGame? ObserveNothing(string puuid, DateTimeOffset now)
     {
         lock (_lock)
         {
-            if (_current is not null && now - _current.LastSeenAt >= _endDelay)
+            TrackedLiveGame? game = _current.GetValueOrDefault(puuid);
+            if (game is not null && now - game.LastSeenAt >= _endDelay)
             {
-                _ended = _current;
-                _current = null;
+                _ended[puuid] = game;
+                _current.Remove(puuid);
+                return null;
             }
 
-            return _current;
+            return game;
         }
     }
 
@@ -67,12 +72,12 @@ public class LiveGameTracker
     {
         lock (_lock)
         {
-            if (_current?.Puuid != puuid)
+            if (!_current.TryGetValue(puuid, out TrackedLiveGame? game))
             {
                 return false;
             }
 
-            choose(_current);
+            choose(game);
             return true;
         }
     }
@@ -84,34 +89,37 @@ public class LiveGameTracker
     {
         lock (_lock)
         {
-            return _ended?.Puuid == puuid ? _ended : null;
+            return _ended.GetValueOrDefault(puuid);
         }
     }
 
-    /// <summary>Oublie la partie terminée : la note est écrite, ou la proposition est ignorée.</summary>
-    public void DismissEnded()
+    /// <summary>Oublie la partie terminée d'un joueur : la note est écrite, ou la proposition est ignorée.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    public void DismissEnded(string puuid)
     {
         lock (_lock)
         {
-            _ended = null;
+            _ended.Remove(puuid);
         }
     }
 
-    /// <summary>Oublie tout : la partie en cours n'a pas de matchup à suivre.</summary>
-    public void Clear()
+    /// <summary>Oublie les parties d'un joueur : celle qu'il joue n'a pas de matchup à suivre.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    public void Clear(string puuid)
     {
         lock (_lock)
         {
-            _current = null;
-            _ended = null;
+            _current.Remove(puuid);
+            _ended.Remove(puuid);
         }
     }
 
-    private static bool IsSame(TrackedLiveGame? game, TrackedLiveGame observed)
+    // Rend la partie déjà connue si c'est bien celle qui est observée, sinon null.
+    private static TrackedLiveGame? KnownOrNull(TrackedLiveGame? game, TrackedLiveGame observed)
     {
-        return game is not null
-            && game.Puuid == observed.Puuid
+        bool isSame = game is not null
             && game.ChampionId == observed.ChampionId
             && (game.StartedAt - observed.StartedAt).Duration() < _startTolerance;
+        return isSame ? game : null;
     }
 }

@@ -6,8 +6,8 @@ using RecallStats.Application.Interfaces;
 
 namespace RecallStats.Api.Controllers;
 
-/// <summary>Points d'entrée du compte suivi : le joueur dont l'application affiche les statistiques.</summary>
-/// <remarks>Pas d'authentification : l'API ne sert que l'application desktop, sur la machine du joueur.</remarks>
+/// <summary>Points d'entrée du compte suivi : le joueur que l'appareil affiche, et la liste des joueurs suivis.</summary>
+/// <remarks>Pas d'authentification : l'API est en accès libre (ADR 0011). L'appareil annonce son joueur dans les en-têtes de chaque requête.</remarks>
 [ApiController]
 [Route("api/tracked-account")]
 [Produces("application/json")]
@@ -22,12 +22,12 @@ public class TrackedAccountController : ControllerBase
         _trackedAccountService = trackedAccountService;
     }
 
-    /// <summary>Renvoie le compte actuellement suivi.</summary>
+    /// <summary>Renvoie le compte affiché par l'appareil.</summary>
     /// <param name="ct">Jeton d'annulation de la requête.</param>
-    /// <returns><c>200</c> avec le compte, <c>404</c> si aucun compte n'est suivi.</returns>
+    /// <returns><c>200</c> avec le compte, <c>404</c> si l'appareil n'en annonce pas, ou s'il n'est pas suivi.</returns>
     [HttpGet]
     [EndpointSummary("Compte suivi")]
-    [EndpointDescription("Renvoie le compte déclaré par le joueur, retenu d'un lancement à l'autre.")]
+    [EndpointDescription("Renvoie le joueur annoncé par l'appareil dans les en-têtes X-Player-Riot-Id et X-Player-Region.")]
     [ProducesResponseType<TrackedAccountDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<TrackedAccountDto>> GetAsync(CancellationToken ct)
@@ -41,13 +41,13 @@ public class TrackedAccountController : ControllerBase
         return Ok(result.Value);
     }
 
-    /// <summary>Déclare le compte suivi, à la place du précédent.</summary>
+    /// <summary>Vérifie un compte et l'ajoute aux joueurs suivis.</summary>
     /// <param name="request">Le Riot ID et le serveur saisis.</param>
     /// <param name="ct">Jeton d'annulation de la requête.</param>
     /// <returns><c>200</c> avec le nouveau compte, <c>400</c> si la demande est invalide, <c>404</c> si aucun joueur ne correspond, <c>503</c> si Riot ne répond pas.</returns>
     [HttpPut]
     [EndpointSummary("Déclarer le compte suivi")]
-    [EndpointDescription("Vérifie le Riot ID auprès de Riot sur le serveur choisi, puis l'affiche et l'ajoute aux joueurs suivis. En cas d'échec, le compte précédent reste suivi.")]
+    [EndpointDescription("Vérifie le Riot ID auprès de Riot sur le serveur choisi, puis l'ajoute aux joueurs suivis. L'appareil retient lui-même le compte à afficher.")]
     [ProducesResponseType<TrackedAccountDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -73,7 +73,7 @@ public class TrackedAccountController : ControllerBase
     /// <returns>200 avec les joueurs suivis, liste vide si aucun compte n'a été déclaré.</returns>
     [HttpGet("all")]
     [EndpointSummary("Joueurs suivis")]
-    [EndpointDescription("Tous les comptes déjà déclarés, compte affiché compris ; leur rang est relevé automatiquement.")]
+    [EndpointDescription("Tous les comptes déjà déclarés, communs à tous les appareils ; leur rang est relevé automatiquement.")]
     [ProducesResponseType<IReadOnlyList<TrackedAccountDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<TrackedAccountDto>>> GetAllAsync(CancellationToken ct) => Ok(await _trackedAccountService.GetAllAsync(ct));
 

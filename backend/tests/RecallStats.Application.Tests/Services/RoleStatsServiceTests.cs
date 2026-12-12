@@ -19,7 +19,7 @@ public class RoleStatsServiceTests
     /// <summary>Prépare un service neuf : Zephyr#EUW est suivi, saison commencée le 08/01/2026.</summary>
     public RoleStatsServiceTests()
     {
-        FakeTrackedAccountRepository accounts = new FakeTrackedAccountRepository();
+        FakeRequestedPlayer accounts = new FakeRequestedPlayer();
         accounts.Account = new TrackedAccount { Puuid = "puuid", GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _matches = new FakePlayedMatchRepository();
         FakeTimeProvider time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));

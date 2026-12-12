@@ -19,24 +19,14 @@ public class EfTrackedAccountRepository : ITrackedAccountRepository
     }
 
     /// <inheritdoc />
-    public async Task<TrackedAccount?> GetAsync(CancellationToken ct)
-    {
-        return await _context.TrackedAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.IsCurrent, ct);
-    }
-
-    /// <inheritdoc />
     public async Task<IReadOnlyList<TrackedAccount>> GetAllAsync(CancellationToken ct)
     {
         return await _context.TrackedAccounts.AsNoTracking().OrderBy(a => a.Id).ToListAsync(ct);
     }
 
     /// <inheritdoc />
-    public async Task SetCurrentAsync(TrackedAccount account, CancellationToken ct)
+    public async Task SaveAsync(TrackedAccount account, CancellationToken ct)
     {
-        // Tout change dans une même transaction : on ne doit jamais se retrouver sans compte affiché, ni avec deux.
-        await using IDbContextTransaction transaction = await _context.Database.BeginTransactionAsync(ct);
-        await _context.TrackedAccounts.Where(a => a.IsCurrent).ExecuteUpdateAsync(set => set.SetProperty(a => a.IsCurrent, false), ct);
-
         TrackedAccount? known = await _context.TrackedAccounts.FirstOrDefaultAsync(a => a.Puuid == account.Puuid, ct);
         if (known is null)
         {
@@ -48,9 +38,7 @@ public class EfTrackedAccountRepository : ITrackedAccountRepository
         known.GameName = account.GameName;
         known.TagLine = account.TagLine;
         known.Region = account.Region;
-        known.IsCurrent = true;
         await _context.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
         _context.ChangeTracker.Clear();
     }
 
@@ -72,7 +60,6 @@ public class EfTrackedAccountRepository : ITrackedAccountRepository
             .Where(n => n.Puuid == previousPuuid && n.MatchId != null && _context.MatchupNotes.Any(o => o.Puuid == newPuuid && o.MatchId == n.MatchId))
             .ExecuteUpdateAsync(set => set.SetProperty(n => n.MatchId, (string?)null), ct);
 
-        bool wasCurrent = await _context.TrackedAccounts.AnyAsync(a => a.Puuid == previousPuuid && a.IsCurrent, ct);
         await _context.TrackedAccounts
             .Where(a => a.Puuid == previousPuuid && _context.TrackedAccounts.Any(n => n.Puuid == newPuuid))
             .ExecuteDeleteAsync(ct);
@@ -82,11 +69,6 @@ public class EfTrackedAccountRepository : ITrackedAccountRepository
         await _context.RankSnapshots.Where(s => s.Puuid == previousPuuid).ExecuteUpdateAsync(set => set.SetProperty(s => s.Puuid, newPuuid), ct);
         await _context.MatchupNotes.Where(n => n.Puuid == previousPuuid).ExecuteUpdateAsync(set => set.SetProperty(n => n.Puuid, newPuuid), ct);
         await _context.TrackedAccounts.Where(a => a.Puuid == previousPuuid).ExecuteUpdateAsync(set => set.SetProperty(a => a.Puuid, newPuuid), ct);
-        if (wasCurrent)
-        {
-            await _context.TrackedAccounts.Where(a => a.Puuid == newPuuid).ExecuteUpdateAsync(set => set.SetProperty(a => a.IsCurrent, true), ct);
-        }
-
         await transaction.CommitAsync(ct);
     }
 }

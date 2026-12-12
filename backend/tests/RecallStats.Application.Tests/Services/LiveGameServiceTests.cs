@@ -14,6 +14,7 @@ public class LiveGameServiceTests
 {
     private readonly FakePlayedMatchRepository _matches;
     private readonly FakeMatchupNoteRepository _notes;
+    private readonly FakeRequestedPlayer _device;
     private readonly FakeTimeProvider _time;
     private readonly LiveGameService _service;
     private LiveClientGameDto? _game;
@@ -21,14 +22,13 @@ public class LiveGameServiceTests
     /// <summary>Prépare un service neuf : Zephyr#EUW est suivi, aucune partie n'a été lue.</summary>
     public LiveGameServiceTests()
     {
-        FakeTrackedAccountRepository accounts = new FakeTrackedAccountRepository();
-        accounts.Account = new TrackedAccount { Puuid = "puuid", GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
+        _device = new FakeRequestedPlayer { Account = Account("puuid", "Zephyr") };
         _game = null;
         _matches = new FakePlayedMatchRepository();
         _notes = new FakeMatchupNoteRepository();
         FakeChampionCatalog champions = new FakeChampionCatalog();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
-        _service = new LiveGameService(accounts, champions, new MatchupService(accounts, _matches, champions), _matches, _notes, new LiveGameTracker(), _time);
+        _service = new LiveGameService(_device, champions, new MatchupService(_device, _matches, champions), _matches, _notes, new LiveGameTracker(), _time);
     }
 
     /// <summary>Le mode et le joueur décident de la situation annoncée.</summary>
@@ -91,11 +91,45 @@ public class LiveGameServiceTests
         await PlayAndEndAsync("CLASSIC");
 
         LiveGameDto ended = await GetValueAsync();
-        _service.DismissNotePrompt();
+        await _service.DismissNotePromptAsync(CancellationToken.None);
         LiveGameDto dismissed = await GetValueAsync();
 
         Assert.Equal("Ahri", ended.NotePrompt?.Champion.Name);
         Assert.Null(dismissed.NotePrompt);
+    }
+
+    /// <summary>La partie d'un joueur ne remplace pas celle d'un autre, et écarter sa note n'écarte pas celle de l'autre.</summary>
+    [Fact]
+    public async Task ObserveAsync_ShouldKeepOneGamePerPlayer()
+    {
+        await PlayAndEndAsync("CLASSIC");
+        _device.Account = Account("autre", "Nova");
+        _game = Game("CLASSIC", "Nova#EUW");
+        LiveGameDto nova = await GetValueAsync();
+        await _service.DismissNotePromptAsync(CancellationToken.None);
+        _game = null;
+        _device.Account = Account("puuid", "Zephyr");
+
+        LiveGameDto zephyr = await GetValueAsync();
+
+        Assert.Equal("Lux", nova.Champion?.Name);
+        Assert.Equal("Ahri", zephyr.NotePrompt?.Champion.Name);
+    }
+
+    /// <summary>Regarder un compte en jouant avec un autre ne touche pas à la partie du compte regardé.</summary>
+    [Fact]
+    public async Task ObserveAsync_ShouldKeepGameOfDisplayedPlayer_WhenAnotherAccountPlays()
+    {
+        _game = Game("CLASSIC", "Zephyr#EUW");
+        await GetValueAsync();
+        _game = Game("CLASSIC", "Nova#EUW");
+        await GetValueAsync();
+        _game = null;
+
+        LiveGameDto zephyr = await GetValueAsync();
+
+        Assert.Equal(LiveGameStatus.InGame, zephyr.Status);
+        Assert.Equal("Ahri", zephyr.Champion?.Name);
     }
 
     /// <summary>La fin d'une partie sans matchup de lane ne propose pas de note.</summary>
@@ -189,6 +223,11 @@ public class LiveGameServiceTests
 
         Assert.Equal(LiveGameErrors.NotInGame, withoutGame.Error);
         Assert.Equal(LiveGameErrors.UnknownOpponent, notAnEnemy.Error);
+    }
+
+    private static TrackedAccount Account(string puuid, string gameName)
+    {
+        return new TrackedAccount { Puuid = puuid, GameName = gameName, TagLine = "EUW", Region = "EUW" };
     }
 
     private static LiveClientGameDto LaneGame(LaneRole? role)

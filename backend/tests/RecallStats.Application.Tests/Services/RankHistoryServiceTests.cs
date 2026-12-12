@@ -15,7 +15,7 @@ public class RankHistoryServiceTests
 {
     private const string Puuid = "puuid-zephyr";
 
-    private readonly FakeTrackedAccountRepository _accounts;
+    private readonly FakeRequestedPlayer _accounts;
     private readonly FakeRankSnapshotRepository _snapshots;
     private readonly FakeTimeProvider _time;
     private readonly RankHistoryService _service;
@@ -23,7 +23,7 @@ public class RankHistoryServiceTests
     /// <summary>Prépare un service neuf : Zephyr#EUW est suivi, aucun relevé ; on est le 11/12/2026 au soir.</summary>
     public RankHistoryServiceTests()
     {
-        _accounts = new FakeTrackedAccountRepository();
+        _accounts = new FakeRequestedPlayer();
         _accounts.Account = new TrackedAccount { Puuid = Puuid, GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _snapshots = new FakeRankSnapshotRepository();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));

@@ -15,7 +15,7 @@ public class PlayerStatsServiceTests
 {
     private const string Puuid = "puuid-zephyr";
 
-    private readonly FakeTrackedAccountRepository _accounts;
+    private readonly FakeRequestedPlayer _accounts;
     private readonly FakeRankedQueueStatsRepository _queueStats;
     private readonly FakePlayedMatchRepository _matches;
     private readonly FakeRankSnapshotRepository _snapshots;
@@ -26,7 +26,7 @@ public class PlayerStatsServiceTests
     /// <summary>Prépare un service neuf : Zephyr#EUW est suivi, Riot ne connaît encore ni classement ni partie.</summary>
     public PlayerStatsServiceTests()
     {
-        _accounts = new FakeTrackedAccountRepository();
+        _accounts = new FakeRequestedPlayer();
         _accounts.Account = new TrackedAccount { Puuid = Puuid, GameName = "Zephyr", TagLine = "EUW", Region = "EUW" };
         _queueStats = new FakeRankedQueueStatsRepository();
         _matches = new FakePlayedMatchRepository();

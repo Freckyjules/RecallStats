@@ -69,6 +69,23 @@ Fonctionnalité: Partie en cours
       Alors le compte suivi est "Nova#EUW" sur le serveur "EUW"
       Et l'écran "Partie en cours" est affiché
 
+  Règle: Chaque joueur suivi a sa propre partie en cours
+
+    @US-1.6 @smoke
+    Scénario: Suivre deux parties en même temps
+      Étant donné que "Zephyr#EUW" joue une partie "Solo/Duo" avec "Ahri"
+      Et que mon ami affiche le compte "Nova#EUW" sur son appareil
+      Quand mon ami joue avec "Nova#EUW" une partie "Solo/Duo" avec "Garen"
+      Alors la partie affichée chez mon ami est jouée avec "Garen"
+      Et la partie affichée chez moi est toujours jouée avec "Ahri"
+
+    @US-1.6
+    Scénario: Garder ma partie quand un ami regarde mon compte en jouant avec le sien
+      Étant donné que "Zephyr#EUW" joue une partie "Solo/Duo" avec "Ahri"
+      Et que mon ami affiche le compte "Zephyr#EUW" sur son appareil
+      Quand mon ami joue avec "Nova#EUW" une partie "Solo/Duo" avec "Garen"
+      Alors la partie affichée chez moi est toujours jouée avec "Ahri"
+
   Règle: À la fin de la partie, l'application revient aux statistiques et propose d'écrire une note
 
     @US-2.1

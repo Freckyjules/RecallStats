@@ -232,9 +232,6 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("IsCurrent")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("Puuid")
                         .IsRequired()
                         .HasMaxLength(78)

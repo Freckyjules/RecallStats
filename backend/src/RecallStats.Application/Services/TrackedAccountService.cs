@@ -13,16 +13,23 @@ public class TrackedAccountService : ITrackedAccountService
     private const char RiotIdSeparator = '#';
 
     private readonly ITrackedAccountRepository _repository;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IRiotAccountClient _riotAccountClient;
     private readonly TimeProvider _timeProvider;
 
-    /// <summary>Initialise le service avec le stockage du compte, l'accès à Riot et l'horloge.</summary>
-    /// <param name="repository">Le stockage du compte suivi.</param>
+    /// <summary>Initialise le service avec les joueurs suivis, le joueur demandé, l'accès à Riot et l'horloge.</summary>
+    /// <param name="repository">Le stockage des joueurs suivis.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="riotAccountClient">La recherche de comptes chez Riot.</param>
     /// <param name="timeProvider">L'horloge, pour dater la déclaration.</param>
-    public TrackedAccountService(ITrackedAccountRepository repository, IRiotAccountClient riotAccountClient, TimeProvider timeProvider)
+    public TrackedAccountService(
+        ITrackedAccountRepository repository,
+        IRequestedPlayer requestedPlayer,
+        IRiotAccountClient riotAccountClient,
+        TimeProvider timeProvider)
     {
         _repository = repository;
+        _requestedPlayer = requestedPlayer;
         _riotAccountClient = riotAccountClient;
         _timeProvider = timeProvider;
     }
@@ -30,7 +37,7 @@ public class TrackedAccountService : ITrackedAccountService
     /// <inheritdoc />
     public async Task<Result<TrackedAccountDto>> GetAsync(CancellationToken ct)
     {
-        TrackedAccount? account = await _repository.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -86,7 +93,7 @@ public class TrackedAccountService : ITrackedAccountService
             await _repository.ChangePuuidAsync(previous.Puuid, account.Puuid, ct);
         }
 
-        await _repository.SetCurrentAsync(account, ct);
+        await _repository.SaveAsync(account, ct);
 
         return ToDto(account);
     }
