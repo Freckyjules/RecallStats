@@ -12,6 +12,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     private readonly Dictionary<RankedQueue, RiotLeagueEntryDto> _entries;
     private readonly List<RiotMatchDto> _matches;
     private readonly HashSet<string> _refusedPuuids;
+    private readonly Dictionary<string, List<RiotItemEventDto>> _itemEvents;
     private bool _isUnavailable;
 
     /// <summary>Simule une panne de Riot : tout appel lève une exception.</summary>
@@ -28,6 +29,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         _entries = new Dictionary<RankedQueue, RiotLeagueEntryDto>();
         _matches = new List<RiotMatchDto>();
         _refusedPuuids = new HashSet<string>();
+        _itemEvents = new Dictionary<string, List<RiotItemEventDto>>();
         _isUnavailable = false;
     }
 
@@ -173,6 +175,19 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     {
         ThrowIfUnavailable();
         return Task.FromResult(_matches.FirstOrDefault(m => m.MatchId == matchId));
+    }
+
+    /// <summary>Donne la chronologie des achats d'une partie.</summary>
+    /// <param name="matchId">La partie.</param>
+    /// <param name="events">Les achats et annulations, dans l'ordre.</param>
+    public void SetItemEvents(string matchId, List<RiotItemEventDto> events) => _itemEvents[matchId] = events;
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<RiotItemEventDto> events = _itemEvents.TryGetValue(matchId, out List<RiotItemEventDto>? known) ? known : new List<RiotItemEventDto>();
+        return Task.FromResult(events);
     }
 
     private RiotLeagueEntryDto GetOrCreateEntry(RankedQueue queue)

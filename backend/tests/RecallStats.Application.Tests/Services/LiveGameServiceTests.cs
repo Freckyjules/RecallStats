@@ -28,7 +28,7 @@ public class LiveGameServiceTests
         _notes = new FakeMatchupNoteRepository();
         FakeChampionCatalog champions = new FakeChampionCatalog();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
-        _service = new LiveGameService(_device, champions, new MatchupService(_device, _matches, champions), _matches, _notes, new LiveGameTracker(), _time);
+        _service = new LiveGameService(_device, champions, new MatchupService(_device, _matches, champions, new FakeItemCatalog()), _matches, _notes, new LiveGameTracker(), _time);
     }
 
     /// <summary>Le mode et le joueur décident de la situation annoncée.</summary>

@@ -70,4 +70,26 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    /// <inheritdoc />
+    public Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct)
+    {
+        return Task.FromResult(LaneMatches(puuid).Count(m => !withoutItemsOnly || m.PurchasedItems is null));
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> GetIdsWithoutItemsAsync(string puuid, int count, CancellationToken ct)
+    {
+        IReadOnlyList<string> result = LaneMatches(puuid).Where(m => m.PurchasedItems is null).OrderByDescending(m => m.GameEndAt).Take(count).Select(m => m.MatchId).ToList();
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc />
+    public Task SetPurchasedItemsAsync(string puuid, string matchId, IReadOnlyList<int> itemIds, CancellationToken ct)
+    {
+        _matches.Single(m => m.Puuid == puuid && m.MatchId == matchId).PurchasedItems = itemIds.ToList();
+        return Task.CompletedTask;
+    }
+
+    private IEnumerable<PlayedMatch> LaneMatches(string puuid) => _matches.Where(m => m.Puuid == puuid && !m.IsRemake && m.Role is not null && m.OpponentChampionName.Length > 0);
 }
