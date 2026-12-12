@@ -49,4 +49,14 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = _matches
+            .Where(m => m.Puuid == puuid && m.Role == role && m.ChampionName == championId && m.OpponentChampionName == opponentId)
+            .OrderByDescending(m => m.GameEndAt)
+            .ToList();
+        return Task.FromResult(result);
+    }
 }

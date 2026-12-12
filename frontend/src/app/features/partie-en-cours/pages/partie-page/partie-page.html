@@ -3,12 +3,28 @@
   @switch (partie?.status) {
     @case ('InGame') {
       <p class="indicateur"><span class="pastille" aria-hidden="true"></span>Partie en cours</p>
-      @if (partie?.champion; as champion) {
+      @if (partie?.matchup; as matchup) {
+        <app-matchup [matchup]="matchup" />
+        @if (synchro.texte()) {
+          <p class="texte-aide num" role="status">{{ synchro.texte() }}</p>
+        }
+      } @else if (partie?.champion) {
         <div class="champion">
-          <app-portrait [nom]="champion.name" [source]="champion.imageUrl" />
-          <h1>{{ champion.name }}</h1>
+          <app-portrait [nom]="partie!.champion!.name" [source]="partie!.champion!.imageUrl" />
+          <h1>{{ partie!.champion!.name }}</h1>
         </div>
       }
+      @if (!partie?.matchup || correction()) {
+        <app-choix-adversaire
+          [ennemis]="partie?.enemies ?? []"
+          [actuel]="partie?.matchup?.opponent?.id ?? null"
+          [roleInconnu]="partie?.needsRole ?? false"
+          (choisir)="choisirAdversaire($event)"
+        />
+      } @else {
+        <button type="button" class="bouton-secondaire corriger" (click)="correction.set(true)">Changer d'adversaire</button>
+      }
+      <p class="message-erreur" role="alert">{{ erreur() }}</p>
     }
     @case ('UnsupportedMode') {
       <h1>Mode non pris en charge</h1>

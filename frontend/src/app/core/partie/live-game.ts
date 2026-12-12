@@ -5,6 +5,20 @@ export interface Champion {
   imageUrl: string;
 }
 
+/** Rôle joué. */
+export type LaneRole = 'Top' | 'Jungle' | 'Mid' | 'Adc' | 'Support';
+
+/** Matchup dans un rôle, avec l'historique du compte suivi. */
+export interface LiveMatchup {
+  champion: Champion;
+  opponent: Champion;
+  role: LaneRole;
+  roleLabel: string;
+  games: number;
+  wins: number;
+  winRate: number;
+}
+
 /** Situation du compte suivi dans le jeu. */
 export type LiveGameStatus = 'Waiting' | 'InGame' | 'UnsupportedMode' | 'OtherAccount';
 
@@ -18,6 +32,12 @@ export interface NotePrompt {
 export interface LiveGame {
   status: LiveGameStatus;
   champion: Champion | null;
+  /** Absent tant que l'adversaire ou mon rôle est inconnu. */
+  matchup: LiveMatchup | null;
+  /** Champions ennemis, parmi lesquels choisir ou corriger son adversaire. */
+  enemies: Champion[];
+  /** Le jeu ne donne pas mon rôle : il se choisit avec l'adversaire. */
+  needsRole: boolean;
   otherRiotId: string | null;
   notePrompt: NotePrompt | null;
 }

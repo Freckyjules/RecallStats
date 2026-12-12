@@ -66,4 +66,17 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
             .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
             .ToListAsync(ct);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct)
+    {
+        // Riot n'écrit pas toujours un identifiant avec la même casse d'une API à l'autre (FiddleSticks, Fiddlesticks).
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid
+                && m.Role == role
+                && EF.Functions.Collate(m.ChampionName, "NOCASE") == championId
+                && EF.Functions.Collate(m.OpponentChampionName, "NOCASE") == opponentId)
+            .OrderByDescending(m => m.GameEndAt)
+            .ToListAsync(ct);
+    }
 }

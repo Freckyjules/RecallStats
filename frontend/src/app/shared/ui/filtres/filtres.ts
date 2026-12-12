@@ -16,8 +16,8 @@ export interface OptionFiltre<T> {
 export class Filtres<T> {
   /** Les options proposées, dans l'ordre d'affichage. */
   readonly options = input.required<OptionFiltre<T>[]>();
-  /** L'option active. */
-  readonly valeur = input.required<T>();
+  /** L'option active, `null` si rien n'est encore choisi. */
+  readonly valeur = input.required<T | null>();
   /** Nom du groupe, lu par les lecteurs d'écran (ex. « Période »). */
   readonly nom = input.required<string>();
 

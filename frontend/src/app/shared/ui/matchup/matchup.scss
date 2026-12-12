@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  text-align: center;
+}
+
+.portraits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.vs {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+h1 {
+  font-size: 28px;
+}
+
+.libelle-section {
+  margin: 4px 0 0;
+}
+
+.historique {
+  margin: 12px 0 0;
+  font-size: 15px;
+}

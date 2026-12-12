@@ -3,23 +3,40 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { switchMap } from 'rxjs';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
+import { Matchup } from '../../../../shared/ui/matchup/matchup';
 import { Portrait } from '../../../../shared/ui/portrait/portrait';
+import { ChoixAdversaire, ChoixAdversaireFait } from '../../components/choix-adversaire/choix-adversaire';
+import { AdversaireApi } from '../../services/adversaire';
 
-/** Écran « Partie en cours » : champion joué, ou raison pour laquelle aucun matchup n'est affiché. */
+/** Écran « Partie en cours » : matchup contre l'adversaire de lane, ou raison pour laquelle aucun matchup n'est affiché. */
 @Component({
   selector: 'app-partie-page',
-  imports: [Portrait],
+  imports: [ChoixAdversaire, Matchup, Portrait],
   templateUrl: './partie-page.html',
   styleUrl: './partie-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PartiePage {
   private readonly http = inject(HttpClient);
-  private readonly synchro = inject(SynchroParties);
+  private readonly adversaire = inject(AdversaireApi);
+  protected readonly synchro = inject(SynchroParties);
   protected readonly suivi = inject(SuiviPartie);
 
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
+  /** Le joueur corrige un adversaire déjà désigné. */
+  protected readonly correction = signal(false);
+
+  protected choisirAdversaire(choix: ChoixAdversaireFait): void {
+    this.erreur.set(null);
+    this.adversaire.choisir(choix.championId, choix.role).subscribe({
+      next: (partie) => {
+        this.suivi.remplacer(partie);
+        this.correction.set(false);
+      },
+      error: () => this.erreur.set("L'adversaire n'a pas pu être changé."),
+    });
+  }
 
   /** Suit le compte qui joue, sur le serveur du compte suivi jusque-là : le jeu n'annonce pas le serveur. */
   protected suivreCompte(riotId: string): void {

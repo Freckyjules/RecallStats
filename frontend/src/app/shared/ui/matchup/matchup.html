@@ -1,0 +1,8 @@
+<div class="portraits">
+  <app-portrait [nom]="matchup().champion.name" [source]="matchup().champion.imageUrl" />
+  <span class="vs" aria-hidden="true">VS</span>
+  <app-portrait [nom]="matchup().opponent.name" [source]="matchup().opponent.imageUrl" [adverse]="true" />
+</div>
+<h1>{{ matchup().champion.name }} vs {{ matchup().opponent.name }}</h1>
+<p class="libelle-section">{{ matchup().roleLabel }}</p>
+<p class="historique num">{{ historique() }}</p>

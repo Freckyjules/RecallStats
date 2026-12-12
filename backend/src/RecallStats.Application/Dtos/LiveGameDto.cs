@@ -8,6 +8,9 @@ public class LiveGameDto
     private LiveGameStatus _status;
     private ChampionDto? _champion;
     private string? _otherRiotId;
+    private MatchupDto? _matchup;
+    private List<ChampionDto> _enemies;
+    private bool _needsRole;
     private NotePromptDto? _notePrompt;
 
     /// <summary>Situation, qui décide de l'écran affiché.</summary>
@@ -22,6 +25,27 @@ public class LiveGameDto
     {
         get { return _champion; }
         set { _champion = value; }
+    }
+
+    /// <summary>Matchup contre l'adversaire de lane ; <c>null</c> tant que l'adversaire ou le rôle est inconnu.</summary>
+    public MatchupDto? Matchup
+    {
+        get { return _matchup; }
+        set { _matchup = value; }
+    }
+
+    /// <summary>Champions ennemis, parmi lesquels choisir ou corriger son adversaire ; sans aucun Riot ID.</summary>
+    public List<ChampionDto> Enemies
+    {
+        get { return _enemies; }
+        set { _enemies = value; }
+    }
+
+    /// <summary>Indique que le jeu ne donne pas le rôle : le joueur doit le choisir avec son adversaire.</summary>
+    public bool NeedsRole
+    {
+        get { return _needsRole; }
+        set { _needsRole = value; }
     }
 
     /// <summary>Riot ID qui joue la partie, quand ce n'est pas le compte suivi.</summary>
@@ -44,6 +68,9 @@ public class LiveGameDto
         _status = LiveGameStatus.Waiting;
         _champion = null;
         _otherRiotId = null;
+        _matchup = null;
+        _enemies = new List<ChampionDto>();
+        _needsRole = false;
         _notePrompt = null;
     }
 }

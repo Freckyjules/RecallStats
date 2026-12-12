@@ -246,6 +246,12 @@ public class PlayerStatsSteps
             return;
         }
 
+        if (_context.HasLive && _context.LastLive.Matchup is not null)
+        {
+            Assert.Equal(text, MatchupSteps.HistoryText(_context.LastLive.Matchup));
+            return;
+        }
+
         PlayerStatsDto stats = await _context.CurrentStatsAsync();
         int hours = (int)(_context.Time.GetUtcNow() - stats.UpdatedAt).TotalHours;
 

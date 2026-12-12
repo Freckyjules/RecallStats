@@ -46,6 +46,7 @@ public class LiveGameSteps
     {
         _context.Riot.AddPlayer(riotId, "EUW");
         _context.Live.Game = LiveGames.Start(riotId, mode, champion);
+        LiveGames.AddEnemies(_context.Live.Game);
         await _context.LoadLiveAsync();
     }
 
