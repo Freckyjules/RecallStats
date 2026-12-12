@@ -59,3 +59,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0011](0011-hebergement-de-l-api-sur-le-raspberry-pi.md) | Hébergement de l'API sur le Raspberry Pi | Acceptée |
 | [0012](0012-releve-automatique-du-rang-des-joueurs-suivis.md) | Relevé automatique du rang des joueurs suivis | Acceptée |
 | [0013](0013-distribution-de-l-application-pc.md) | Distribution de l'application PC par les releases GitHub | Acceptée |
+| [0014](0014-compte-affiche-choisi-par-chaque-appareil.md) | Compte affiché choisi par chaque appareil | Acceptée |

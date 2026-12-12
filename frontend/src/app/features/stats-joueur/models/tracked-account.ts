@@ -1,4 +1,4 @@
-/** Compte suivi, tel que renvoyé par l'API (`GET /api/tracked-account`). */
+/** Joueur suivi, tel que renvoyé par l'API (`GET /api/tracked-account`). */
 export interface TrackedAccount {
   riotId: string;
   gameName: string;

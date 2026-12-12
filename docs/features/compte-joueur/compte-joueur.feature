@@ -76,6 +76,23 @@ Fonctionnalité: Compte suivi
       Alors le message "Aucun joueur trouvé avec ce Riot ID sur ce serveur" est affiché
       Et le compte suivi est toujours "Zephyr#EUW" sur le serveur "EUW"
 
+  Règle: Chaque appareil garde son propre compte affiché
+
+    @US-1.6 @smoke
+    Scénario: Garder mon compte quand un ami affiche le sien
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Et que le joueur "Nova#NA1" existe sur le serveur "NA"
+      Quand mon ami déclare le Riot ID "Nova#NA1" sur le serveur "NA" depuis son appareil
+      Alors le compte suivi est toujours "Zephyr#EUW" sur le serveur "EUW"
+      Et le compte suivi sur l'appareil de mon ami est "Nova#NA1"
+
+    @US-1.6
+    Scénario: Proposer les joueurs déjà suivis sur un nouvel appareil
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Quand j'ouvre RecallStats sur un nouvel appareil
+      Alors mon Riot ID m'est demandé
+      Et le seul joueur suivi est "Zephyr#EUW"
+
   Règle: Tout compte déjà déclaré reste dans la liste des joueurs suivis
 
     @US-1.5 @smoke

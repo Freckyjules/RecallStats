@@ -1,5 +1,5 @@
 <h2 class="libelle-section">Joueurs suivis</h2>
-<p class="texte-aide">Leur rang est relevé toutes les 5 minutes, même quand RecallStats est fermé.</p>
+<p class="texte-aide">Leur rang est relevé toutes les 5 minutes, même quand RecallStats est fermé. Clique sur un joueur pour l'afficher sur cet appareil.</p>
 <ul>
   @for (joueur of joueurs(); track joueur.riotId + joueur.region) {
     @let affiche = joueur.riotId === actuel();

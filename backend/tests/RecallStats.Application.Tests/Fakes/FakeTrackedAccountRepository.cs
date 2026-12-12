@@ -3,62 +3,42 @@ using RecallStats.Domain.Repositories;
 
 namespace RecallStats.Application.Tests.Fakes;
 
-/// <summary>Dépôt du compte suivi en mémoire, pour tester les services sans base.</summary>
+/// <summary>Stockage en mémoire des joueurs suivis.</summary>
 public class FakeTrackedAccountRepository : ITrackedAccountRepository
 {
-    private readonly List<TrackedAccount> _others;
-    private TrackedAccount? _account;
+    private readonly List<TrackedAccount> _accounts;
 
-    /// <summary>Compte actuellement stocké, <c>null</c> si aucun.</summary>
-    public TrackedAccount? Account
+    /// <summary>Joueurs suivis, dans l'ordre où ils ont été déclarés.</summary>
+    public List<TrackedAccount> Accounts
     {
-        get { return _account; }
-        set { _account = value; }
+        get { return _accounts; }
     }
 
     /// <summary>Initialise un dépôt vide.</summary>
     public FakeTrackedAccountRepository()
     {
-        _others = new List<TrackedAccount>();
-        _account = null;
+        _accounts = new List<TrackedAccount>();
     }
 
     /// <inheritdoc />
-    public Task<TrackedAccount?> GetAsync(CancellationToken ct) => Task.FromResult(_account);
-
-    /// <inheritdoc />
-    public Task<IReadOnlyList<TrackedAccount>> GetAllAsync(CancellationToken ct)
-    {
-        IReadOnlyList<TrackedAccount> all = _account is null ? _others.ToList() : _others.Append(_account).ToList();
-        return Task.FromResult(all);
-    }
+    public Task<IReadOnlyList<TrackedAccount>> GetAllAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<TrackedAccount>>(_accounts.ToList());
 
     /// <inheritdoc />
     public Task ChangePuuidAsync(string previousPuuid, string newPuuid, CancellationToken ct)
     {
-        foreach (TrackedAccount account in _others.Where(a => a.Puuid == previousPuuid))
+        foreach (TrackedAccount account in _accounts.Where(a => a.Puuid == previousPuuid))
         {
             account.Puuid = newPuuid;
-        }
-
-        if (_account?.Puuid == previousPuuid)
-        {
-            _account.Puuid = newPuuid;
         }
 
         return Task.CompletedTask;
     }
 
     /// <inheritdoc />
-    public Task SetCurrentAsync(TrackedAccount account, CancellationToken ct)
+    public Task SaveAsync(TrackedAccount account, CancellationToken ct)
     {
-        if (_account is not null && _account.Puuid != account.Puuid)
-        {
-            _others.Add(_account);
-        }
-
-        _others.RemoveAll(a => a.Puuid == account.Puuid);
-        _account = account;
+        _accounts.RemoveAll(a => a.Puuid == account.Puuid);
+        _accounts.Add(account);
         return Task.CompletedTask;
     }
 }

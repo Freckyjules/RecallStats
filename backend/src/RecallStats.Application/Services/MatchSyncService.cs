@@ -22,7 +22,7 @@ public class MatchSyncService : IMatchSyncService
     // Recouvrement entre deux demandes, pour une partie commencée avant la première et terminée après.
     private static readonly TimeSpan _relistOverlap = TimeSpan.FromHours(2);
 
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IPlayedMatchRepository _matches;
     private readonly IRiotStatsClient _riot;
     private readonly SeasonMatchIndex _index;
@@ -30,21 +30,21 @@ public class MatchSyncService : IMatchSyncService
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Initialise le service avec ses stockages, l'accès à Riot, la saison et l'horloge.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="matches">Les parties déjà lues.</param>
     /// <param name="riot">La lecture des données de Riot.</param>
     /// <param name="index">La liste partagée des parties de la saison.</param>
     /// <param name="season">La saison en cours.</param>
     /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
     public MatchSyncService(
-        ITrackedAccountRepository trackedAccounts,
+        IRequestedPlayer requestedPlayer,
         IPlayedMatchRepository matches,
         IRiotStatsClient riot,
         SeasonMatchIndex index,
         IOptions<SeasonOptions> season,
         TimeProvider timeProvider)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _matches = matches;
         _riot = riot;
         _index = index;
@@ -55,7 +55,7 @@ public class MatchSyncService : IMatchSyncService
     /// <inheritdoc />
     public async Task<Result<MatchSyncDto>> SyncNextAsync(CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;

@@ -20,6 +20,7 @@ public class ScenarioContextApi : IDisposable
     private readonly FakeRiot _riot;
     private readonly FakeTimeProvider _time;
     private readonly FakePcApplication _live;
+    private readonly FakeDevice _device;
     private RecallStatsApplication _application;
     private HttpClient _client;
     private HttpResponseMessage? _lastResponse;
@@ -121,8 +122,9 @@ public class ScenarioContextApi : IDisposable
         // Départ fin novembre : les historiques des scénarios (décembre 2026) se rejouent en avançant l'horloge.
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 25, 0, 0, 0, TimeSpan.Zero));
         _live = new FakePcApplication();
+        _device = new FakeDevice();
         _application = new RecallStatsApplication(_databasePath, _riot, _time);
-        _client = _application.CreateClient();
+        _client = _device.Connect(_application);
         _lastResponse = null;
         _lastStats = null;
         _lastStatsQuery = string.Empty;
@@ -137,13 +139,17 @@ public class ScenarioContextApi : IDisposable
         _matchupPage = null;
     }
 
+    /// <summary>Ouvre RecallStats sur un autre appareil, qui n'a pas encore de compte.</summary>
+    /// <returns>Le client HTTP de cet appareil.</returns>
+    public HttpClient OpenOtherDevice() => new FakeDevice().Connect(_application);
+
     /// <summary>Arrête l'application puis la relance sur la même base, comme un joueur qui ferme et rouvre l'application.</summary>
     public void Restart()
     {
         _client.Dispose();
         _application.Dispose();
         _application = new RecallStatsApplication(_databasePath, _riot, _time);
-        _client = _application.CreateClient();
+        _client = _device.Connect(_application);
         _lastStats = null;
         _lastHistory = null;
     }

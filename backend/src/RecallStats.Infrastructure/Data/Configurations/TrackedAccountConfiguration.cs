@@ -17,7 +17,6 @@ public class TrackedAccountConfiguration : IEntityTypeConfiguration<TrackedAccou
         builder.Property(a => a.TagLine).IsRequired().HasMaxLength(8);
         builder.Property(a => a.Region).IsRequired().HasMaxLength(8);
         builder.Property(a => a.TrackedAt).IsRequired();
-        builder.Property(a => a.IsCurrent).IsRequired();
         builder.HasIndex(a => a.Puuid).IsUnique();
         builder.Ignore(a => a.RiotId);
     }

@@ -9,17 +9,17 @@ export class CompteSuivi {
   private readonly http = inject(HttpClient);
   private readonly url = '/api/tracked-account';
 
-  /** Compte suivi ; erreur `TrackedAccount.NoneTracked` (404) si aucun compte n'est déclaré. */
+  /** Compte affiché sur cet appareil ; erreur `TrackedAccount.NoneTracked` (404) si l'API ne le suit pas. */
   lire(): Observable<TrackedAccount> {
     return this.http.get<TrackedAccount>(this.url);
   }
 
-  /** Joueurs suivis : tous les comptes déjà déclarés, compte affiché compris. */
+  /** Joueurs suivis : tous les comptes déjà déclarés, communs à tous les appareils. */
   tous(): Observable<TrackedAccount[]> {
     return this.http.get<TrackedAccount[]>(`${this.url}/all`);
   }
 
-  /** Déclare le compte suivi ; le compte précédent reste en place si la demande est refusée. */
+  /** Vérifie un compte chez Riot et l'ajoute aux joueurs suivis. */
   declarer(demande: TrackAccountRequest): Observable<TrackedAccount> {
     return this.http.put<TrackedAccount>(this.url, demande);
   }

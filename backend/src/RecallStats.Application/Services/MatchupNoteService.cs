@@ -16,7 +16,7 @@ public class MatchupNoteService : IMatchupNoteService
 {
     private const int RecentGamesCount = 10;
 
-    private readonly ITrackedAccountRepository _trackedAccounts;
+    private readonly IRequestedPlayer _requestedPlayer;
     private readonly IMatchupNoteRepository _notes;
     private readonly IPlayedMatchRepository _matches;
     private readonly IChampionCatalog _champions;
@@ -24,21 +24,21 @@ public class MatchupNoteService : IMatchupNoteService
     private readonly TimeProvider _timeProvider;
 
     /// <summary>Initialise le service avec ses stockages, les champions, la partie terminée et l'horloge.</summary>
-    /// <param name="trackedAccounts">Le stockage du compte suivi.</param>
+    /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="notes">Les notes.</param>
     /// <param name="matches">Les parties déjà lues.</param>
     /// <param name="champions">La liste des champions.</param>
     /// <param name="tracker">La mémoire de la partie terminée, dont la proposition disparaît une fois la note écrite.</param>
     /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
     public MatchupNoteService(
-        ITrackedAccountRepository trackedAccounts,
+        IRequestedPlayer requestedPlayer,
         IMatchupNoteRepository notes,
         IPlayedMatchRepository matches,
         IChampionCatalog champions,
         LiveGameTracker tracker,
         TimeProvider timeProvider)
     {
-        _trackedAccounts = trackedAccounts;
+        _requestedPlayer = requestedPlayer;
         _notes = notes;
         _matches = matches;
         _champions = champions;
@@ -49,7 +49,7 @@ public class MatchupNoteService : IMatchupNoteService
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<MatchupNoteDto>>> GetAsync(MatchupQueryDto query, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -62,7 +62,7 @@ public class MatchupNoteService : IMatchupNoteService
     /// <inheritdoc />
     public async Task<Result<MatchupNoteDto>> AddForMatchAsync(AddMatchNoteRequestDto request, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -108,7 +108,7 @@ public class MatchupNoteService : IMatchupNoteService
         // Seule une note sur la partie qui vient de se terminer clôt la proposition.
         if (_tracker.Ended(account.Puuid) is TrackedLiveGame ended && match.GameEndAt > ended.StartedAt)
         {
-            _tracker.DismissEnded();
+            _tracker.DismissEnded(account.Puuid);
         }
 
         return NoteTexts.ToDto(note, _timeProvider);
@@ -117,7 +117,7 @@ public class MatchupNoteService : IMatchupNoteService
     /// <inheritdoc />
     public async Task<Result<MatchupNoteDto>> AddFreeAsync(AddFreeNoteRequestDto request, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -188,7 +188,7 @@ public class MatchupNoteService : IMatchupNoteService
     /// <inheritdoc />
     public async Task<Result<IReadOnlyList<RecentGameDto>>> GetRecentGamesAsync(CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
@@ -211,7 +211,7 @@ public class MatchupNoteService : IMatchupNoteService
 
     private async Task<Result<MatchupNote>> FindAsync(int id, CancellationToken ct)
     {
-        TrackedAccount? account = await _trackedAccounts.GetAsync(ct);
+        TrackedAccount? account = await _requestedPlayer.GetAsync(ct);
         if (account is null)
         {
             return TrackedAccountErrors.NoneTracked;
