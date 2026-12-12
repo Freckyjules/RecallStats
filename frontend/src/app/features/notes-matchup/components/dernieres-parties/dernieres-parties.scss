@@ -1,0 +1,47 @@
+:host {
+  display: block;
+  max-width: 880px;
+  margin: 16px auto 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.partie {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.description {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.resultat {
+  width: 64px;
+  text-align: right;
+}
+
+.victoire {
+  color: var(--color-win);
+}
+
+.defaite {
+  color: var(--color-loss);
+}
+
+.partie .bouton-secondaire {
+  width: 148px;
+  height: 36px;
+  padding: 0;
+}
+
+.note {
+  margin: 4px 0 16px;
+}

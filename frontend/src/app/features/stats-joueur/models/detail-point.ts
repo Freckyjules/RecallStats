@@ -1,11 +1,5 @@
 import { RankPoint } from './rank-history';
 
-/** Date ISO (AAAA-MM-JJ) écrite à la française (JJ/MM/AAAA). */
-export function dateFrancaise(date: string): string {
-  const [annee, mois, jour] = date.split('-');
-  return `${jour}/${mois}/${annee}`;
-}
-
 /** Rang et LP d'un point : « Or II 63 LP ». */
 export function rangDuPoint(point: RankPoint): string {
   return `${point.rankLabel} ${point.leaguePoints} LP`;

@@ -47,6 +47,12 @@ export class SynchroParties {
     });
   }
 
+  /** Le compte suivi a changé : on oublie l'avancement de l'ancien, et les écrans se rechargent. */
+  relancer(): void {
+    this.avancement.set(null);
+    this.demarrer();
+  }
+
   /** Arrête la lecture. */
   arreter(): void {
     clearTimeout(this.minuterie);

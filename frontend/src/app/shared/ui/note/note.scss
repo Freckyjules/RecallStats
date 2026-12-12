@@ -1,0 +1,35 @@
+// Charte : fond surface 2, pastille défaite, victoire, ou accent 2 pour une note libre.
+article {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  text-align: left;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+
+  &.victoire {
+    background: var(--color-win);
+  }
+
+  &.defaite {
+    background: var(--color-loss);
+  }
+}
+
+p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

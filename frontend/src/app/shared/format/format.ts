@@ -20,3 +20,9 @@ export function ilYA(moment: Date, maintenant: Date): string {
   }
   return `il y a ${Math.floor(heures / 24)} j`;
 }
+
+/** Date ISO (AAAA-MM-JJ) écrite à la française (JJ/MM/AAAA). */
+export function dateFrancaise(date: string): string {
+  const [annee, mois, jour] = date.split('-');
+  return `${jour}/${mois}/${annee}`;
+}

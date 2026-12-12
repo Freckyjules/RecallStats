@@ -62,7 +62,7 @@ export class ComptePage implements OnInit {
         this.afficherCompte(compte);
 
         // Nouveau compte : ses parties se lisent tout de suite, sans attendre la prochaine vérification.
-        this.synchro.demarrer();
+        this.synchro.relancer();
       },
       error: (e) => {
         this.enCours.set(false);

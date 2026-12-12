@@ -49,7 +49,7 @@ export class PartiePage {
         next: () => {
           this.enCours.set(false);
           this.suivi.demarrer();
-          this.synchro.demarrer();
+          this.synchro.relancer();
         },
         error: () => {
           this.enCours.set(false);

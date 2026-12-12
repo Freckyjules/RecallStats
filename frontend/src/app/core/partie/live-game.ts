@@ -22,10 +22,24 @@ export interface LiveMatchup {
 /** Situation du compte suivi dans le jeu. */
 export type LiveGameStatus = 'Waiting' | 'InGame' | 'UnsupportedMode' | 'OtherAccount';
 
+/** Partie terminée, telle que publiée par Riot. */
+export interface FinishedGame {
+  matchId: string;
+  date: string;
+  queueLabel: string;
+  champion: Champion;
+  opponent: Champion;
+  role: LaneRole;
+  roleLabel: string;
+  win: boolean;
+}
+
 /** Partie qui vient de se terminer, sur laquelle écrire une note. */
 export interface NotePrompt {
   champion: Champion;
   gameStartedAt: string;
+  /** Absente pendant la minute environ que Riot met à publier la partie. */
+  game: FinishedGame | null;
 }
 
 /** Partie en cours (`GET /api/live-game`). */

@@ -1,4 +1,5 @@
-import { dateFrancaise, ecartDuPoint, rangDuPoint, resultatDuPoint } from './detail-point';
+import { dateFrancaise } from '../../../shared/format/format';
+import { ecartDuPoint, rangDuPoint, resultatDuPoint } from './detail-point';
 import { RankPoint } from './rank-history';
 
 const POINT: RankPoint = {
