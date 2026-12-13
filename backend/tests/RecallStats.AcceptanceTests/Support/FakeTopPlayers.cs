@@ -1,0 +1,124 @@
+using RecallStats.Application.Common;
+using RecallStats.Application.Dtos;
+using RecallStats.Application.Interfaces;
+using RecallStats.Domain.Enums;
+
+namespace RecallStats.AcceptanceTests.Support;
+
+/// <summary>Faux Riot des meilleurs joueurs : leur rang, leurs champions de prédilection et leurs parties.</summary>
+public class FakeTopPlayers : IRiotTopPlayerClient
+{
+    private static readonly string[] _topTiers = new[] { "MASTER", "GRANDMASTER", "CHALLENGER" };
+
+    private readonly List<(string Puuid, string Region, string Tier, List<int> ChampionKeys)> _players;
+    private readonly List<(string Puuid, RiotMatchDto Match, List<RiotItemEventDto> Events)> _games;
+    private bool _isUnavailable;
+
+    /// <summary>Simule une panne de Riot : tout appel lève une exception.</summary>
+    public bool IsUnavailable
+    {
+        get { return _isUnavailable; }
+        set { _isUnavailable = value; }
+    }
+
+    /// <summary>Initialise un classement vide.</summary>
+    public FakeTopPlayers()
+    {
+        _players = new List<(string Puuid, string Region, string Tier, List<int> ChampionKeys)>();
+        _games = new List<(string Puuid, RiotMatchDto Match, List<RiotItemEventDto> Events)>();
+        _isUnavailable = false;
+    }
+
+    /// <summary>Déclare un joueur classé en Solo/Duo.</summary>
+    /// <param name="region">Son serveur.</param>
+    /// <param name="tier">Son palier au format Riot.</param>
+    /// <param name="championIds">Ses champions les plus joués.</param>
+    /// <returns>L'identifiant du joueur.</returns>
+    public string AddPlayer(string region, string tier, params string[] championIds)
+    {
+        string puuid = $"top-{_players.Count + 1}";
+        _players.Add((puuid, region, tier, championIds.Select(FakeChampionCatalog.KeyOf).ToList()));
+        return puuid;
+    }
+
+    /// <summary>Joue une partie.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="game">La partie et ses achats.</param>
+    /// <param name="patch">Le patch.</param>
+    /// <param name="gameEndAt">Fin de la partie.</param>
+    public void Play(string puuid, ItemGame game, string patch, DateTimeOffset gameEndAt)
+    {
+        RiotMatchDto match = new RiotMatchDto
+        {
+            MatchId = $"TOP_{_games.Count + 1}",
+            Queue = game.Queue,
+            GameEndAt = gameEndAt,
+            Win = game.Win,
+            Role = game.Role,
+            ChampionName = game.Champion,
+            OpponentChampionName = game.Opponent,
+            Patch = patch
+        };
+        _games.Add((puuid, match, game.Events));
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotTopPlayerDto>> GetTopPlayersAsync(string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<RiotTopPlayerDto> players = _players
+            .Where(p => p.Region == region && _topTiers.Contains(p.Tier))
+            .Select(p => new RiotTopPlayerDto { Puuid = p.Puuid, LeaguePoints = 500 })
+            .ToList();
+        return Task.FromResult(players);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotChampionMasteryDto>> GetMostPlayedChampionsAsync(string puuid, string region, int count, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<RiotChampionMasteryDto> champions = _players
+            .Single(p => p.Puuid == puuid).ChampionKeys
+            .Take(count)
+            .Select(key => new RiotChampionMasteryDto { ChampionKey = key, LastPlayedAt = DateTimeOffset.MaxValue })
+            .ToList();
+        return Task.FromResult(champions);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> GetMatchIdsAsync(string puuid, string region, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<string> ids = _games
+            .Where(g => g.Puuid == puuid && g.Match.Queue == queue && g.Match.GameEndAt >= from && g.Match.GameEndAt < to)
+            .OrderByDescending(g => g.Match.GameEndAt)
+            .Select(g => g.Match.MatchId)
+            .ToList();
+        return Task.FromResult(ids);
+    }
+
+    /// <inheritdoc />
+    public Task<RiotMatchDto?> GetMatchAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        return Task.FromResult<RiotMatchDto?>(_games.Single(g => g.Match.MatchId == matchId && g.Puuid == puuid).Match);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        return Task.FromResult<IReadOnlyList<RiotItemEventDto>>(_games.Single(g => g.Match.MatchId == matchId).Events);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotLeagueEntryDto>> GetLeagueEntriesAsync(string puuid, string region, CancellationToken ct) => throw new NotSupportedException();
+
+    private void ThrowIfUnavailable()
+    {
+        if (_isUnavailable)
+        {
+            throw new ExternalServiceUnavailableException("Riot", "Panne simulée.");
+        }
+    }
+}

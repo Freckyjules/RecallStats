@@ -9,7 +9,12 @@ public class FakeChampionCatalog : IChampionCatalog
     private static readonly IReadOnlyList<ChampionDto> _champions = new List<string>
     {
         "Ahri", "Caitlyn", "Garen", "Jinx", "LeeSin", "Leona", "Lux", "Zed"
-    }.Select(id => new ChampionDto { Id = id, Name = id == "LeeSin" ? "Lee Sin" : id }).ToList();
+    }.Select((id, index) => new ChampionDto { Id = id, Key = index + 1, Name = id == "LeeSin" ? "Lee Sin" : id }).ToList();
+
+    /// <summary>Numéro d'un champion connu.</summary>
+    /// <param name="championId">Le champion.</param>
+    /// <returns>Son numéro.</returns>
+    public static int KeyOf(string championId) => _champions.Single(c => c.Id == championId).Key;
 
     /// <inheritdoc />
     public Task<IReadOnlyList<ChampionDto>> GetAllAsync(CancellationToken ct) => Task.FromResult(_champions);
