@@ -80,6 +80,18 @@ li {
   white-space: nowrap;
 }
 
+.victoires {
+  font-size: 12px;
+
+  &.peu-fiable {
+    color: var(--color-text-muted);
+  }
+}
+
+.legende {
+  margin-top: 12px;
+}
+
 .places {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
