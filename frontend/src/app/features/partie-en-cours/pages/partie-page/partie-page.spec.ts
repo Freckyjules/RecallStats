@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CompteAffiche } from '../../../../core/compte/compte-affiche';
 import { LiveGame } from '../../../../core/partie/live-game';
+import { ObjetsMeilleursJoueurs } from '../../../../core/objets/objets-meilleurs-joueurs';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { PartiePage } from './partie-page';
@@ -29,6 +30,7 @@ describe('PartiePage', () => {
   afterEach(() => {
     TestBed.inject(SuiviPartie).arreter();
     TestBed.inject(SynchroParties).arreter();
+    TestBed.inject(ObjetsMeilleursJoueurs).suivre(null);
     localStorage.clear();
   });
 
@@ -69,6 +71,23 @@ describe('PartiePage', () => {
 
     expect(element().textContent).toContain('Ahri vs Garen');
     expect(element().textContent).toContain('Premier matchup contre Garen');
+  });
+
+  it('cherche les objets des meilleurs joueurs sur le matchup de la partie, une seule fois par matchup', async () => {
+    const champion = (id: string) => ({ id, name: id, imageUrl: '' });
+    const items = { games: 0, builds: [], fourth: [], fifth: [], boots: [] };
+    const matchup = { champion: champion('Ahri'), opponent: champion('Zed'), role: 'Mid' as const, roleLabel: 'Mid', games: 0, wins: 0, winRate: 0, items };
+    const partie: LiveGame = { ...ATTENTE, status: 'InGame', champion: champion('Ahri'), matchup, enemies: [champion('Zed')] };
+    await afficher(partie);
+
+    [...element().querySelectorAll('button')].find((b) => b.textContent?.includes('Meilleurs joueurs'))!.click();
+    const envoi = http.expectOne('/api/top-player-items/search');
+    expect(envoi.request.body).toEqual({ championId: 'Ahri', opponentId: 'Zed', role: 'Mid' });
+    envoi.flush({ items: { ...items, games: 5 }, isSearching: true, isPaused: false, playersTotal: 1, playersPending: 0 });
+    await afficher({ ...partie, matchup: { ...matchup } });
+
+    expect(element().textContent).toContain('5 parties trouvées, recherche en cours');
+    http.expectNone('/api/top-player-items/search');
   });
 
   it('demande mon rôle quand le jeu ne le donne pas', async () => {

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
+import { ObjetsMeilleursJoueurs } from '../../../../core/objets/objets-meilleurs-joueurs';
 import { LaneRole, LiveMatchup } from '../../../../core/partie/live-game';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { Matchup } from '../../../../shared/ui/matchup/matchup';
@@ -23,6 +24,7 @@ export class MatchupPage {
   private readonly matchups = inject(MatchupsApi);
   private readonly notesApi = inject(NotesApi);
   protected readonly synchro = inject(SynchroParties);
+  protected readonly meilleurs = inject(ObjetsMeilleursJoueurs);
   protected readonly editeur = viewChild(EditeurNote);
 
   /** Champion du joueur, donné par l'adresse. */
@@ -45,6 +47,11 @@ export class MatchupPage {
       this.synchro.version();
       untracked(() => this.charger());
     });
+    effect(() => {
+      const ref = this.ref();
+      untracked(() => this.meilleurs.suivre(ref));
+    });
+    inject(DestroyRef).onDestroy(() => this.meilleurs.suivre(null));
   }
 
   protected chargerNotes(): void {
