@@ -21,6 +21,12 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Notes personnelles de matchup.</summary>
     public DbSet<MatchupNote> MatchupNotes => Set<MatchupNote>();
 
+    /// <summary>Joueurs Master et plus, avec leurs champions de prédilection.</summary>
+    public DbSet<TopPlayer> TopPlayers => Set<TopPlayer>();
+
+    /// <summary>Parties des meilleurs joueurs.</summary>
+    public DbSet<TopPlayerMatch> TopPlayerMatches => Set<TopPlayerMatch>();
+
     /// <summary>Initialise le contexte avec ses options (chaîne de connexion, fournisseur).</summary>
     /// <param name="options">Les options du contexte.</param>
     public RecallStatsDbContext(DbContextOptions<RecallStatsDbContext> options)

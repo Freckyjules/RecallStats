@@ -124,6 +124,11 @@ public class TrackedAccountSteps
             displayed.Add((await _context.ReadLastAsync<ProblemDetails>()).Detail);
         }
 
+        if (_context.TopItems is { IsPaused: true })
+        {
+            displayed.Add(TopPlayerItemsSteps.PausedMessage);
+        }
+
         if (_context.LastHistory is { Points.Count: < 2 })
         {
             displayed.Add(RankHistorySteps.NotEnoughPointsMessage);

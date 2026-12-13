@@ -4,6 +4,7 @@ namespace RecallStats.Infrastructure.DataDragon;
 public class DataDragonChampionResponse
 {
     private string _id;
+    private string _key;
     private string _name;
 
     /// <summary>Identifiant (ex. <c>MonkeyKing</c>).</summary>
@@ -11,6 +12,13 @@ public class DataDragonChampionResponse
     {
         get { return _id; }
         set { _id = value; }
+    }
+
+    /// <summary>Numéro Riot, écrit en texte (ex. <c>62</c>).</summary>
+    public string Key
+    {
+        get { return _key; }
+        set { _key = value; }
     }
 
     /// <summary>Nom en français (ex. « Wukong »).</summary>
@@ -24,6 +32,7 @@ public class DataDragonChampionResponse
     public DataDragonChampionResponse()
     {
         _id = string.Empty;
+        _key = string.Empty;
         _name = string.Empty;
     }
 }

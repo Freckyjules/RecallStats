@@ -9,8 +9,13 @@
   </section>
 
   @if (m.items; as objets) {
-    <section class="carte" aria-label="Mes objets">
-      <app-objets-matchup [objets]="objets" [avancement]="synchro.texteObjets()" />
+    <section class="carte" aria-label="Objets">
+      <app-objets-matchup
+        [objets]="objets"
+        [avancement]="synchro.texteObjets()"
+        [meilleurs]="meilleurs.affiche()"
+        (choisirMeilleurs)="meilleurs.choisir($event)"
+      />
     </section>
   }
 

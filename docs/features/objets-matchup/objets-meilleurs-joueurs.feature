@@ -1,0 +1,130 @@
+# language: fr
+Fonctionnalité: Objets des meilleurs joueurs par matchup
+  Pour apprendre ce qui marche quand je connais mal un matchup,
+  je compare mes objets à ceux des meilleurs joueurs de mon champion,
+  avec le même affichage que pour les miens.
+
+  Contexte:
+    Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+    Et que le patch en cours est "16.24"
+
+  Règle: Je choisis entre mes objets et ceux des meilleurs joueurs
+
+    @US-5.2
+    Scénario: Voir mes objets par défaut
+      Étant donné que je n'ai jamais choisi quels objets afficher
+      Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
+      Alors les objets affichés sont ceux de "Mes objets"
+
+    @US-5.2 @smoke
+    Scénario: Voir les objets des meilleurs joueurs
+      Étant donné que les spécialistes de "Ahri" l'ont jouée contre "Zed" en "Mid" avec ces premiers objets :
+        | parties | victoires | 1er objet   | 2e objet          | 3e objet          |
+        | 6       | 3         | Malfaisance | Flamme-ombre      | Coiffe de Rabadon |
+        | 4       | 3         | Malfaisance | Sablier de Zhonya | Coiffe de Rabadon |
+      Et que le matchup "Ahri vs Zed" en "Mid" est ouvert
+      Quand je choisis "Meilleurs joueurs"
+      Alors les enchaînements affichés sont :
+        | enchaînement                                        | parties | victoires |
+        | Malfaisance > Flamme-ombre > Coiffe de Rabadon      | 60,0 %  | 50,0 %    |
+        | Malfaisance > Sablier de Zhonya > Coiffe de Rabadon | 40,0 %  | 75,0 %    |
+
+    @US-5.2
+    Scénario: Retrouver mon choix sur un autre matchup
+      Étant donné que j'ai choisi "Meilleurs joueurs" sur le matchup "Ahri vs Zed"
+      Quand j'ouvre le matchup "Ahri vs Garen" en "Mid"
+      Alors les objets affichés sont ceux de "Meilleurs joueurs"
+
+    @US-5.2
+    Scénario: Changer de choix pendant la partie
+      Étant donné que l'écran "Partie en cours" affiche le matchup "Ahri vs Zed" en "Mid"
+      Quand je choisis "Meilleurs joueurs"
+      Alors les objets affichés sont ceux de "Meilleurs joueurs" contre "Zed"
+
+  Règle: Les parties sont cherchées quand je demande le matchup, et les objets se mettent à jour en direct
+
+    @US-5.2 @smoke
+    Scénario: Voir les objets se remplir pendant la recherche
+      Étant donné que les spécialistes de "Ahri" l'ont jouée 12 fois contre "Zed" en "Mid"
+      Et que les objets des meilleurs joueurs sont affichés sur "Ahri vs Zed" en "Mid"
+      Quand 5 de ces parties ont été trouvées
+      Alors les objets sont calculés sur 5 parties
+      Et le compteur "5 parties trouvées, recherche en cours" est affiché
+
+    @US-5.2
+    Scénario: Savoir que la recherche est terminée
+      Étant donné que les spécialistes de "Ahri" l'ont jouée 12 fois contre "Zed" en "Mid"
+      Et que les objets des meilleurs joueurs sont affichés sur "Ahri vs Zed" en "Mid"
+      Quand toutes les parties des spécialistes ont été lues
+      Alors les objets sont calculés sur 12 parties
+      Et le compteur "12 parties trouvées" est affiché
+
+    @US-5.2
+    Scénario: Arrêter la recherche à 100 parties
+      Étant donné que les spécialistes de "Ahri" l'ont jouée 105 fois contre "Zed" en "Mid"
+      Et que les objets des meilleurs joueurs sont affichés sur "Ahri vs Zed" en "Mid"
+      Quand la recherche va au bout
+      Alors les objets sont calculés sur 100 parties
+      Et le compteur "100 parties trouvées" est affiché
+
+    @US-5.2
+    Scénario: Reprendre une recherche interrompue
+      Étant donné que 5 parties des meilleurs joueurs ont été trouvées sur "Ahri vs Zed" en "Mid"
+      Et que j'ai quitté le matchup avant la fin de la recherche
+      Quand je rouvre les objets des meilleurs joueurs sur "Ahri vs Zed" en "Mid"
+      Alors les objets sont aussitôt calculés sur 5 parties
+      Et la recherche continue
+
+    @US-5.2
+    Scénario: Garder les parties trouvées quand Riot ne répond plus
+      Étant donné que 5 parties des meilleurs joueurs ont été trouvées sur "Ahri vs Zed" en "Mid"
+      Quand le service Riot devient indisponible
+      Alors les objets restent calculés sur 5 parties
+      Et le message "Recherche en pause, le service Riot ne répond pas" est affiché
+
+  Règle: Seuls les spécialistes du champion classés Master ou plus comptent
+
+    @US-5.2
+    Plan du scénario: Retenir un spécialiste selon son rang
+      Étant donné qu'un joueur "<rang>" du serveur "<serveur>" a "Ahri" parmi ses 3 champions les plus joués
+      Quand il joue une partie "Solo/Duo" avec "Ahri" contre "Zed" en "Mid"
+      Alors cette partie <résultat> dans les objets des meilleurs joueurs
+
+      Exemples:
+        | rang        | serveur | résultat      |
+        | Challenger  | EUW     | compte        |
+        | Grandmaster | KR      | compte        |
+        | Master      | EUW     | compte        |
+        | Diamant I   | EUW     | ne compte pas |
+
+    @US-5.2
+    Scénario: Ignorer un très bon joueur qui joue rarement le champion
+      Étant donné qu'un joueur "Challenger" du serveur "KR" n'a pas "Ahri" parmi ses 3 champions les plus joués
+      Quand il joue une partie "Solo/Duo" avec "Ahri" contre "Zed" en "Mid"
+      Alors cette partie ne compte pas dans les objets des meilleurs joueurs
+
+  Règle: Seules comptent les parties Solo/Duo du matchup exact, sur les 3 derniers patchs
+
+    @US-5.2
+    Plan du scénario: Ignorer une partie qui n'est pas celle du matchup demandé
+      Étant donné qu'un spécialiste de "Ahri" a joué "Ahri" contre "<adversaire>" en "<rôle>" en file "<file>"
+      Quand j'ouvre les objets des meilleurs joueurs sur "Ahri vs Zed" en "Mid"
+      Alors le texte "Aucune partie des meilleurs joueurs sur ce matchup" est affiché
+
+      Exemples:
+        | adversaire | rôle | file     |
+        | Garen      | Mid  | Solo/Duo |
+        | Zed        | Top  | Solo/Duo |
+        | Zed        | Mid  | Flex     |
+
+    @US-5.2
+    Plan du scénario: Ne garder que les 3 derniers patchs
+      Étant donné qu'un spécialiste de "Ahri" a joué "Ahri" contre "Zed" en "Mid" sur le patch "<patch>"
+      Quand j'ouvre les objets des meilleurs joueurs sur "Ahri vs Zed" en "Mid"
+      Alors cette partie <résultat> dans les objets des meilleurs joueurs
+
+      Exemples:
+        | patch | résultat      |
+        | 16.24 | compte        |
+        | 16.22 | compte        |
+        | 16.21 | ne compte pas |

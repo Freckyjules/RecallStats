@@ -224,6 +224,106 @@ namespace RecallStats.Infrastructure.Data.Migrations
                     b.ToTable("RankedQueueStats", (string)null);
                 });
 
+            modelBuilder.Entity("RecallStats.Domain.Entities.TopPlayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LeaguePoints")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ListedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Puuid")
+                        .IsRequired()
+                        .HasMaxLength(78)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("SpecialtyKeys")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SurveyedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Region", "Puuid")
+                        .IsUnique();
+
+                    b.HasIndex("Region", "SurveyedAt");
+
+                    b.ToTable("TopPlayers", (string)null);
+                });
+
+            modelBuilder.Entity("RecallStats.Domain.Entities.TopPlayerMatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChampionName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<bool>("IsRemake")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MatchId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OpponentChampionName")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<string>("Patch")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("PurchasedItems")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Puuid")
+                        .IsRequired()
+                        .HasMaxLength(78)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Win")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Puuid", "MatchId")
+                        .IsUnique();
+
+                    b.HasIndex("ChampionName", "OpponentChampionName", "Role");
+
+                    b.ToTable("TopPlayerMatches", (string)null);
+                });
+
             modelBuilder.Entity("RecallStats.Domain.Entities.TrackedAccount", b =>
                 {
                     b.Property<int>("Id")
