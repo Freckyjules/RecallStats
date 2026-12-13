@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { formaterPourcentage } from '../../format/format';
 import { Filtres, OptionFiltre } from '../filtres/filtres';
@@ -13,6 +14,9 @@ export interface ObjetAffiche {
 interface Frequence {
   pickRate: number;
   winRate: number;
+  games: number;
+  /** Assez de parties pour se fier au pourcentage de victoires. */
+  isReliable: boolean;
 }
 
 /** Choix affiché à une place du build. */
@@ -40,7 +44,7 @@ export interface MeilleursAffiches {
 /** Objets les plus joués sur un matchup, par le joueur ou par les meilleurs : enchaînements des trois premiers, puis les trois meilleurs choix pour la suite et les chaussures. */
 @Component({
   selector: 'app-objets-matchup',
-  imports: [Filtres, Portrait],
+  imports: [Filtres, NgTemplateOutlet, Portrait],
   templateUrl: './objets-matchup.html',
   styleUrl: './objets-matchup.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,9 +68,15 @@ export class ObjetsMatchup {
   protected readonly affiches = computed(() => this.meilleurs()?.objets ?? this.objets());
   protected readonly resume = computed(() => {
     const parties = this.objets().games;
-    return this.meilleurs()?.compteur ?? (parties > 0 ? `Sur ${parties} ${parties > 1 ? 'parties' : 'partie'}` : '');
+    return this.meilleurs()?.compteur ?? (parties > 0 ? `Sur ${this.parties(parties)}` : '');
   });
   protected readonly texteAvancement = computed(() => this.meilleurs()?.avancement ?? this.avancement());
+
+  /** Au moins un pourcentage de victoires est grisé : il faut dire pourquoi. */
+  protected readonly aDuGris = computed(() => {
+    const { builds, fourth, fifth, boots } = this.affiches();
+    return [...builds, ...fourth, ...fifth, ...boots].some((choix) => !choix.isReliable);
+  });
 
   protected readonly places = computed(() =>
     [
@@ -77,4 +87,8 @@ export class ObjetsMatchup {
   );
 
   protected readonly pourcentage = formaterPourcentage;
+
+  protected parties(nombre: number): string {
+    return `${nombre.toLocaleString('fr-FR')} ${nombre > 1 ? 'parties' : 'partie'}`;
+  }
 }

@@ -27,11 +27,21 @@ public class RiotTopPlayerClient : RiotStatsClient, IRiotTopPlayerClient
             using HttpResponseMessage response = await SendAsync(uri, ct);
             EnsureAvailable(response);
             RiotTopLeagueResponse page = await response.Content.ReadFromJsonAsync<RiotTopLeagueResponse>(ct) ?? new RiotTopLeagueResponse();
-            players.AddRange(page.Entries.Select(e => new RiotTopPlayerDto { Puuid = e.Puuid, LeaguePoints = e.LeaguePoints }));
+            players.AddRange(page.Entries.Select(ToDto));
         }
 
         // Un joueur promu entre deux appels apparaît dans deux paliers.
         return players.DistinctBy(p => p.Puuid).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RiotTopPlayerDto>> GetDiamondPlayersAsync(string region, int page, CancellationToken ct)
+    {
+        Uri uri = new Uri(RiotRouting.PlatformHost(region), $"/lol/league/v4/entries/RANKED_SOLO_5x5/DIAMOND/I?page={page}");
+        using HttpResponseMessage response = await SendAsync(uri, ct);
+        EnsureAvailable(response);
+        List<RiotTopLeagueEntryResponse>? entries = await response.Content.ReadFromJsonAsync<List<RiotTopLeagueEntryResponse>>(ct);
+        return (entries ?? new List<RiotTopLeagueEntryResponse>()).Select(ToDto).ToList();
     }
 
     /// <inheritdoc />
@@ -50,4 +60,6 @@ public class RiotTopPlayerClient : RiotStatsClient, IRiotTopPlayerClient
             .Select(c => new RiotChampionMasteryDto { ChampionKey = c.ChampionId, LastPlayedAt = DateTimeOffset.FromUnixTimeMilliseconds(c.LastPlayTime) })
             .ToList();
     }
+
+    private static RiotTopPlayerDto ToDto(RiotTopLeagueEntryResponse entry) => new RiotTopPlayerDto { Puuid = entry.Puuid, LeaguePoints = entry.LeaguePoints };
 }

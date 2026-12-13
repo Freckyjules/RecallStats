@@ -16,6 +16,7 @@ public class TopPlayerSearchServiceTests
 
     private readonly FakeTopPlayerRepository _players;
     private readonly FakeTopPlayerMatchRepository _matches;
+    private readonly FakeTopPlayerSearchRepository _savedSearches;
     private readonly FakeRiotTopPlayerClient _riot;
     private readonly FakeRiotCallBudget _budget;
     private readonly FakeTimeProvider _time;
@@ -27,6 +28,7 @@ public class TopPlayerSearchServiceTests
     {
         _players = new FakeTopPlayerRepository();
         _matches = new FakeTopPlayerMatchRepository();
+        _savedSearches = new FakeTopPlayerSearchRepository();
         _riot = new FakeRiotTopPlayerClient();
         _budget = new FakeRiotCallBudget();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
@@ -120,16 +122,60 @@ public class TopPlayerSearchServiceTests
         Assert.Equal(new[] { "liste:a", "partie:a1", "liste:b", "partie:b1", "partie:b2", "partie:b3", "partie:a2" }, _riot.Calls);
     }
 
-    /// <summary>Quand un matchup a assez de parties, la recherche s'arrête et laisse les appels aux autres.</summary>
+    /// <summary>La recherche lit tout ce qui existe, sans s'arrêter à un nombre de parties.</summary>
     [Fact]
-    public async Task SearchNextAsync_ShouldStop_WhenEnoughGamesAreFound()
+    public async Task SearchNextAsync_ShouldReadEveryGame()
     {
-        AddPlayer("a", Enumerable.Range(0, TopPlayerRules.EnoughGames + 5).Select(i => Match($"{i}", "Zed")).ToArray());
+        AddPlayer("a", Enumerable.Range(0, 250).Select(i => Match($"{i}", "Zed")).ToArray());
 
         await SearchAllAsync();
 
-        Assert.Equal(TopPlayerRules.EnoughGames, _matches.Matches.Count);
-        Assert.All(_matches.Matches, m => Assert.NotNull(m.PurchasedItems));
+        Assert.Equal(250, _matches.Matches.Count(m => m.PurchasedItems is not null));
+    }
+
+    /// <summary>Après un redémarrage, les recherches enregistrées reprennent sans qu'un écran les redemande.</summary>
+    [Fact]
+    public async Task SearchNextAsync_ShouldResumeSavedSearch_AfterRestart()
+    {
+        AddPlayer("a", Match("1", "Zed"));
+        _savedSearches.Searches.Add(new TopPlayerSearch { ChampionId = "Ahri", ChampionKey = Ahri, OpponentId = "Zed", Role = LaneRole.Mid, RequestedAt = _time.GetUtcNow().AddDays(-3) });
+
+        await NewService(new TopPlayerSearches()).SearchNextAsync("EUW", CancellationToken.None);
+
+        Assert.Equal("liste:a", Assert.Single(_riot.Calls));
+    }
+
+    /// <summary>Le matchup affiché passe devant ; les autres avancent du moins fourni au plus fourni.</summary>
+    [Fact]
+    public void Pending_ShouldPutWatchedMatchupFirst_ThenFewestGames()
+    {
+        Request("Garen");
+        Request("Lux");
+        foreach (SearchedMatchup matchup in _searches.Pending("EUW", _time.GetUtcNow()))
+        {
+            matchup.Games = matchup.OpponentId switch { "Zed" => 40, "Garen" => 7, _ => 90 };
+        }
+
+        _time.Advance(TimeSpan.FromMinutes(10));
+        Request("Lux");
+
+        Assert.Equal(new[] { "Lux", "Garen", "Zed" }, _searches.Pending("EUW", _time.GetUtcNow()).Select(m => m.OpponentId));
+    }
+
+    /// <summary>Les derniers appels sont gardés pour le matchup affiché : un autre n'y touche pas, même pour lire des objets.</summary>
+    [Fact]
+    public async Task SearchNextAsync_ShouldKeepLastCalls_ForWatchedMatchups()
+    {
+        AddPlayer("a", Match("1", "Zed"));
+        await SearchAsync();
+        await SearchAsync();
+        _riot.Calls.Clear();
+        _time.Advance(TimeSpan.FromMinutes(10));
+        _budget.CanSearch = false;
+
+        await SearchAllAsync();
+
+        Assert.Empty(_riot.Calls);
     }
 
     /// <summary>Sans appel disponible, rien n'est demandé à Riot.</summary>
@@ -166,7 +212,7 @@ public class TopPlayerSearchServiceTests
     public async Task SearchNextAsync_ShouldStop_WhenMatchupIsNoLongerRequested()
     {
         AddPlayer("a", Match("1", "Zed"));
-        _time.Advance(TimeSpan.FromHours(7));
+        _time.Advance(TimeSpan.FromDays(31));
 
         await SearchAllAsync();
 
@@ -180,7 +226,7 @@ public class TopPlayerSearchServiceTests
 
     private TopPlayerSearchService NewService(TopPlayerSearches searches)
     {
-        return new TopPlayerSearchService(searches, _players, _matches, _riot, _budget, new FakePatchCatalog(), _time, NullLogger<TopPlayerSearchService>.Instance);
+        return new TopPlayerSearchService(searches, _players, _matches, _savedSearches, _riot, _budget, new FakePatchCatalog(), _time, NullLogger<TopPlayerSearchService>.Instance);
     }
 
     private void Request(string opponent) => _searches.Request("Ahri", Ahri, opponent, LaneRole.Mid, _time.GetUtcNow());

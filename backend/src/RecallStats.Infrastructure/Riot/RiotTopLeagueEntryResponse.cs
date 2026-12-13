@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace RecallStats.Infrastructure.Riot;
 
-/// <summary>Joueur d'un palier Master, Grandmaster ou Challenger dans League-v4.</summary>
+/// <summary>Joueur d'un palier, de Diamant I à Challenger, dans League-v4.</summary>
 public class RiotTopLeagueEntryResponse
 {
     private string _puuid;

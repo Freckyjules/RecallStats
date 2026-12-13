@@ -10,7 +10,7 @@ public class FakeTopPlayers : IRiotTopPlayerClient
 {
     private static readonly string[] _topTiers = new[] { "MASTER", "GRANDMASTER", "CHALLENGER" };
 
-    private readonly List<(string Puuid, string Region, string Tier, List<int> ChampionKeys)> _players;
+    private readonly List<(string Puuid, string Region, (string Tier, string Division) Rank, List<int> ChampionKeys)> _players;
     private readonly List<(string Puuid, RiotMatchDto Match, List<RiotItemEventDto> Events)> _games;
     private bool _isUnavailable;
 
@@ -24,20 +24,20 @@ public class FakeTopPlayers : IRiotTopPlayerClient
     /// <summary>Initialise un classement vide.</summary>
     public FakeTopPlayers()
     {
-        _players = new List<(string Puuid, string Region, string Tier, List<int> ChampionKeys)>();
+        _players = new List<(string Puuid, string Region, (string Tier, string Division) Rank, List<int> ChampionKeys)>();
         _games = new List<(string Puuid, RiotMatchDto Match, List<RiotItemEventDto> Events)>();
         _isUnavailable = false;
     }
 
     /// <summary>Déclare un joueur classé en Solo/Duo.</summary>
     /// <param name="region">Son serveur.</param>
-    /// <param name="tier">Son palier au format Riot.</param>
+    /// <param name="rank">Son rang, écrit comme à l'écran.</param>
     /// <param name="championIds">Ses champions les plus joués.</param>
     /// <returns>L'identifiant du joueur.</returns>
-    public string AddPlayer(string region, string tier, params string[] championIds)
+    public string AddPlayer(string region, string rank, params string[] championIds)
     {
         string puuid = $"top-{_players.Count + 1}";
-        _players.Add((puuid, region, tier, championIds.Select(FakeChampionCatalog.KeyOf).ToList()));
+        _players.Add((puuid, region, RankParser.Rank(rank), championIds.Select(FakeChampionCatalog.KeyOf).ToList()));
         return puuid;
     }
 
@@ -67,8 +67,19 @@ public class FakeTopPlayers : IRiotTopPlayerClient
     {
         ThrowIfUnavailable();
         IReadOnlyList<RiotTopPlayerDto> players = _players
-            .Where(p => p.Region == region && _topTiers.Contains(p.Tier))
+            .Where(p => p.Region == region && _topTiers.Contains(p.Rank.Tier))
             .Select(p => new RiotTopPlayerDto { Puuid = p.Puuid, LeaguePoints = 500 })
+            .ToList();
+        return Task.FromResult(players);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotTopPlayerDto>> GetDiamondPlayersAsync(string region, int page, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<RiotTopPlayerDto> players = _players
+            .Where(p => page == 1 && p.Region == region && p.Rank == ("DIAMOND", "I"))
+            .Select(p => new RiotTopPlayerDto { Puuid = p.Puuid, LeaguePoints = 50 })
             .ToList();
         return Task.FromResult(players);
     }

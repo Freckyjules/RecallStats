@@ -30,7 +30,7 @@ public class TopPlayerItemsDto
         set { _isPaused = value; }
     }
 
-    /// <summary>Nombre de joueurs Master et plus connus.</summary>
+    /// <summary>Nombre de joueurs Diamant I et plus connus.</summary>
     public int PlayersTotal
     {
         get { return _playersTotal; }

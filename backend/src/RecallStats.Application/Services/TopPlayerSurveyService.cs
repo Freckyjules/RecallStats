@@ -6,7 +6,7 @@ using RecallStats.Domain.Repositories;
 
 namespace RecallStats.Application.Services;
 
-/// <summary>Recense les joueurs Master et plus, et leurs champions de prédilection : Riot ne donne pas la liste des spécialistes d'un champion.</summary>
+/// <summary>Recense les joueurs Diamant I et plus, et leurs champions de prédilection : Riot ne donne pas la liste des spécialistes d'un champion.</summary>
 public class TopPlayerSurveyService : ITopPlayerSurveyService
 {
     private const int BatchSize = 20;
@@ -62,7 +62,7 @@ public class TopPlayerSurveyService : ITopPlayerSurveyService
         bool wasJustEmpty = now - _searches.EmptyLadderAt(region) < _emptyLadderDelay;
         if (!wasJustEmpty && (listedAt is null || now - listedAt >= _ladderLifetime))
         {
-            await RefreshLadderAsync(region, now, ct);
+            await ReadLadderAsync(region, now, ct);
             return true;
         }
 
@@ -93,12 +93,32 @@ public class TopPlayerSurveyService : ITopPlayerSurveyService
         return surveyed.Count > 0;
     }
 
-    private async Task RefreshLadderAsync(string region, DateTimeOffset now, CancellationToken ct)
+    // Une page à la fois, pour rester sous la limite de Riot ; le classement n'est remplacé qu'une fois lu en entier.
+    private async Task ReadLadderAsync(string region, DateTimeOffset now, CancellationToken ct)
     {
-        IReadOnlyList<RiotTopPlayerDto> ladder = await _riot.GetTopPlayersAsync(region, ct);
+        TopPlayerLadder? ladder = _searches.FindLadder(region);
+        if (ladder is null)
+        {
+            _searches.SetLadder(region, new TopPlayerLadder(await _riot.GetTopPlayersAsync(region, ct)));
+            return;
+        }
+
+        IReadOnlyList<RiotTopPlayerDto> page = await _riot.GetDiamondPlayersAsync(region, ladder.NextPage, ct);
+        if (page.Count > 0)
+        {
+            ladder.AddPage(page);
+            return;
+        }
+
+        await ReplaceLadderAsync(region, ladder.Players, now, ct);
+        _searches.SetLadder(region, null);
+    }
+
+    private async Task ReplaceLadderAsync(string region, IReadOnlyCollection<RiotTopPlayerDto> ladder, DateTimeOffset now, CancellationToken ct)
+    {
         if (ladder.Count == 0)
         {
-            // Au tout début d'une saison, personne n'est encore Master : on garde les joueurs connus en attendant.
+            // Au tout début d'une saison, personne n'est encore classé aussi haut : on garde les joueurs connus en attendant.
             _searches.ReportEmptyLadder(region, now);
             return;
         }

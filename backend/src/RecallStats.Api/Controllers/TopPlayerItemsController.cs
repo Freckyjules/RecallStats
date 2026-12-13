@@ -27,7 +27,7 @@ public class TopPlayerItemsController : ControllerBase
     /// <returns><c>200</c> avec les objets et l'avancement, <c>400</c> si un champion n'existe pas.</returns>
     [HttpPost("search")]
     [EndpointSummary("Objets des meilleurs joueurs")]
-    [EndpointDescription("Solo/Duo, spécialistes Master et plus d'EUW et de KR, 3 derniers patchs. La recherche avance en tâche de fond : rappeler pour suivre l'avancement.")]
+    [EndpointDescription("Solo/Duo, spécialistes Diamant I et plus d'EUW et de KR, 3 derniers patchs. La recherche avance en tâche de fond : rappeler pour suivre l'avancement.")]
     [ProducesResponseType<TopPlayerItemsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<TopPlayerItemsDto>> SearchAsync([FromBody] MatchupQueryDto query, CancellationToken ct)

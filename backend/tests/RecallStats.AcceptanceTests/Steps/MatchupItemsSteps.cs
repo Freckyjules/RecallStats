@@ -77,6 +77,22 @@ public class MatchupItemsSteps
         }
     }
 
+    /// <summary>Joue plusieurs fois un matchup avec les mêmes chaussures.</summary>
+    /// <param name="riotId">Le compte suivi.</param>
+    /// <param name="count">Le nombre de parties.</param>
+    /// <param name="champion">Le champion joué.</param>
+    /// <param name="opponent">L'adversaire.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="boots">Les chaussures.</param>
+    [Given("{string} a joué {int} fois {string} contre {string} en {string} avec {string}")]
+    public void GivenGamesWithBoots(string riotId, int count, string champion, string opponent, string role, string boots)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            NewGame(champion, opponent, role, "Solo/Duo", true).Buy(boots);
+        }
+    }
+
     /// <summary>Joue des enchaînements différents ; le dernier ne l'est qu'une fois, les autres deux fois.</summary>
     /// <param name="riotId">Le compte suivi.</param>
     /// <param name="count">Le nombre d'enchaînements.</param>
@@ -258,6 +274,22 @@ public class MatchupItemsSteps
     /// <param name="table">Les lignes attendues.</param>
     [Then("le top 3 des chaussures est :")]
     public void ThenTopBootsAre(DataTable table) => AssertPicks(table, Displayed.Boots);
+
+    /// <summary>Vérifie le nombre de parties affiché à côté des seules chaussures jouées.</summary>
+    /// <param name="boots">Les chaussures.</param>
+    /// <param name="games">Le texte attendu.</param>
+    [Then("{string} est affiché avec {string}")]
+    public void ThenBootsShowGames(string boots, string games)
+    {
+        ItemPickDto pick = Assert.Single(Displayed.Boots);
+
+        Assert.Equal((boots, games), (pick.Item.Name, $"{pick.Games} parties"));
+    }
+
+    /// <summary>Vérifie si le pourcentage de victoires des seules chaussures jouées est grisé.</summary>
+    /// <param name="display">« grisé » ou « normal ».</param>
+    [Then("^son pourcentage de victoires est (grisé|normal)$")]
+    public void ThenWinRateIs(string display) => Assert.Equal(display == "normal", Assert.Single(Displayed.Boots).IsReliable);
 
     /// <summary>Vérifie le nombre de parties prises en compte.</summary>
     /// <param name="count">Le nombre attendu.</param>

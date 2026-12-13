@@ -33,6 +33,8 @@ export interface ItemStats {
   games: number;
   pickRate: number;
   winRate: number;
+  /** Assez de parties pour se fier au pourcentage de victoires. */
+  isReliable: boolean;
 }
 
 /** Enchaînement des trois premiers objets. */

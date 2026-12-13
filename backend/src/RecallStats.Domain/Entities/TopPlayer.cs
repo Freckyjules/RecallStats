@@ -1,6 +1,6 @@
 namespace RecallStats.Domain.Entities;
 
-/// <summary>Joueur classé Master ou plus en Solo/Duo, dont on cherche les champions de prédilection.</summary>
+/// <summary>Joueur classé Diamant I ou plus en Solo/Duo, dont on cherche les champions de prédilection.</summary>
 public class TopPlayer
 {
     private int _id;
