@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
+using RecallStats.Application.TopPlayers;
+using RecallStats.Domain.Enums;
 using Reqnroll;
 
 namespace RecallStats.AcceptanceTests.Support;
@@ -18,6 +20,7 @@ public class ScenarioContextApi : IDisposable
 
     private readonly string _databasePath;
     private readonly FakeRiot _riot;
+    private readonly FakeTopPlayers _topPlayers;
     private readonly FakeTimeProvider _time;
     private readonly FakePcApplication _live;
     private readonly FakeDevice _device;
@@ -35,11 +38,32 @@ public class ScenarioContextApi : IDisposable
     private LiveGameDto? _lastLive;
     private string _lastLiveJson;
     private MatchupDto? _matchupPage;
+    private bool _showsTopPlayers;
+    private TopPlayerItemsDto? _topItems;
 
     /// <summary>Le faux Riot du scénario.</summary>
     public FakeRiot Riot
     {
         get { return _riot; }
+    }
+
+    /// <summary>Les meilleurs joueurs du scénario.</summary>
+    public FakeTopPlayers TopPlayers
+    {
+        get { return _topPlayers; }
+    }
+
+    /// <summary>Choix retenu par l'appareil : <c>true</c> pour « Meilleurs joueurs », <c>false</c> pour « Mes objets ».</summary>
+    public bool ShowsTopPlayers
+    {
+        get { return _showsTopPlayers; }
+        set { _showsTopPlayers = value; }
+    }
+
+    /// <summary>Objets des meilleurs joueurs affichés ; <c>null</c> si l'écran montre ceux du joueur.</summary>
+    public TopPlayerItemsDto? TopItems
+    {
+        get { return _topItems; }
     }
 
     /// <summary>L'horloge du scénario.</summary>
@@ -119,11 +143,12 @@ public class ScenarioContextApi : IDisposable
     {
         _databasePath = Path.Combine(Path.GetTempPath(), $"recallstats-{Guid.NewGuid():N}.db");
         _riot = new FakeRiot();
+        _topPlayers = new FakeTopPlayers();
         // Départ fin novembre : les historiques des scénarios (décembre 2026) se rejouent en avançant l'horloge.
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 25, 0, 0, 0, TimeSpan.Zero));
         _live = new FakePcApplication();
         _device = new FakeDevice();
-        _application = new RecallStatsApplication(_databasePath, _riot, _time);
+        _application = new RecallStatsApplication(_databasePath, _riot, _topPlayers, _time);
         _client = _device.Connect(_application);
         _lastResponse = null;
         _lastStats = null;
@@ -137,6 +162,8 @@ public class ScenarioContextApi : IDisposable
         _lastLive = null;
         _lastLiveJson = string.Empty;
         _matchupPage = null;
+        _showsTopPlayers = false;
+        _topItems = null;
     }
 
     /// <summary>Ouvre RecallStats sur un autre appareil, qui n'a pas encore de compte.</summary>
@@ -148,7 +175,7 @@ public class ScenarioContextApi : IDisposable
     {
         _client.Dispose();
         _application.Dispose();
-        _application = new RecallStatsApplication(_databasePath, _riot, _time);
+        _application = new RecallStatsApplication(_databasePath, _riot, _topPlayers, _time);
         _client = _device.Connect(_application);
         _lastStats = null;
         _lastHistory = null;
@@ -160,6 +187,47 @@ public class ScenarioContextApi : IDisposable
         _time.Advance(TimeSpan.FromMinutes(5));
         await using AsyncServiceScope scope = _application.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IRankSurveyService>().SurveyAllAsync(CancellationToken.None);
+    }
+
+    /// <summary>Charge les objets des meilleurs joueurs d'un matchup, si l'appareil a retenu ce choix.</summary>
+    /// <param name="championId">Le champion joué.</param>
+    /// <param name="opponentId">Le champion adverse.</param>
+    /// <param name="role">Le rôle.</param>
+    public async Task LoadTopItemsAsync(string championId, string opponentId, LaneRole role)
+    {
+        _topItems = null;
+        if (!_showsTopPlayers)
+        {
+            return;
+        }
+
+        MatchupQueryDto query = new MatchupQueryDto { ChampionId = championId, OpponentId = opponentId, Role = role };
+        HttpResponseMessage response = await _client.PostAsJsonAsync("/api/top-player-items/search", query, JsonOptions);
+        response.EnsureSuccessStatusCode();
+        _topItems = await response.Content.ReadFromJsonAsync<TopPlayerItemsDto>(JsonOptions);
+    }
+
+    /// <summary>Recense tous les meilleurs joueurs, comme la tâche de fond de l'API.</summary>
+    public async Task SurveyTopPlayersAsync()
+    {
+        foreach (string region in TopPlayerRules.Regions)
+        {
+            bool hasWorked = true;
+            while (hasWorked)
+            {
+                await using AsyncServiceScope scope = _application.Services.CreateAsyncScope();
+                hasWorked = await scope.ServiceProvider.GetRequiredService<ITopPlayerSurveyService>().SurveyNextAsync(region, CancellationToken.None);
+            }
+        }
+    }
+
+    /// <summary>Avance d'une lecture la recherche des parties sur un serveur, comme la tâche de fond de l'API.</summary>
+    /// <param name="region">Le serveur.</param>
+    /// <returns><c>false</c> quand il n'y a plus rien à lire.</returns>
+    public async Task<bool> SearchTopMatchesOnceAsync(string region)
+    {
+        await using AsyncServiceScope scope = _application.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<ITopPlayerSearchService>().SearchNextAsync(region, CancellationToken.None);
     }
 
     /// <summary>Avance l'horloge jusqu'à un moment donné ; ne recule jamais.</summary>

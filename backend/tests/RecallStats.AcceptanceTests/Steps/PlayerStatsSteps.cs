@@ -247,6 +247,12 @@ public class PlayerStatsSteps
         }
 
         MatchupDto? matchup = _context.MatchupPage ?? (_context.HasLive ? _context.LastLive.Matchup : null);
+        if (text == TopPlayerItemsSteps.NoGamesText)
+        {
+            Assert.Equal(0, _context.TopItems?.Items.Games);
+            return;
+        }
+
         if (text == MatchupItemsSteps.NoItemsText)
         {
             Assert.Equal(0, matchup?.Items.Games);

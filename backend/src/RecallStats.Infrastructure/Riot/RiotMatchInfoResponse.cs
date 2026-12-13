@@ -8,6 +8,7 @@ public class RiotMatchInfoResponse
     private int _queueId;
     private long _gameCreation;
     private long? _gameEndTimestamp;
+    private string _gameVersion;
     private List<RiotMatchParticipantResponse> _participants;
 
     /// <summary>Identifiant de la file (420 Solo/Duo, 440 Flex).</summary>
@@ -34,6 +35,14 @@ public class RiotMatchInfoResponse
         set { _gameEndTimestamp = value; }
     }
 
+    /// <summary>Version complète du jeu (ex. <c>16.24.846.9498</c>).</summary>
+    [JsonPropertyName("gameVersion")]
+    public string GameVersion
+    {
+        get { return _gameVersion; }
+        set { _gameVersion = value; }
+    }
+
     /// <summary>Les dix joueurs de la partie.</summary>
     [JsonPropertyName("participants")]
     public List<RiotMatchParticipantResponse> Participants
@@ -48,6 +57,7 @@ public class RiotMatchInfoResponse
         _queueId = 0;
         _gameCreation = 0;
         _gameEndTimestamp = null;
+        _gameVersion = string.Empty;
         _participants = new List<RiotMatchParticipantResponse>();
     }
 }

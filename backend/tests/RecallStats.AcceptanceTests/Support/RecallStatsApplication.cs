@@ -14,16 +14,19 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
 {
     private readonly string _databasePath;
     private readonly FakeRiot _riot;
+    private readonly FakeTopPlayers _topPlayers;
     private readonly FakeTimeProvider _time;
 
     /// <summary>Prépare un lancement ; deux lancements sur le même fichier partagent leurs données, comme deux ouvertures de l'application.</summary>
     /// <param name="databasePath">Chemin du fichier SQLite.</param>
     /// <param name="riot">Le faux Riot, partagé entre les lancements d'un même scénario.</param>
+    /// <param name="topPlayers">Les meilleurs joueurs du scénario.</param>
     /// <param name="time">L'horloge du scénario, partagée entre les lancements.</param>
-    public RecallStatsApplication(string databasePath, FakeRiot riot, FakeTimeProvider time)
+    public RecallStatsApplication(string databasePath, FakeRiot riot, FakeTopPlayers topPlayers, FakeTimeProvider time)
     {
         _databasePath = databasePath;
         _riot = riot;
+        _topPlayers = topPlayers;
         _time = time;
     }
 
@@ -39,12 +42,17 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
             services.RemoveAll<IRiotStatsClient>();
             services.RemoveAll<IChampionCatalog>();
             services.RemoveAll<IItemCatalog>();
+            services.RemoveAll<IRiotTopPlayerClient>();
+            services.RemoveAll<IPatchCatalog>();
             services.RemoveAll<TimeProvider>();
 
-            // Le relevé automatique est déclenché par les étapes : en tâche de fond, il se mêlerait au hasard à leurs appels.
+            // Les tâches de fond sont déclenchées par les étapes : sinon, elles se mêleraient au hasard à leurs appels.
             services.Remove(services.Single(s => s.ImplementationType == typeof(RankSurveyWorker)));
+            services.Remove(services.Single(s => s.ImplementationType == typeof(TopPlayerWorker)));
             services.AddSingleton<IRiotAccountClient>(_riot);
             services.AddSingleton<IRiotStatsClient>(_riot);
+            services.AddSingleton<IRiotTopPlayerClient>(_topPlayers);
+            services.AddSingleton<IPatchCatalog, FakePatchCatalog>();
             services.AddSingleton<IChampionCatalog, FakeChampionCatalog>();
             services.AddSingleton<IItemCatalog, FakeItemCatalog>();
             services.AddSingleton<TimeProvider>(_time);

@@ -1,13 +1,18 @@
-<h2 class="libelle-section">Mes objets</h2>
-@if (objets().games === 0) {
-  <p class="vide">Aucun objet connu sur ce matchup</p>
+<h2 class="libelle-section">Objets</h2>
+<app-filtres class="choix" nom="Objets à afficher" [options]="choix" [valeur]="meilleurs() !== null" (choisir)="choisirMeilleurs.emit($event)" />
+@if (resume()) {
+  <p class="texte-aide num" role="status">{{ resume() }}</p>
+}
+@if (affiches().games === 0) {
+  <!-- Tant que la recherche n'est pas finie, son compteur suffit. -->
+  @if (!resume()) {
+    <p class="vide">{{ meilleurs() ? 'Aucune partie des meilleurs joueurs sur ce matchup' : 'Aucun objet connu sur ce matchup' }}</p>
+  }
 } @else {
-  <p class="texte-aide num">Sur {{ objets().games }} {{ objets().games > 1 ? 'parties' : 'partie' }}</p>
-
-  @if (objets().builds.length > 0) {
+  @if (affiches().builds.length > 0) {
     <h3>Trois premiers objets</h3>
     <ol>
-      @for (build of objets().builds; track $index) {
+      @for (build of affiches().builds; track $index) {
         <li class="build">
           <span class="suite">
             @for (item of build.items; track item.id; let dernier = $last) {
@@ -49,6 +54,6 @@
     }
   </div>
 }
-@if (avancement()) {
-  <p class="texte-aide num" role="status">{{ avancement() }}</p>
+@if (texteAvancement()) {
+  <p class="texte-aide num" role="status">{{ texteAvancement() }}</p>
 }

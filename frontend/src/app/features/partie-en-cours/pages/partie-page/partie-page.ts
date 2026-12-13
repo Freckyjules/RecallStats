@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { CompteAffiche, Joueur } from '../../../../core/compte/compte-affiche';
+import { ObjetsMeilleursJoueurs } from '../../../../core/objets/objets-meilleurs-joueurs';
 import { JeuLocal } from '../../../../core/partie/jeu-local';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
@@ -24,6 +25,7 @@ export class PartiePage {
   private readonly adversaire = inject(AdversaireApi);
   private readonly compteAffiche = inject(CompteAffiche);
   protected readonly synchro = inject(SynchroParties);
+  protected readonly meilleurs = inject(ObjetsMeilleursJoueurs);
   protected readonly suivi = inject(SuiviPartie);
   protected readonly jeu = inject(JeuLocal);
 
@@ -31,6 +33,16 @@ export class PartiePage {
   protected readonly erreur = signal<string | null>(null);
   /** Le joueur corrige un adversaire déjà désigné. */
   protected readonly correction = signal(false);
+
+  constructor() {
+    // La partie est relue toutes les quelques secondes : le service ne relance la recherche que si le matchup a vraiment changé.
+    effect(() => {
+      const matchup = this.suivi.partie()?.matchup;
+      const cherche = matchup ? { championId: matchup.champion.id, opponentId: matchup.opponent.id, role: matchup.role } : null;
+      untracked(() => this.meilleurs.suivre(cherche));
+    });
+    inject(DestroyRef).onDestroy(() => this.meilleurs.suivre(null));
+  }
 
   protected choisirAdversaire(choix: ChoixAdversaireFait): void {
     this.erreur.set(null);

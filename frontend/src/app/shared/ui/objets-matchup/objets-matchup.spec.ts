@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { ObjetsAffiches, ObjetsMatchup } from './objets-matchup';
+import { MeilleursAffiches, ObjetsAffiches, ObjetsMatchup } from './objets-matchup';
 
 const objet = (id: number, name: string) => ({ id, name, imageUrl: '' });
 const VIDE: ObjetsAffiches = { games: 0, builds: [], fourth: [], fifth: [], boots: [] };
 
 describe('ObjetsMatchup', () => {
-  async function afficher(objets: ObjetsAffiches, avancement = ''): Promise<HTMLElement> {
+  async function afficher(objets: ObjetsAffiches, avancement = '', meilleurs: MeilleursAffiches | null = null): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(ObjetsMatchup);
     fixture.componentRef.setInput('objets', objets);
     fixture.componentRef.setInput('avancement', avancement);
+    fixture.componentRef.setInput('meilleurs', meilleurs);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -33,5 +34,39 @@ describe('ObjetsMatchup', () => {
 
     expect(element.textContent).toContain('Aucun objet connu sur ce matchup');
     expect(element.textContent).toContain('Lecture des objets : 120 / 640');
+  });
+
+  it('montre les objets des meilleurs joueurs à la place des miens, avec leur compteur', async () => {
+    const boots = (name: string) => [{ item: objet(1, name), pickRate: 100, winRate: 50 }];
+    const element = await afficher({ ...VIDE, games: 9, boots: boots('Coques en acier') }, 'Lecture des objets : 1 / 2', {
+      objets: { ...VIDE, games: 5, boots: boots('Sandales de Mercure') },
+      compteur: '5 parties trouvées, recherche en cours',
+      avancement: '',
+    });
+
+    expect(element.textContent).toContain('Sandales de Mercure');
+    expect(element.textContent).toContain('5 parties trouvées, recherche en cours');
+    expect(element.textContent).not.toContain('Coques en acier');
+    expect(element.textContent).not.toContain('Sur 9 parties');
+    expect(element.textContent).not.toContain('Lecture des objets');
+    expect(element.querySelector('[aria-pressed="true"]')?.textContent).toContain('Meilleurs joueurs');
+  });
+
+  it("dit qu'aucune partie des meilleurs joueurs n'est connue", async () => {
+    const element = await afficher({ ...VIDE, games: 9 }, '', { objets: VIDE, compteur: '', avancement: '' });
+
+    expect(element.textContent).toContain('Aucune partie des meilleurs joueurs sur ce matchup');
+  });
+
+  it('transmet le choix du joueur', async () => {
+    const fixture = TestBed.createComponent(ObjetsMatchup);
+    fixture.componentRef.setInput('objets', VIDE);
+    const choix: boolean[] = [];
+    fixture.componentInstance.choisirMeilleurs.subscribe((c) => choix.push(c));
+    await fixture.whenStable();
+
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent?.includes('Meilleurs joueurs'))!.click();
+
+    expect(choix).toEqual([true]);
   });
 });

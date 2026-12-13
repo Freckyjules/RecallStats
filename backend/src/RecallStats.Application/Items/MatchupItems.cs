@@ -14,14 +14,14 @@ public static class MatchupItems
     /// <param name="matches">Les parties du matchup, remakes exclus.</param>
     /// <param name="catalog">Les objets du jeu.</param>
     /// <returns>Les trois plus joués à chaque place ; chaque part se calcule sur les parties qui ont atteint cette place.</returns>
-    public static MatchupItemsDto Describe(IReadOnlyList<PlayedMatch> matches, IReadOnlyDictionary<int, CatalogItem> catalog)
+    public static MatchupItemsDto Describe(IReadOnlyList<IItemGame> matches, IReadOnlyDictionary<int, CatalogItem> catalog)
     {
         int games = 0;
         List<(bool Win, List<CatalogItem> Items)> builds = new List<(bool Win, List<CatalogItem> Items)>();
         List<(bool Win, CatalogItem Item)> fourth = new List<(bool Win, CatalogItem Item)>();
         List<(bool Win, CatalogItem Item)> fifth = new List<(bool Win, CatalogItem Item)>();
         List<(bool Win, CatalogItem Item)> boots = new List<(bool Win, CatalogItem Item)>();
-        foreach (PlayedMatch match in matches)
+        foreach (IItemGame match in matches)
         {
             // Un objet racheté après une vente garde sa première place.
             List<CatalogItem> items = (match.PurchasedItems ?? new List<int>()).Distinct().Where(catalog.ContainsKey).Select(id => catalog[id]).ToList();

@@ -32,6 +32,14 @@ npm --prefix frontend start
 
 Puis ouvrir http://localhost:4200. Le front redirige les appels `/api/…` vers l'API (`frontend/proxy.conf.json`).
 
+### Les objets des meilleurs joueurs
+
+La recherche des parties des meilleurs joueurs est coupée en développement : elle utilise beaucoup d'appels, et la clé Riot est la même que celle de l'API en ligne ([ADR 0016](../decisions/0016-parties-des-meilleurs-joueurs-cherchees-a-la-demande.md)). Pour l'essayer, la ligne de commande suivante lance l'API avec la recherche active :
+
+```powershell
+$env:TopPlayers__IsEnabled = "true"; dotnet run --project backend/src/RecallStats.Api --launch-profile http
+```
+
 ### L'application PC
 
 Pour que RecallStats reconnaisse la partie, il faut l'application Electron, sur le PC où l'on joue ([ADR 0010](../decisions/0010-detection-de-partie-par-l-application-electron.md)). Dans un navigateur, tout fonctionne sauf la détection.

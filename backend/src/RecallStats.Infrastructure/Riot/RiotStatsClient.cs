@@ -107,7 +107,8 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             IsRemake = player.GameEndedInEarlySurrender,
             Role = role,
             ChampionName = player.ChampionName,
-            OpponentChampionName = opponent?.ChampionName ?? string.Empty
+            OpponentChampionName = opponent?.ChampionName ?? string.Empty,
+            Patch = string.Join('.', match.Info.GameVersion.Split('.').Take(2))
         };
     }
 

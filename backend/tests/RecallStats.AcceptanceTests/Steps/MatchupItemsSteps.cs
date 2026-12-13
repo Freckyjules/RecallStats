@@ -268,6 +268,11 @@ public class MatchupItemsSteps
     {
         get
         {
+            if (_context.TopItems is not null)
+            {
+                return _context.TopItems.Items;
+            }
+
             MatchupDto? matchup = _isPageOpen ? _context.MatchupPage : _context.LastLive.Matchup;
             return matchup?.Items ?? throw new InvalidOperationException("Aucun matchup affiché.");
         }

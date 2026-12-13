@@ -115,6 +115,7 @@ public class MatchupPageSteps
         string[] champions = matchup.Split(" vs ");
         string url = $"/api/matchups?championId={champions[0]}&opponentId={champions[1]}&role={RankParser.Role(role)}";
         _context.MatchupPage = await _context.Client.GetFromJsonAsync<MatchupDto>(url, ScenarioContextApi.JsonOptions);
+        await _context.LoadTopItemsAsync(champions[0], champions[1], RankParser.Role(role));
         await _noteSteps.WhenIOpenNotesAsync(matchup, role);
         _state.LastMatchup = matchup;
         _state.LastRole = role;

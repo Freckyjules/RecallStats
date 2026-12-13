@@ -3,7 +3,7 @@ using RecallStats.Domain.Enums;
 namespace RecallStats.Domain.Entities;
 
 /// <summary>Partie déjà lue chez Riot, gardée en local pour ne pas la redemander.</summary>
-public class PlayedMatch
+public class PlayedMatch : IItemGame
 {
     private int _id;
     private string _matchId;

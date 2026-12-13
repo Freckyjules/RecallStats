@@ -13,6 +13,7 @@ public class RiotMatchDto
     private LaneRole? _role;
     private string _championName;
     private string _opponentChampionName;
+    private string _patch;
 
     /// <summary>Identifiant de la partie chez Riot.</summary>
     public string MatchId
@@ -70,6 +71,13 @@ public class RiotMatchDto
         set { _opponentChampionName = value; }
     }
 
+    /// <summary>Patch de la partie (ex. <c>16.24</c>).</summary>
+    public string Patch
+    {
+        get { return _patch; }
+        set { _patch = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
     public RiotMatchDto()
     {
@@ -81,5 +89,6 @@ public class RiotMatchDto
         _role = null;
         _championName = string.Empty;
         _opponentChampionName = string.Empty;
+        _patch = string.Empty;
     }
 }
