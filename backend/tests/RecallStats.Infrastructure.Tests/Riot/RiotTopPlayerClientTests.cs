@@ -21,6 +21,19 @@ public class RiotTopPlayerClientTests
         Assert.Equal(new[] { ("a", 2400), ("b", 1700), ("c", 500) }, players.Select(p => (p.Puuid, p.LeaguePoints)));
     }
 
+    /// <summary>Les joueurs Diamant I sont lus à la page demandée.</summary>
+    [Fact]
+    public async Task GetDiamondPlayersAsync_ShouldReadRequestedPage()
+    {
+        RiotTopPlayerClient client = Client(uri => uri.PathAndQuery == "/lol/league/v4/entries/RANKED_SOLO_5x5/DIAMOND/I?page=2" ? """[ { "puuid": "d", "leaguePoints": 75 } ]""" : "[]");
+
+        IReadOnlyList<RiotTopPlayerDto> second = await client.GetDiamondPlayersAsync("EUW", 2, CancellationToken.None);
+        IReadOnlyList<RiotTopPlayerDto> last = await client.GetDiamondPlayersAsync("EUW", 3, CancellationToken.None);
+
+        Assert.Equal(("d", 75), (Assert.Single(second).Puuid, second[0].LeaguePoints));
+        Assert.Empty(last);
+    }
+
     /// <summary>Le numéro du champion et sa dernière partie sont lus.</summary>
     [Fact]
     public async Task GetMostPlayedChampionsAsync_ShouldReadChampionAndLastGame()

@@ -55,6 +55,25 @@ public class MatchupItemsTests
         Assert.Equal((1, 100.0, 100.0), (items.Fourth[0].Games, items.Fourth[0].PickRate, items.Fourth[0].WinRate));
     }
 
+    /// <summary>Un pourcentage de victoires n'est fiable qu'à partir de 10 parties.</summary>
+    /// <param name="count">Le nombre de parties.</param>
+    /// <param name="expected">Le résultat attendu.</param>
+    [Theory]
+    [InlineData(9, false)]
+    [InlineData(10, true)]
+    public async Task Describe_ShouldTellWhetherWinRateIsReliable(int count, bool expected)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Add(true, Sorcerer, Malignance, Shadowflame, Rabadon);
+        }
+
+        MatchupItemsDto items = await DescribeAsync();
+
+        Assert.Equal(expected, Assert.Single(items.Boots).IsReliable);
+        Assert.Equal(expected, Assert.Single(items.Builds).IsReliable);
+    }
+
     /// <summary>Des chaussures améliorées comptent comme leur modèle de base.</summary>
     [Fact]
     public async Task Describe_ShouldKeepBaseBoots_WhenTheyAreUpgraded()
