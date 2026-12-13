@@ -4,6 +4,7 @@ namespace RecallStats.Application.Dtos;
 public class ChampionDto
 {
     private string _id;
+    private int _key;
     private string _name;
     private string _imageUrl;
 
@@ -12,6 +13,13 @@ public class ChampionDto
     {
         get { return _id; }
         set { _id = value; }
+    }
+
+    /// <summary>Numéro Riot, utilisé par certaines API à la place de l'identifiant ; 0 s'il est inconnu.</summary>
+    public int Key
+    {
+        get { return _key; }
+        set { _key = value; }
     }
 
     /// <summary>Nom affiché en français (ex. « Wukong »).</summary>
@@ -32,6 +40,7 @@ public class ChampionDto
     public ChampionDto()
     {
         _id = string.Empty;
+        _key = 0;
         _name = string.Empty;
         _imageUrl = string.Empty;
     }

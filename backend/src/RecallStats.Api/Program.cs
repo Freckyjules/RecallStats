@@ -9,6 +9,7 @@ using RecallStats.Application.Interfaces;
 using RecallStats.Application.LiveGame;
 using RecallStats.Application.PlayerStats;
 using RecallStats.Application.Services;
+using RecallStats.Application.TopPlayers;
 using RecallStats.Domain.Repositories;
 using RecallStats.Infrastructure.Data;
 using RecallStats.Infrastructure.DataDragon;
@@ -41,6 +42,8 @@ builder.Services.AddOptions<RankSurveyOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<RankSurveyOptions>, RankSurveyOptionsValidator>();
 
+builder.Services.AddOptions<TopPlayerOptions>().Bind(builder.Configuration.GetSection("TopPlayers"));
+
 builder.Services.AddDbContext<RecallStatsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("RecallStats")));
 
@@ -48,6 +51,10 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<PlayerStatsRefreshLock>();
 builder.Services.AddSingleton<SeasonMatchIndex>();
 builder.Services.AddSingleton<LiveGameTracker>();
+builder.Services.AddSingleton<TopPlayerSearches>();
+builder.Services.AddSingleton<RiotCallBudget>();
+builder.Services.AddSingleton<IRiotCallBudget>(services => services.GetRequiredService<RiotCallBudget>());
+builder.Services.AddSingleton<IPatchCatalog, DataDragonPatchCatalog>();
 builder.Services.AddSingleton<IChampionCatalog, DataDragonChampionCatalog>();
 builder.Services.AddSingleton<IItemCatalog, DataDragonItemCatalog>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
@@ -57,6 +64,8 @@ builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsReposi
 builder.Services.AddScoped<IPlayedMatchRepository, EfPlayedMatchRepository>();
 builder.Services.AddScoped<IRankSnapshotRepository, EfRankSnapshotRepository>();
 builder.Services.AddScoped<IMatchupNoteRepository, EfMatchupNoteRepository>();
+builder.Services.AddScoped<ITopPlayerRepository, EfTopPlayerRepository>();
+builder.Services.AddScoped<ITopPlayerMatchRepository, EfTopPlayerMatchRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
@@ -66,8 +75,12 @@ builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
 builder.Services.AddScoped<IMatchupService, MatchupService>();
 builder.Services.AddScoped<ILiveGameService, LiveGameService>();
 builder.Services.AddScoped<IMatchupNoteService, MatchupNoteService>();
-AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>());
-AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>());
+builder.Services.AddScoped<ITopPlayerSurveyService, TopPlayerSurveyService>();
+builder.Services.AddScoped<ITopPlayerSearchService, TopPlayerSearchService>();
+builder.Services.AddScoped<ITopPlayerItemsService, TopPlayerItemsService>();
+AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>(), true);
+AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>(), true);
+AddRiotClient(builder.Services.AddHttpClient<IRiotTopPlayerClient, RiotTopPlayerClient>(), false);
 
 builder.Services.AddHttpClient(DataDragonChampionCatalog.HttpClientName, client =>
 {
@@ -76,6 +89,7 @@ builder.Services.AddHttpClient(DataDragonChampionCatalog.HttpClientName, client 
 });
 
 builder.Services.AddHostedService<RankSurveyWorker>();
+builder.Services.AddHostedService<TopPlayerWorker>();
 
 WebApplication app = builder.Build();
 
@@ -99,7 +113,7 @@ app.Run();
 
 // Clé et délais communs aux clients Riot. Les nouvelles tentatives respectent l'en-tête Retry-After :
 // une clé de développement est limitée à 100 appels toutes les 2 minutes, et une première synchronisation des parties peut l'atteindre.
-static void AddRiotClient(IHttpClientBuilder client)
+static void AddRiotClient(IHttpClientBuilder client, bool isPriority)
 {
     client.ConfigureHttpClient((services, http) =>
     {
@@ -118,6 +132,9 @@ static void AddRiotClient(IHttpClientBuilder client)
         options.Retry.MaxDelay = TimeSpan.FromMinutes(2);
         options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(5);
     });
+
+    // Après la stratégie de résilience, pour compter aussi les nouvelles tentatives.
+    client.AddHttpMessageHandler(services => new RiotCallRecorder(services.GetRequiredService<RiotCallBudget>(), isPriority));
 }
 
 /// <summary>Point d'entrée, rendu public pour les tests d'intégration (<c>WebApplicationFactory</c>).</summary>

@@ -75,7 +75,13 @@ public class DataDragonChampionCatalog : IChampionCatalog
             DataDragonChampionsResponse? file = await client.GetFromJsonAsync<DataDragonChampionsResponse>($"/cdn/{version}/data/fr_FR/champion.json", ct);
             StringComparer french = StringComparer.Create(CultureInfo.GetCultureInfo("fr-FR"), true);
             _champions = (file?.Data.Values ?? Enumerable.Empty<DataDragonChampionResponse>())
-                .Select(c => new ChampionDto { Id = c.Id, Name = c.Name, ImageUrl = $"{client.BaseAddress}cdn/{version}/img/champion/{c.Id}.png" })
+                .Select(c => new ChampionDto
+                {
+                    Id = c.Id,
+                    Key = int.TryParse(c.Key, CultureInfo.InvariantCulture, out int key) ? key : 0,
+                    Name = c.Name,
+                    ImageUrl = $"{client.BaseAddress}cdn/{version}/img/champion/{c.Id}.png"
+                })
                 .OrderBy(c => c.Name, french)
                 .ToList();
             _nextLoadAt = _timeProvider.GetUtcNow() + _refreshDelay;
