@@ -34,7 +34,7 @@ Puis ouvrir http://localhost:4200. Le front redirige les appels `/api/…` vers 
 
 ### Les objets des meilleurs joueurs
 
-La recherche des parties des meilleurs joueurs est coupée en développement : elle utilise beaucoup d'appels, et la clé Riot est la même que celle de l'API en ligne ([ADR 0016](../decisions/0016-parties-des-meilleurs-joueurs-cherchees-a-la-demande.md)). Pour l'essayer, la ligne de commande suivante lance l'API avec la recherche active :
+La recherche des parties des meilleurs joueurs est coupée en développement : elle utilise beaucoup d'appels, et la clé Riot est la même que celle de l'API en ligne ([ADR 0017](../decisions/0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md)). Pour l'essayer, la ligne de commande suivante lance l'API avec la recherche active :
 
 ```powershell
 $env:TopPlayers__IsEnabled = "true"; dotnet run --project backend/src/RecallStats.Api --launch-profile http

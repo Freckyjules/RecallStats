@@ -1,7 +1,7 @@
 # 0016. Parties des meilleurs joueurs cherchées à la demande
 
 - **Date** : 13/12/2026
-- **Statut** : Acceptée
+- **Statut** : Remplacée par l'[ADR 0017](0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md)
 
 ## Contexte
 
