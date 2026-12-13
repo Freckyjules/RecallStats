@@ -61,3 +61,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0013](0013-distribution-de-l-application-pc.md) | Distribution de l'application PC par les releases GitHub | Acceptée |
 | [0014](0014-compte-affiche-choisi-par-chaque-appareil.md) | Compte affiché choisi par chaque appareil | Acceptée |
 | [0015](0015-objets-lus-dans-la-chronologie-des-parties.md) | Objets achetés lus dans la chronologie des parties | Acceptée |
+| [0016](0016-parties-des-meilleurs-joueurs-cherchees-a-la-demande.md) | Parties des meilleurs joueurs cherchées à la demande | Acceptée |
