@@ -10,6 +10,9 @@ public static class MatchupItems
     private const int BuildLength = 3;
     private const int TopCount = 3;
 
+    // Sous ce nombre, une seule partie change le résultat de plus de 10 points.
+    private const int ReliableGames = 10;
+
     /// <summary>Calcule les enchaînements, les objets de fin et les chaussures les plus joués.</summary>
     /// <param name="matches">Les parties du matchup, remakes exclus.</param>
     /// <param name="catalog">Les objets du jeu.</param>
@@ -63,7 +66,8 @@ public static class MatchupItems
                 Items = group.First().Items.Select(ToDto).ToList(),
                 Games = group.Count(),
                 PickRate = PlayedMatches.Percentage(group.Count(), games.Count),
-                WinRate = PlayedMatches.WinRate(group.Count(g => g.Win), group.Count())
+                WinRate = PlayedMatches.WinRate(group.Count(g => g.Win), group.Count()),
+                IsReliable = group.Count() >= ReliableGames
             })
             .OrderByDescending(p => p.Games)
             .ThenByDescending(p => p.WinRate)
@@ -80,7 +84,8 @@ public static class MatchupItems
                 Item = ToDto(group.First().Item),
                 Games = group.Count(),
                 PickRate = PlayedMatches.Percentage(group.Count(), games.Count),
-                WinRate = PlayedMatches.WinRate(group.Count(g => g.Win), group.Count())
+                WinRate = PlayedMatches.WinRate(group.Count(g => g.Win), group.Count()),
+                IsReliable = group.Count() >= ReliableGames
             })
             .OrderByDescending(p => p.Games)
             .ThenByDescending(p => p.WinRate)

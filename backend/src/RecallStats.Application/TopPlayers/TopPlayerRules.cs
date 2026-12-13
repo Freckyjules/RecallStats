@@ -9,9 +9,6 @@ public static class TopPlayerRules
     /// <summary>Un joueur est spécialiste d'un champion s'il est parmi ses plus joués, jusqu'à ce nombre.</summary>
     public const int SpecialtyCount = 3;
 
-    /// <summary>Nombre de parties qui suffit pour un matchup : au-delà, les appels servent mieux aux autres recherches.</summary>
-    public const int EnoughGames = 100;
-
     /// <summary>Serveurs où chercher les meilleurs joueurs.</summary>
     public static readonly IReadOnlyList<string> Regions = new List<string> { "EUW", "KR" };
 

@@ -12,6 +12,14 @@ public interface IRiotTopPlayerClient : IRiotStatsClient
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
     Task<IReadOnlyList<RiotTopPlayerDto>> GetTopPlayersAsync(string region, CancellationToken ct);
 
+    /// <summary>Lit une page des joueurs Diamant I en Solo/Duo ; Riot n'en donne qu'environ 200 à la fois.</summary>
+    /// <param name="region">Code du serveur.</param>
+    /// <param name="page">Numéro de la page, à partir de 1.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les joueurs ; aucun après la dernière page.</returns>
+    /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
+    Task<IReadOnlyList<RiotTopPlayerDto>> GetDiamondPlayersAsync(string region, int page, CancellationToken ct);
+
     /// <summary>Lit les champions les plus joués d'un joueur.</summary>
     /// <param name="puuid">Identifiant Riot du joueur.</param>
     /// <param name="region">Code du serveur.</param>
