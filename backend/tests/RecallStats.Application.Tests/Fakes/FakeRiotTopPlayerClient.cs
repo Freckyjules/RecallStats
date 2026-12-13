@@ -11,6 +11,7 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
     private readonly Dictionary<string, List<RiotChampionMasteryDto>> _champions;
     private readonly Dictionary<string, List<RiotMatchDto>> _matches;
     private readonly List<string> _calls;
+    private readonly List<string[]> _diamondPages;
     private string? _failingCall;
 
     /// <summary>Champions de chaque joueur, dans l'ordre du classement.</summary>
@@ -25,7 +26,13 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
         get { return _matches; }
     }
 
-    /// <summary>Demandes reçues, dans l'ordre : « classement », « champions:joueur », « liste:joueur », « partie:id » ou « objets:id ».</summary>
+    /// <summary>Joueurs Diamant I, page par page.</summary>
+    public List<string[]> DiamondPages
+    {
+        get { return _diamondPages; }
+    }
+
+    /// <summary>Demandes reçues, dans l'ordre : « classement », « diamant:page », « champions:joueur », « liste:joueur », « partie:id » ou « objets:id ».</summary>
     public List<string> Calls
     {
         get { return _calls; }
@@ -44,6 +51,7 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
         _champions = new Dictionary<string, List<RiotChampionMasteryDto>>();
         _matches = new Dictionary<string, List<RiotMatchDto>>();
         _calls = new List<string>();
+        _diamondPages = new List<string[]>();
         _failingCall = null;
     }
 
@@ -52,6 +60,14 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
     {
         Record("classement");
         return Task.FromResult<IReadOnlyList<RiotTopPlayerDto>>(_champions.Keys.Select(puuid => new RiotTopPlayerDto { Puuid = puuid }).ToList());
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotTopPlayerDto>> GetDiamondPlayersAsync(string region, int page, CancellationToken ct)
+    {
+        Record($"diamant:{page}");
+        string[] puuids = _diamondPages.ElementAtOrDefault(page - 1) ?? Array.Empty<string>();
+        return Task.FromResult<IReadOnlyList<RiotTopPlayerDto>>(puuids.Select(puuid => new RiotTopPlayerDto { Puuid = puuid }).ToList());
     }
 
     /// <inheritdoc />

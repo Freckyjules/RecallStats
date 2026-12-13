@@ -26,8 +26,7 @@
             }
           </span>
           <span class="chiffres num">
-            <strong>{{ pourcentage(build.pickRate) }}</strong>
-            <span class="texte-aide">{{ pourcentage(build.winRate) }} de victoires</span>
+            <ng-container *ngTemplateOutlet="chiffres; context: { $implicit: build }" />
           </span>
         </li>
       }
@@ -44,8 +43,7 @@
               <app-portrait [nom]="choix.item.name" [source]="choix.item.imageUrl" [taille]="28" />
               <span class="nom">{{ choix.item.name }}</span>
               <span class="chiffres num">
-                <strong>{{ pourcentage(choix.pickRate) }}</strong>
-                <span class="texte-aide">{{ pourcentage(choix.winRate) }} de victoires</span>
+                <ng-container *ngTemplateOutlet="chiffres; context: { $implicit: choix }" />
               </span>
             </li>
           }
@@ -53,7 +51,15 @@
       </section>
     }
   </div>
+  @if (aDuGris()) {
+    <p class="texte-aide legende">En gris : moins de 10 parties, à prendre avec prudence</p>
+  }
 }
 @if (texteAvancement()) {
   <p class="texte-aide num" role="status">{{ texteAvancement() }}</p>
 }
+
+<ng-template #chiffres let-choix>
+  <span><strong>{{ pourcentage(choix.pickRate) }}</strong>&ngsp;<span class="texte-aide">· {{ parties(choix.games) }}</span></span>
+  <span class="victoires" [class.peu-fiable]="!choix.isReliable">{{ pourcentage(choix.winRate) }} de victoires</span>
+</ng-template>

@@ -130,6 +130,20 @@ Fonctionnalité: Objets par matchup
       Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
       Alors l'enchaînement affiché est "Malfaisance > Flamme-ombre > Coiffe de Rabadon"
 
+  Règle: Le nombre de parties dit si un pourcentage est fiable
+
+    @US-5.3
+    Plan du scénario: Griser le pourcentage de victoires quand il repose sur trop peu de parties
+      Étant donné que "Zephyr#EUW" a joué <parties> fois "Ahri" contre "Zed" en "Mid" avec "Chaussures de sorcier"
+      Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
+      Alors "Chaussures de sorcier" est affiché avec "<nombre>"
+      Et son pourcentage de victoires est <affichage>
+
+      Exemples:
+        | parties | nombre     | affichage |
+        | 9       | 9 parties  | grisé     |
+        | 10      | 10 parties | normal    |
+
   Règle: Seules mes parties du même matchup comptent, dans le même rôle, toutes files confondues
 
     @US-5.1

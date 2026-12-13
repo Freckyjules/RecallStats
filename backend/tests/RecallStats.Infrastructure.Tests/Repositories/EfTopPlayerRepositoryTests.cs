@@ -25,7 +25,7 @@ public class EfTopPlayerRepositoryTests : IDisposable
         _repository = new EfTopPlayerRepository(_context);
     }
 
-    /// <summary>Un nouveau classement garde les champions connus, ajoute les nouveaux joueurs et retire ceux descendus sous Master.</summary>
+    /// <summary>Un nouveau classement garde les champions connus, ajoute les nouveaux joueurs et retire ceux descendus trop bas.</summary>
     [Fact]
     public async Task ReplaceAsync_ShouldKeepSpecialties_AndRemovePlayersWhoLeft()
     {

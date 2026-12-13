@@ -170,6 +170,45 @@ public class TopPlayerItemsSteps
     [When("la recherche va au bout")]
     public async Task WhenAllGamesAreReadAsync() => await SearchAllAsync();
 
+    /// <summary>Du temps passe, sans qu'aucun écran ne soit ouvert.</summary>
+    /// <param name="days">Le nombre de jours.</param>
+    [When("{int} jours passent")]
+    public void WhenDaysPass(int days) => _context.Time.Advance(TimeSpan.FromDays(days));
+
+    /// <summary>La tâche de fond va au bout, sans qu'aucun écran ne redemande le matchup.</summary>
+    [When("la recherche va au bout sans moi")]
+    public async Task WhenSearchEndsWithoutMeAsync()
+    {
+        foreach (string region in TopPlayerRules.Regions)
+        {
+            while (await _context.SearchTopMatchesOnceAsync(region))
+            {
+            }
+        }
+    }
+
+    /// <summary>Rouvre le matchup et vérifie que tout est déjà là.</summary>
+    /// <param name="count">Le nombre de parties attendu.</param>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    [Then("les {int} parties sont déjà là quand je rouvre {string} en {string}")]
+    public async Task ThenGamesAreReadyAsync(int count, string matchup, string role)
+    {
+        await GivenMatchupIsOpenAsync(matchup, role);
+
+        Assert.Equal(count, _context.TopItems?.Items.Games);
+    }
+
+    /// <summary>Vérifie que la tâche de fond n'a plus rien à lire.</summary>
+    [Then("la recherche de ce matchup est arrêtée")]
+    public async Task ThenSearchIsStoppedAsync()
+    {
+        foreach (string region in TopPlayerRules.Regions)
+        {
+            Assert.False(await _context.SearchTopMatchesOnceAsync(region));
+        }
+    }
+
     /// <summary>Riot tombe en panne pendant la recherche.</summary>
     [When("le service Riot devient indisponible")]
     public async Task WhenRiotBecomesUnavailableAsync()
@@ -190,7 +229,7 @@ public class TopPlayerItemsSteps
     [Given("un joueur {string} du serveur {string} a {string} parmi ses 3 champions les plus joués")]
     public void GivenSpecialist(string rank, string region, string champion)
     {
-        _player = _context.TopPlayers.AddPlayer(region, RankParser.Rank(rank).Tier, "Garen", "Lux", champion);
+        _player = _context.TopPlayers.AddPlayer(region, rank, "Garen", "Lux", champion);
     }
 
     /// <summary>Déclare un joueur qui n'a un champion qu'en quatrième.</summary>
@@ -200,7 +239,7 @@ public class TopPlayerItemsSteps
     [Given("un joueur {string} du serveur {string} n'a pas {string} parmi ses 3 champions les plus joués")]
     public void GivenNotSpecialist(string rank, string region, string champion)
     {
-        _player = _context.TopPlayers.AddPlayer(region, RankParser.Rank(rank).Tier, "Garen", "Lux", "Leona", champion);
+        _player = _context.TopPlayers.AddPlayer(region, rank, "Garen", "Lux", "Leona", champion);
     }
 
     /// <summary>Ce joueur joue une partie.</summary>
@@ -225,7 +264,7 @@ public class TopPlayerItemsSteps
     [Given("un spécialiste de {string} a joué {string} contre {string} en {string} en file {string}")]
     public void GivenSpecialistPlayedInQueue(string specialty, string champion, string opponent, string role, string queue)
     {
-        Play(_context.TopPlayers.AddPlayer("EUW", "MASTER", specialty), champion, opponent, role, queue, FakePatchCatalog.Patches[0], true, _items);
+        Play(_context.TopPlayers.AddPlayer("EUW", "Master", specialty), champion, opponent, role, queue, FakePatchCatalog.Patches[0], true, _items);
     }
 
     /// <summary>Un spécialiste joue une partie sur un patch.</summary>
@@ -237,7 +276,7 @@ public class TopPlayerItemsSteps
     [Given("un spécialiste de {string} a joué {string} contre {string} en {string} sur le patch {string}")]
     public void GivenSpecialistPlayedOnPatch(string specialty, string champion, string opponent, string role, string patch)
     {
-        Play(_context.TopPlayers.AddPlayer("KR", "MASTER", specialty), champion, opponent, role, "Solo/Duo", patch, true, _items);
+        Play(_context.TopPlayers.AddPlayer("KR", "Master", specialty), champion, opponent, role, "Solo/Duo", patch, true, _items);
     }
 
     /// <summary>Ouvre les objets des meilleurs joueurs et laisse la recherche aller au bout.</summary>
@@ -305,8 +344,8 @@ public class TopPlayerItemsSteps
     {
         if (_specialists.Count == 0)
         {
-            _specialists.Add(_context.TopPlayers.AddPlayer("EUW", "CHALLENGER", champion));
-            _specialists.Add(_context.TopPlayers.AddPlayer("KR", "MASTER", "Garen", champion));
+            _specialists.Add(_context.TopPlayers.AddPlayer("EUW", "Challenger", champion));
+            _specialists.Add(_context.TopPlayers.AddPlayer("KR", "Master", "Garen", champion));
         }
 
         Play(_specialists[_gameCount % 2], champion, opponent, role, "Solo/Duo", FakePatchCatalog.Patches[0], win, items);

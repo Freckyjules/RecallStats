@@ -59,13 +59,13 @@ Fonctionnalité: Objets des meilleurs joueurs par matchup
       Alors les objets sont calculés sur 12 parties
       Et le compteur "12 parties trouvées" est affiché
 
-    @US-5.2
-    Scénario: Arrêter la recherche à 100 parties
-      Étant donné que les spécialistes de "Ahri" l'ont jouée 105 fois contre "Zed" en "Mid"
+    @US-5.3
+    Scénario: Lire toutes les parties, sans limite
+      Étant donné que les spécialistes de "Ahri" l'ont jouée 130 fois contre "Zed" en "Mid"
       Et que les objets des meilleurs joueurs sont affichés sur "Ahri vs Zed" en "Mid"
       Quand la recherche va au bout
-      Alors les objets sont calculés sur 100 parties
-      Et le compteur "100 parties trouvées" est affiché
+      Alors les objets sont calculés sur 130 parties
+      Et le compteur "130 parties trouvées" est affiché
 
     @US-5.2
     Scénario: Reprendre une recherche interrompue
@@ -82,7 +82,24 @@ Fonctionnalité: Objets des meilleurs joueurs par matchup
       Alors les objets restent calculés sur 5 parties
       Et le message "Recherche en pause, le service Riot ne répond pas" est affiché
 
-  Règle: Seuls les spécialistes du champion classés Master ou plus comptent
+  Règle: La recherche continue jour et nuit, même quand plus personne ne regarde
+
+    @US-5.3 @smoke
+    Scénario: Continuer après un redémarrage, sans rouvrir le matchup
+      Étant donné que 5 parties des meilleurs joueurs ont été trouvées sur "Ahri vs Zed" en "Mid"
+      Et que j'ai quitté le matchup avant la fin de la recherche
+      Quand 3 jours passent
+      Et que la recherche va au bout sans moi
+      Alors les 12 parties sont déjà là quand je rouvre "Ahri vs Zed" en "Mid"
+
+    @US-5.3
+    Scénario: Oublier un matchup que personne n'ouvre plus
+      Étant donné que 5 parties des meilleurs joueurs ont été trouvées sur "Ahri vs Zed" en "Mid"
+      Et que j'ai quitté le matchup avant la fin de la recherche
+      Quand 31 jours passent
+      Alors la recherche de ce matchup est arrêtée
+
+  Règle: Seuls les spécialistes du champion classés Diamant I ou plus comptent
 
     @US-5.2
     Plan du scénario: Retenir un spécialiste selon son rang
@@ -95,7 +112,13 @@ Fonctionnalité: Objets des meilleurs joueurs par matchup
         | Challenger  | EUW     | compte        |
         | Grandmaster | KR      | compte        |
         | Master      | EUW     | compte        |
-        | Diamant I   | EUW     | ne compte pas |
+
+      @US-5.3
+      Exemples: Juste sous le Master
+        | rang       | serveur | résultat      |
+        | Diamant I  | EUW     | compte        |
+        | Diamant I  | KR      | compte        |
+        | Diamant II | EUW     | ne compte pas |
 
     @US-5.2
     Scénario: Ignorer un très bon joueur qui joue rarement le champion

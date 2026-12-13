@@ -35,12 +35,12 @@ public class TopPlayerSurveyServiceTests
     {
         AddPlayer("a", (Ahri, 1));
 
-        bool first = await SurveyAsync();
+        await ReadLadderAsync();
         bool second = await SurveyAsync();
         bool third = await SurveyAsync();
 
-        Assert.Equal((true, true, false), (first, second, third));
-        Assert.Equal(new[] { "classement", "champions:a" }, _riot.Calls);
+        Assert.Equal((true, false), (second, third));
+        Assert.Equal(new[] { "classement", "diamant:1", "champions:a" }, _riot.Calls);
         Assert.Equal(Ahri, Assert.Single(_players.Players[0].SpecialtyKeys));
     }
 
@@ -49,7 +49,7 @@ public class TopPlayerSurveyServiceTests
     public async Task SurveyNextAsync_ShouldIgnoreChampion_WhenItIsNoLongerPlayed()
     {
         AddPlayer("a", (Garen, 200), (Ahri, 3));
-        await SurveyAsync();
+        await ReadLadderAsync();
 
         await SurveyAsync();
 
@@ -62,7 +62,7 @@ public class TopPlayerSurveyServiceTests
     {
         AddPlayer("a", (Ahri, 1));
         AddPlayer("b", (Ahri, 1));
-        await SurveyAsync();
+        await ReadLadderAsync();
         _riot.FailingCall = "champions:b";
 
         await Assert.ThrowsAsync<ExternalServiceUnavailableException>(SurveyAsync);
@@ -88,7 +88,7 @@ public class TopPlayerSurveyServiceTests
     public async Task SurveyNextAsync_ShouldReadLadderAgain_AfterOneDay()
     {
         AddPlayer("a", (Ahri, 1));
-        await SurveyAsync();
+        await ReadLadderAsync();
         await SurveyAsync();
         _time.Advance(TimeSpan.FromDays(1));
 
@@ -102,18 +102,55 @@ public class TopPlayerSurveyServiceTests
     public async Task SurveyNextAsync_ShouldKeepPlayersAndWait_WhenLadderIsEmpty()
     {
         AddPlayer("a", (Ahri, 1));
-        await SurveyAsync();
+        await ReadLadderAsync();
         await SurveyAsync();
         _riot.Champions.Clear();
         _riot.Calls.Clear();
         _time.Advance(TimeSpan.FromDays(1));
 
-        await SurveyAsync();
+        await ReadLadderAsync();
         bool hasWorked = await SurveyAsync();
 
         Assert.False(hasWorked);
-        Assert.Equal("classement", Assert.Single(_riot.Calls));
+        Assert.Equal(new[] { "classement", "diamant:1" }, _riot.Calls);
         Assert.Single(_players.Players);
+    }
+
+    /// <summary>Les joueurs Diamant I s'ajoutent page par page, sans compter deux fois un joueur monté Master entre deux appels.</summary>
+    [Fact]
+    public async Task SurveyNextAsync_ShouldAddDiamondPlayers_PageByPage()
+    {
+        AddPlayer("a", (Ahri, 1));
+        _riot.DiamondPages.Add(new[] { "a", "b" });
+        _riot.DiamondPages.Add(new[] { "c" });
+
+        await SurveyAsync();
+        await SurveyAsync();
+        await SurveyAsync();
+        int playersBeforeTheEnd = _players.Players.Count;
+        await SurveyAsync();
+
+        Assert.Equal(0, playersBeforeTheEnd);
+        Assert.Equal(new[] { "a", "b", "c" }, _players.Players.Select(p => p.Puuid));
+    }
+
+    /// <summary>Une panne pendant la lecture du classement ne fait pas tout recommencer.</summary>
+    [Fact]
+    public async Task SurveyNextAsync_ShouldResumeLadder_WhenRiotFailsOnAPage()
+    {
+        _riot.DiamondPages.Add(new[] { "a" });
+        _riot.DiamondPages.Add(new[] { "b" });
+        await SurveyAsync();
+        await SurveyAsync();
+        _riot.FailingCall = "diamant:2";
+        await Assert.ThrowsAsync<ExternalServiceUnavailableException>(SurveyAsync);
+        _riot.FailingCall = null;
+
+        await SurveyAsync();
+        await SurveyAsync();
+
+        Assert.Equal(new[] { "classement", "diamant:1", "diamant:2", "diamant:2", "diamant:3" }, _riot.Calls);
+        Assert.Equal(2, _players.Players.Count);
     }
 
     private void AddPlayer(string puuid, params (int Key, int DaysAgo)[] champions)
@@ -121,6 +158,13 @@ public class TopPlayerSurveyServiceTests
         _riot.Champions[puuid] = champions
             .Select(c => new RiotChampionMasteryDto { ChampionKey = c.Key, LastPlayedAt = _time.GetUtcNow().AddDays(-c.DaysAgo) })
             .ToList();
+    }
+
+    // Master et plus, puis la page vide qui termine le Diamant I.
+    private async Task ReadLadderAsync()
+    {
+        Assert.True(await SurveyAsync());
+        Assert.True(await SurveyAsync());
     }
 
     private async Task<bool> SurveyAsync() => await _service.SurveyNextAsync("EUW", CancellationToken.None);

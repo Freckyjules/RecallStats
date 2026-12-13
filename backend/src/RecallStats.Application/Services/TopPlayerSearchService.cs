@@ -13,8 +13,9 @@ namespace RecallStats.Application.Services;
 /// <summary>Cherche les parties d'un matchup dans celles des spécialistes du champion, une lecture à la fois.</summary>
 public class TopPlayerSearchService : ITopPlayerSearchService
 {
-    // Les joueurs rejouent : leurs listes de parties, et les recherches terminées, sont revues de temps en temps.
-    private static readonly TimeSpan _listLifetime = TimeSpan.FromHours(6);
+    // Les joueurs rejouent : leurs listes de parties, et les recherches terminées, sont revues de temps en temps, plus souvent pour un matchup affiché.
+    private static readonly TimeSpan _listLifetime = TimeSpan.FromDays(1);
+    private static readonly TimeSpan _watchedListLifetime = TimeSpan.FromHours(6);
     private static readonly TimeSpan _doneLifetime = TimeSpan.FromMinutes(30);
 
     // Tant que le recensement n'est pas fini, de nouveaux spécialistes peuvent apparaître à tout moment.
@@ -23,6 +24,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
     private readonly TopPlayerSearches _searches;
     private readonly ITopPlayerRepository _players;
     private readonly ITopPlayerMatchRepository _matches;
+    private readonly ITopPlayerSearchRepository _savedSearches;
     private readonly IRiotTopPlayerClient _riot;
     private readonly IRiotCallBudget _budget;
     private readonly IPatchCatalog _patches;
@@ -33,6 +35,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
     /// <param name="searches">Les recherches demandées.</param>
     /// <param name="players">Les joueurs recensés.</param>
     /// <param name="matches">Les parties déjà lues.</param>
+    /// <param name="savedSearches">Les recherches enregistrées.</param>
     /// <param name="riot">La lecture des parties.</param>
     /// <param name="budget">Les appels encore disponibles.</param>
     /// <param name="patches">Les patchs du jeu.</param>
@@ -42,6 +45,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         TopPlayerSearches searches,
         ITopPlayerRepository players,
         ITopPlayerMatchRepository matches,
+        ITopPlayerSearchRepository savedSearches,
         IRiotTopPlayerClient riot,
         IRiotCallBudget budget,
         IPatchCatalog patches,
@@ -51,6 +55,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         _searches = searches;
         _players = players;
         _matches = matches;
+        _savedSearches = savedSearches;
         _riot = riot;
         _budget = budget;
         _patches = patches;
@@ -61,7 +66,13 @@ public class TopPlayerSearchService : ITopPlayerSearchService
     /// <inheritdoc />
     public async Task<bool> SearchNextAsync(string region, CancellationToken ct)
     {
-        IReadOnlyList<SearchedMatchup> pending = _searches.Pending(region, _timeProvider.GetUtcNow());
+        if (!_searches.IsRestored)
+        {
+            _searches.Restore(await _savedSearches.GetAllAsync(ct));
+        }
+
+        DateTimeOffset now = _timeProvider.GetUtcNow();
+        IReadOnlyList<SearchedMatchup> pending = _searches.Pending(region, now);
         if (pending.Count == 0 || !_budget.CanReadItems(region))
         {
             return false;
@@ -77,16 +88,23 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         {
             foreach (SearchedMatchup matchup in pending)
             {
+                bool canSearch = _budget.CanSearchMatches(region);
+                if (!canSearch && !matchup.IsWatched(now))
+                {
+                    // Les derniers appels sont gardés pour les matchups affichés.
+                    continue;
+                }
+
                 IReadOnlyList<TopPlayerMatch> found = await _matches.GetMatchupAsync(matchup.ChampionId, matchup.OpponentId, matchup.Role, patches, ct);
-                bool needsMore = found.Count < TopPlayerRules.EnoughGames;
+                matchup.Games = found.Count;
                 bool hasRead = await ReadItemsAsync(found, region, ct);
-                if (!hasRead && needsMore && !_budget.CanSearchMatches(region))
+                if (!hasRead && !canSearch)
                 {
                     // Rien à afficher de plus pour ce matchup avant que des appels se libèrent.
                     continue;
                 }
 
-                if (hasRead || (needsMore && await ReadPlayerAsync(matchup, region, patches, ct)))
+                if (hasRead || await ReadPlayerAsync(matchup, region, patches, now, ct))
                 {
                     _searches.ReportAnswer(region, true);
                     return true;
@@ -119,12 +137,18 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         return true;
     }
 
-    private async Task<bool> ReadPlayerAsync(SearchedMatchup matchup, string region, IReadOnlyList<string> patches, CancellationToken ct)
+    private async Task<bool> ReadPlayerAsync(SearchedMatchup matchup, string region, IReadOnlyList<string> patches, DateTimeOffset now, CancellationToken ct)
     {
-        DateTimeOffset now = _timeProvider.GetUtcNow();
-        IReadOnlyList<TopPlayer> specialists = await _players.GetSpecialistsAsync(region, matchup.ChampionKey, ct);
+        TimeSpan listLifetime = matchup.IsWatched(now) ? _watchedListLifetime : _listLifetime;
+        IReadOnlyList<TopPlayer>? specialists = _searches.FindSpecialists(region, matchup.ChampionKey, now);
+        if (specialists is null)
+        {
+            specialists = await _players.GetSpecialistsAsync(region, matchup.ChampionKey, ct);
+            _searches.SetSpecialists(region, matchup.ChampionKey, specialists, now);
+        }
+
         TopPlayer? player = specialists
-            .Where(p => NeedsListing(_searches.FindList(p.Puuid), now) || _searches.FindList(p.Puuid)?.HasPending == true)
+            .Where(p => NeedsListing(_searches.FindList(p.Puuid), now, listLifetime) || _searches.FindList(p.Puuid)?.HasPending == true)
             .MaxBy(p => _searches.FindList(p.Puuid)?.ChanceOf(matchup.ChampionId) ?? TopPlayerMatchList.UnknownChance);
         if (player is null)
         {
@@ -132,7 +156,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         }
 
         TopPlayerMatchList? list = _searches.FindList(player.Puuid);
-        if (list is null || NeedsListing(list, now))
+        if (list is null || NeedsListing(list, now, listLifetime))
         {
             await ListAsync(player, now, ct);
             return true;
@@ -164,7 +188,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         _searches.SetList(player.Puuid, new TopPlayerMatchList(ids.Where(id => !readIds.Contains(id)), read.Select(m => m.ChampionName).ToList(), now));
     }
 
-    private static bool NeedsListing(TopPlayerMatchList? list, DateTimeOffset now) => list is null || (!list.HasPending && now - list.ListedAt >= _listLifetime);
+    private static bool NeedsListing(TopPlayerMatchList? list, DateTimeOffset now, TimeSpan lifetime) => list is null || (!list.HasPending && now - list.ListedAt >= lifetime);
 
     private static TopPlayerMatch ToEntity(TopPlayer player, RiotMatchDto match)
     {

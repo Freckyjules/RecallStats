@@ -1,6 +1,6 @@
 namespace RecallStats.Application.Dtos;
 
-/// <summary>Joueur lu dans le classement Master, Grandmaster ou Challenger.</summary>
+/// <summary>Joueur lu dans le classement, de Diamant I à Challenger.</summary>
 public class RiotTopPlayerDto
 {
     private string _puuid;

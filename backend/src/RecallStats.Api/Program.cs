@@ -66,6 +66,7 @@ builder.Services.AddScoped<IRankSnapshotRepository, EfRankSnapshotRepository>();
 builder.Services.AddScoped<IMatchupNoteRepository, EfMatchupNoteRepository>();
 builder.Services.AddScoped<ITopPlayerRepository, EfTopPlayerRepository>();
 builder.Services.AddScoped<ITopPlayerMatchRepository, EfTopPlayerMatchRepository>();
+builder.Services.AddScoped<ITopPlayerSearchRepository, EfTopPlayerSearchRepository>();
 builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();

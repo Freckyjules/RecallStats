@@ -7,6 +7,7 @@ public class ItemPickDto
     private int _games;
     private double _pickRate;
     private double _winRate;
+    private bool _isReliable;
 
     /// <summary>L'objet.</summary>
     public ItemDto Item
@@ -36,6 +37,13 @@ public class ItemPickDto
         set { _winRate = value; }
     }
 
+    /// <summary>Indique qu'il y a assez de parties pour se fier au pourcentage de victoires.</summary>
+    public bool IsReliable
+    {
+        get { return _isReliable; }
+        set { _isReliable = value; }
+    }
+
     /// <summary>Initialise un choix vide.</summary>
     public ItemPickDto()
     {
@@ -43,5 +51,6 @@ public class ItemPickDto
         _games = 0;
         _pickRate = 0;
         _winRate = 0;
+        _isReliable = false;
     }
 }

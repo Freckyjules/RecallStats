@@ -324,6 +324,41 @@ namespace RecallStats.Infrastructure.Data.Migrations
                     b.ToTable("TopPlayerMatches", (string)null);
                 });
 
+            modelBuilder.Entity("RecallStats.Domain.Entities.TopPlayerSearch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChampionId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ChampionKey")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OpponentId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("RequestedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChampionId", "OpponentId", "Role")
+                        .IsUnique();
+
+                    b.ToTable("TopPlayerSearches", (string)null);
+                });
+
             modelBuilder.Entity("RecallStats.Domain.Entities.TrackedAccount", b =>
                 {
                     b.Property<int>("Id")

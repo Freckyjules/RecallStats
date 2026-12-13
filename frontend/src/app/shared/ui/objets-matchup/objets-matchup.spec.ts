@@ -18,15 +18,32 @@ describe('ObjetsMatchup', () => {
     const element = await afficher({
       ...VIDE,
       games: 23,
-      builds: [{ items: [objet(1, 'Liandry'), objet(2, 'Rylai'), objet(3, 'Créateur de failles')], pickRate: 62.5, winRate: 50 }],
-      boots: [{ item: objet(4, 'Coques en acier'), pickRate: 100, winRate: 54.5 }],
+      builds: [{ items: [objet(1, 'Liandry'), objet(2, 'Rylai'), objet(3, 'Créateur de failles')], pickRate: 62.5, winRate: 50, games: 15, isReliable: true }],
+      boots: [{ item: objet(4, 'Coques en acier'), pickRate: 100, winRate: 54.5, games: 1, isReliable: false }],
     });
 
     expect([...element.querySelectorAll('.build .nom')].map((e) => e.textContent)).toEqual(['Liandry', 'Rylai', 'Créateur de failles']);
     expect(element.querySelector('.build')?.textContent).toContain('62,5 %');
     expect(element.querySelector('.build')?.textContent).toContain('50,0 % de victoires');
+    expect(element.querySelector('.build')?.textContent).toContain('15 parties');
     expect(element.textContent).toContain('Sur 23 parties');
     expect([...element.querySelectorAll('section')].map((e) => e.getAttribute('aria-label'))).toEqual(['Chaussures']);
+  });
+
+  it('grise les victoires qui reposent sur trop peu de parties, et dit pourquoi', async () => {
+    const choix = (id: number, games: number, isReliable: boolean) => ({ item: objet(id, `Objet ${id}`), pickRate: 50, winRate: 50, games, isReliable });
+    const element = await afficher({ ...VIDE, games: 12, boots: [choix(1, 11, true), choix(2, 1, false)] });
+
+    const lignes = [...element.querySelectorAll('section li')];
+    expect(lignes.map((l) => l.querySelector('.peu-fiable') !== null)).toEqual([false, true]);
+    expect(lignes[1].textContent).toContain('1 partie');
+    expect(element.textContent).toContain('En gris : moins de 10 parties');
+  });
+
+  it("n'explique pas le gris quand tout est fiable", async () => {
+    const element = await afficher({ ...VIDE, games: 12, boots: [{ item: objet(1, 'Bottes'), pickRate: 100, winRate: 50, games: 12, isReliable: true }] });
+
+    expect(element.textContent).not.toContain('En gris');
   });
 
   it("dit qu'aucun objet n'est connu, et où en est la lecture", async () => {
@@ -37,7 +54,7 @@ describe('ObjetsMatchup', () => {
   });
 
   it('montre les objets des meilleurs joueurs à la place des miens, avec leur compteur', async () => {
-    const boots = (name: string) => [{ item: objet(1, name), pickRate: 100, winRate: 50 }];
+    const boots = (name: string) => [{ item: objet(1, name), pickRate: 100, winRate: 50, games: 12, isReliable: true }];
     const element = await afficher({ ...VIDE, games: 9, boots: boots('Coques en acier') }, 'Lecture des objets : 1 / 2', {
       objets: { ...VIDE, games: 5, boots: boots('Sandales de Mercure') },
       compteur: '5 parties trouvées, recherche en cours',
