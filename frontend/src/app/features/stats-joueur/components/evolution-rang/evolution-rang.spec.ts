@@ -46,6 +46,15 @@ describe('EvolutionRang', () => {
     expect(element().textContent).toContain('Historique enregistré depuis le 11/12/2026');
   });
 
+  it('affiche le rang actuel et le record de la période', async () => {
+    requete().flush(historique([point(45, 1445), { ...point(63, 1463), date: '2026-12-12' }, point(47, 1447)]));
+    await fixture.whenStable();
+
+    expect(element().querySelector('.rang')?.textContent).toBe('Or II 47 LP');
+    expect(element().querySelector('.record')?.textContent).toContain('Or II 63 LP, le 12/12/2026');
+    expect(element().querySelector('.resume image')?.getAttribute('href')).toContain('emblem-gold.png');
+  });
+
   it('prévient quand il y a moins de deux points', async () => {
     requete().flush(historique([point(45, 1445)]));
     await fixture.whenStable();
