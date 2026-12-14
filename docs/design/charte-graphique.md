@@ -6,10 +6,10 @@ Aperçu : [propositions-style.html#nocturne](propositions-style.html#nocturne).
 ## Principes
 
 1. **Se faire oublier.** L'application est regardée du coin de l'œil, à côté d'un jeu sombre : fond sombre, peu de couleurs, pas d'effet lumineux.
-2. **Un seul accent.** Le violet sert à guider (action principale, filtre actif, courbe). Il n'est jamais décoratif.
+2. **Un seul accent.** Le violet sert à guider (action principale, filtre actif). Il n'est jamais décoratif.
 3. **Les chiffres d'abord.** Rang, LP et pourcentages sont les éléments les plus grands et les plus contrastés.
 4. **Des surfaces, pas des bordures.** Les blocs se distinguent par leur fond, pas par des traits.
-5. **Jamais la couleur seule.** Victoire et défaite sont toujours écrites (« V », « D », « Victoire », « Défaite ») en plus du vert et du rouge.
+5. **Jamais la couleur seule.** Victoire et défaite sont toujours écrites (« V », « D », « Victoire », « Défaite ») en plus du vert et du rouge ; un palier a toujours son nom et son emblème à côté de sa couleur.
 
 ## Couleurs
 
@@ -22,7 +22,7 @@ Les noms de la colonne « Variable » sont ceux à utiliser dans le code (variab
 | Surface 2 | `--color-surface-2` | `#1d2129` | éléments dans une carte : notes, champs, pistes de barres |
 | Texte | `--color-text` | `#e8eaf0` | texte principal, chiffres |
 | Texte secondaire | `--color-text-muted` | `#8b91a1` | libellés, dates, aides |
-| Accent | `--color-accent` | `#8b7bff` | action principale, filtre actif, courbe, focus |
+| Accent | `--color-accent` | `#8b7bff` | action principale, filtre actif, focus |
 | Accent 2 | `--color-accent-2` | `#5eead4` | indicateur « Partie en cours », notes libres |
 | Victoire | `--color-win` | `#4ade80` | victoires, gains de LP |
 | Défaite | `--color-loss` | `#f87171` | défaites, pertes de LP, erreurs |
@@ -67,7 +67,7 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 | **Filtre** (période, file, affichage) | pastille arrondie ; active = fond accent, texte couleur fond. |
 | **Carte de rang** | libellé de file en capitales, emblème rond, rang en grand, LP en secondaire, puis « 40 V · 35 D · 53,3 % » et la barre victoires/défaites. « Non classé » en texte secondaire. |
 | **Tableau par rôle** | Top → Support, nombre de parties, barre accent, pourcentage aligné à droite ; « Aucune partie » en texte secondaire. |
-| **Courbe du rang** | ligne accent de 2,5 px, aire accent à 12 % d'opacité, points ronds, paliers sur l'axe ; infobulle sur fond surface 2. |
+| **Courbe du rang** | ligne de 2 px à la couleur du palier traversé (`models/paliers.ts`), aire à 14 % d'opacité, un seul rond sur le rang actuel ou le point survolé ; emblèmes et noms des paliers sur l'axe, ou des divisions quand la courbe traverse un ou deux paliers ; rang actuel et record de la période au-dessus ; infobulle sur fond surface 2. |
 | **Partie** (liste) | fond surface 2, barre de 4 px à gauche (victoire ou défaite) ; résultat, puis mode de jeu, puis LP avec leur flèche ; score, objets et les dix champions. Le champion du joueur est rond avec un contour accent, les autres icônes sont carrées. |
 | **Matchup** | deux portraits ronds de 84 px séparés par « VS » ; l'adversaire a un contour défaite. |
 | **Note** | fond surface 2, pastille de couleur à gauche (défaite, victoire ou accent 2 pour une note libre), entête « 11/12/2026 · Défaite » en texte secondaire. |
