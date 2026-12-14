@@ -12,4 +12,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class EnTete {
   /** Une partie est ouverte dans le jeu : le lien porte une pastille. */
   readonly enJeu = input(false);
+  /** L'application PC a des paramètres ; un navigateur n'en a pas. */
+  readonly parametres = input(false);
 }
