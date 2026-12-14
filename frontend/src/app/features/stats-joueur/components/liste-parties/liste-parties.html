@@ -30,7 +30,7 @@
 
             <div class="resultat">
               <strong>{{ resultat(partie) }}</strong>
-              <span class="texte-aide">{{ partie.queueLabel }}</span>
+              <span class="texte-aide num">{{ partie.queueLabel }} · <span class="bloc">{{ anciennete(partie) }}</span></span>
               @if (partie.hasLeaguePoints) {
                 @if (partie.leaguePointsChange !== null) {
                   <span class="lp num"><span aria-hidden="true">{{ partie.win ? '▲' : '▼' }}</span> {{ lp(partie.leaguePointsChange) }}</span>
@@ -44,21 +44,16 @@
               <div class="score num">
                 <strong>{{ d.kills }} / {{ d.deaths }} / {{ d.assists }}</strong>
                 <span class="texte-aide">{{ d.creepScore }} CS · {{ d.killParticipation }} % des kills</span>
+                <span class="texte-aide">Durée <span class="bloc">{{ duree(d.durationSeconds) }}</span></span>
               </div>
               <div class="objets">
                 @for (objet of d.items; track $index) {
-                  <app-portrait [carre]="true" [nom]="objet.name" [source]="objet.imageUrl" [taille]="32" />
+                  <app-portrait [carre]="true" [nom]="objet.name" [source]="objet.imageUrl" [taille]="30" />
                 }
               </div>
-            } @else {
-              <p class="sans-detail texte-aide">Détail indisponible</p>
-            }
-
-            <div class="equipes">
-              <span class="texte-aide num">{{ moment(partie) }}</span>
-              @if (partie.details; as d) {
+              <div class="equipes">
                 @for (equipe of [d.blueTeam, d.redTeam]; track $index) {
-                  <div class="icones">
+                  <div class="equipe">
                     @for (champion of equipe; track $index) {
                       <app-portrait
                         [carre]="champion.id !== partie.champion.id"
@@ -70,8 +65,11 @@
                     }
                   </div>
                 }
-              }
-            </div>
+              </div>
+            } @else {
+              <p class="sans-detail texte-aide">Détail indisponible</p>
+            }
+
           </a>
         </li>
       } @empty {

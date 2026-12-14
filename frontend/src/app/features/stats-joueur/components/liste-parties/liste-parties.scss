@@ -15,7 +15,7 @@ li + li {
 
 .partie {
   display: grid;
-  grid-template-columns: 60px 104px 1fr auto auto;
+  grid-template-columns: 60px 150px 1fr auto auto;
   grid-template-areas: 'champion resultat score objets equipes';
   gap: 12px 20px;
   align-items: center;
@@ -88,24 +88,37 @@ li + li {
   }
 }
 
+// Ne se coupe pas en fin de ligne sur un écran étroit.
+.bloc {
+  white-space: nowrap;
+}
+
 .sans-detail {
   grid-area: score;
   margin: 0;
   text-align: center;
 }
 
-.objets {
+// Objets et équipes : deux rangées de même hauteur, en face l'une de l'autre, même s'il n'y a que peu d'objets.
+.objets,
+.equipes {
   display: grid;
+  grid-template-rows: repeat(2, 30px);
+  gap: 4px;
+}
+
+.objets {
   grid-area: objets;
-  grid-template-columns: repeat(4, 32px);
+  grid-template-columns: repeat(4, 30px);
+}
+
+.equipe {
+  display: flex;
   gap: 4px;
 }
 
 .equipes {
-  display: flex;
-  flex-direction: column;
   grid-area: equipes;
-  align-items: flex-end;
 
   .moi {
     outline: 2px solid var(--color-accent);
@@ -125,7 +138,7 @@ button {
   margin-top: 12px;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 880px) {
   .partie {
     grid-template-columns: 60px minmax(0, 1fr) auto;
     grid-template-areas:
@@ -146,11 +159,8 @@ button {
   }
 
   .objets {
-    grid-template-columns: repeat(7, 32px);
-  }
-
-  .equipes {
-    align-items: flex-start;
+    grid-template-rows: 30px;
+    grid-template-columns: repeat(7, 30px);
   }
 
   .score .texte-aide {
