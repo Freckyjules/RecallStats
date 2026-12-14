@@ -1,0 +1,93 @@
+<section class="carte parties" aria-label="Mes dernières parties">
+  <div class="entete-carte">
+    <h2>Mes dernières parties</h2>
+    <app-filtres nom="Parties à afficher" [options]="types" [valeur]="type()" (choisir)="choisirType($event)" />
+  </div>
+
+  @if (liste(); as l) {
+    <ol>
+      @for (partie of l.games; track partie.matchId) {
+        <li>
+          <a
+            class="partie"
+            [class.victoire]="partie.win && !partie.isRemake"
+            [class.defaite]="!partie.win && !partie.isRemake"
+            [routerLink]="matchup(partie)"
+          >
+            <div class="champion">
+              <app-portrait [carre]="true" [nom]="partie.champion.name" [source]="partie.champion.imageUrl" [taille]="60" />
+              @if (partie.details; as d) {
+                <div class="icones">
+                  @if (d.keystone; as rune) {
+                    <app-portrait [carre]="true" [nom]="rune.name" [source]="rune.imageUrl" [taille]="18" />
+                  }
+                  @for (sort of d.summonerSpells; track $index) {
+                    <app-portrait [carre]="true" [nom]="sort.name" [source]="sort.imageUrl" [taille]="18" />
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="resultat">
+              <strong>{{ resultat(partie) }}</strong>
+              <span class="texte-aide">{{ partie.queueLabel }}</span>
+              @if (partie.hasLeaguePoints) {
+                @if (partie.leaguePointsChange !== null) {
+                  <span class="lp num"><span aria-hidden="true">{{ partie.win ? '▲' : '▼' }}</span> {{ lp(partie.leaguePointsChange) }}</span>
+                } @else {
+                  <span class="texte-aide">LP inconnus</span>
+                }
+              }
+            </div>
+
+            @if (partie.details; as d) {
+              <div class="score num">
+                <strong>{{ d.kills }} / {{ d.deaths }} / {{ d.assists }}</strong>
+                <span class="texte-aide">{{ d.creepScore }} CS · {{ d.killParticipation }} % des kills</span>
+              </div>
+              <div class="objets">
+                @for (objet of d.items; track $index) {
+                  <app-portrait [carre]="true" [nom]="objet.name" [source]="objet.imageUrl" [taille]="32" />
+                }
+              </div>
+            } @else {
+              <p class="sans-detail texte-aide">Détail indisponible</p>
+            }
+
+            <div class="equipes">
+              <span class="texte-aide num">{{ moment(partie) }}</span>
+              @if (partie.details; as d) {
+                @for (equipe of [d.blueTeam, d.redTeam]; track $index) {
+                  <div class="icones">
+                    @for (champion of equipe; track $index) {
+                      <app-portrait
+                        [carre]="champion.id !== partie.champion.id"
+                        [class.moi]="champion.id === partie.champion.id"
+                        [nom]="champion.name"
+                        [source]="champion.imageUrl"
+                        [taille]="30"
+                      />
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </a>
+        </li>
+      } @empty {
+        <li class="vide">Aucune partie</li>
+      }
+    </ol>
+    @if (l.hasMissingDetails) {
+      <p class="texte-aide" role="status">Le détail de certaines parties n'a pas pu être lu chez Riot</p>
+    }
+    @if (l.hasMore) {
+      <button type="button" class="bouton-secondaire" [disabled]="enCours()" (click)="voirPlus()">{{ enCours() ? 'Chargement…' : 'Voir plus' }}</button>
+    }
+  } @else if (!erreur()) {
+    <p class="texte-aide">Chargement des parties…</p>
+  }
+  @if (erreur()) {
+    <p class="message-erreur" role="alert">{{ erreur() }}</p>
+  }
+</section>

@@ -16,6 +16,7 @@ public class PlayedMatch : IItemGame
     private string _championName;
     private string _opponentChampionName;
     private List<int>? _purchasedItems;
+    private MatchDetails? _details;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -94,6 +95,13 @@ public class PlayedMatch : IItemGame
         set { _purchasedItems = value; }
     }
 
+    /// <summary>Détail de la partie ; <c>null</c> pour une partie enregistrée avant qu'il soit gardé.</summary>
+    public MatchDetails? Details
+    {
+        get { return _details; }
+        set { _details = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
     public PlayedMatch()
     {
@@ -108,5 +116,6 @@ public class PlayedMatch : IItemGame
         _championName = string.Empty;
         _opponentChampionName = string.Empty;
         _purchasedItems = null;
+        _details = null;
     }
 }

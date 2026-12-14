@@ -21,6 +21,17 @@ export function ilYA(moment: Date, maintenant: Date): string {
   return `il y a ${Math.floor(heures / 24)} j`;
 }
 
+/** Durée d'une partie : « 29 min 24 s ». */
+export function formaterDuree(secondes: number): string {
+  return `${Math.floor(secondes / 60)} min ${secondes % 60} s`;
+}
+
+/** LP gagnés ou perdus, avec leur signe : « +20 LP », « −21 LP », « 0 LP ». */
+export function formaterLp(changement: number): string {
+  const signe = changement > 0 ? '+' : changement < 0 ? '−' : '';
+  return `${signe}${Math.abs(changement)} LP`;
+}
+
 /** Date ISO (AAAA-MM-JJ) écrite à la française (JJ/MM/AAAA). */
 export function dateFrancaise(date: string): string {
   const [annee, mois, jour] = date.split('-');

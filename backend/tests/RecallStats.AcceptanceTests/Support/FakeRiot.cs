@@ -1,6 +1,7 @@
 using RecallStats.Application.Common;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
+using RecallStats.Domain.Entities;
 using RecallStats.Domain.Enums;
 
 namespace RecallStats.AcceptanceTests.Support;
@@ -176,6 +177,11 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         ThrowIfUnavailable();
         return Task.FromResult(_matches.FirstOrDefault(m => m.MatchId == matchId));
     }
+
+    /// <summary>Donne le détail d'une partie ; sans appel, Riot renvoie la partie sans détail, comme les versions précédentes la gardaient.</summary>
+    /// <param name="matchId">La partie.</param>
+    /// <param name="details">Le détail.</param>
+    public void SetDetails(string matchId, MatchDetails details) => _matches.Single(m => m.MatchId == matchId).Details = details;
 
     /// <summary>Donne la chronologie des achats d'une partie.</summary>
     /// <param name="matchId">La partie.</param>

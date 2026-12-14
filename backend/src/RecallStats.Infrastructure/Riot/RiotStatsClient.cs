@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using RecallStats.Application.Common;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
+using RecallStats.Domain.Entities;
 using RecallStats.Domain.Enums;
 
 namespace RecallStats.Infrastructure.Riot;
@@ -12,6 +13,8 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
 {
     // Maximum autorisé par Riot pour une page d'identifiants de parties.
     private const int MatchIdsPageSize = 100;
+
+    private const int BlueTeamId = 100;
 
     private const string ItemPurchased = "ITEM_PURCHASED";
     private const string ItemUndo = "ITEM_UNDO";
@@ -108,7 +111,8 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             Role = role,
             ChampionName = player.ChampionName,
             OpponentChampionName = opponent?.ChampionName ?? string.Empty,
-            Patch = string.Join('.', match.Info.GameVersion.Split('.').Take(2))
+            Patch = string.Join('.', match.Info.GameVersion.Split('.').Take(2)),
+            Details = ToDetails(match.Info, player)
         };
     }
 
@@ -135,6 +139,27 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             .Where(e => e.ParticipantId == player && (e.Type == ItemPurchased || (e.Type == ItemUndo && e.BeforeId != 0)))
             .Select(e => new RiotItemEventDto { ItemId = e.Type == ItemUndo ? e.BeforeId : e.ItemId, IsUndo = e.Type == ItemUndo })
             .ToList();
+    }
+
+    private static MatchDetails ToDetails(RiotMatchInfoResponse info, RiotMatchParticipantResponse player)
+    {
+        int teamKills = info.Participants.Where(p => p.TeamId == player.TeamId).Sum(p => p.Kills);
+        int[] items = new[] { player.Item0, player.Item1, player.Item2, player.Item3, player.Item4, player.Item5, player.Item6 };
+        long duration = info.GameEndTimestamp is null ? info.GameDuration / 1000 : info.GameDuration;
+        return new MatchDetails
+        {
+            Kills = player.Kills,
+            Deaths = player.Deaths,
+            Assists = player.Assists,
+            CreepScore = player.TotalMinionsKilled + player.NeutralMinionsKilled,
+            KillParticipation = teamKills == 0 ? 0 : (int)Math.Round((player.Kills + player.Assists) * 100.0 / teamKills, MidpointRounding.AwayFromZero),
+            DurationSeconds = (int)duration,
+            ItemIds = items.Where(id => id != 0).ToList(),
+            KeystoneId = player.Perks.Styles.FirstOrDefault()?.Selections.FirstOrDefault()?.Perk ?? 0,
+            SummonerSpellIds = new List<int> { player.Summoner1Id, player.Summoner2Id },
+            BlueTeam = info.Participants.Where(p => p.TeamId == BlueTeamId).Select(p => p.ChampionName).ToList(),
+            RedTeam = info.Participants.Where(p => p.TeamId != BlueTeamId).Select(p => p.ChampionName).ToList()
+        };
     }
 
     private async Task<List<string>> GetQueueMatchIdsAsync(string puuid, string region, int queueId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)

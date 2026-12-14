@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { PlayerStats, QueueStats } from '../../models/player-stats';
 import { Statistiques } from './statistiques';
 
@@ -68,14 +69,14 @@ describe('Statistiques', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [Statistiques],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
-    // La courbe d'évolution et les stats par rôle ont leurs propres tests.
-    http.match((r) => r.url === '/api/rank-history' || r.url === '/api/role-stats');
+    // La courbe d'évolution, les stats par rôle et la liste des parties ont leurs propres tests.
+    http.match((r) => ['/api/rank-history', '/api/role-stats', '/api/games'].includes(r.url));
     http.verify();
   });
 

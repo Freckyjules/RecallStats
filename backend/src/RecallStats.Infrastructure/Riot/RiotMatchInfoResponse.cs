@@ -10,6 +10,7 @@ public class RiotMatchInfoResponse
     private long? _gameEndTimestamp;
     private string _gameVersion;
     private List<RiotMatchParticipantResponse> _participants;
+    private long _gameDuration;
 
     /// <summary>Identifiant de la file (420 Solo/Duo, 440 Flex).</summary>
     [JsonPropertyName("queueId")]
@@ -51,6 +52,14 @@ public class RiotMatchInfoResponse
         set { _participants = value; }
     }
 
+    /// <summary>Durée de la partie, en secondes ; en millisecondes pour les parties anciennes, sans heure de fin.</summary>
+    [JsonPropertyName("gameDuration")]
+    public long GameDuration
+    {
+        get { return _gameDuration; }
+        set { _gameDuration = value; }
+    }
+
     /// <summary>Initialise une partie vide, pour la désérialisation.</summary>
     public RiotMatchInfoResponse()
     {
@@ -59,5 +68,6 @@ public class RiotMatchInfoResponse
         _gameEndTimestamp = null;
         _gameVersion = string.Empty;
         _participants = new List<RiotMatchParticipantResponse>();
+        _gameDuration = 0;
     }
 }

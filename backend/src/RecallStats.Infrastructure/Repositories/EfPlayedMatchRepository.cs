@@ -90,6 +90,25 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetLatestAsync(string puuid, MatchQueue? queue, int count, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && (queue == null || m.Queue == queue))
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task SetDetailsAsync(string puuid, string matchId, MatchDetails details, CancellationToken ct)
+    {
+        PlayedMatch match = await _context.PlayedMatches.SingleAsync(m => m.Puuid == puuid && m.MatchId == matchId, ct);
+        match.Details = details;
+        await _context.SaveChangesAsync(ct);
+        _context.ChangeTracker.Clear();
+    }
+
+    /// <inheritdoc />
     public async Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct)
     {
         return await LaneMatches(puuid).CountAsync(m => !withoutItemsOnly || m.PurchasedItems == null, ct);
