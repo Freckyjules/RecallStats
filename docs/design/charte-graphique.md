@@ -68,6 +68,7 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 | **Carte de rang** | libellé de file en capitales, emblème rond, rang en grand, LP en secondaire, puis « 40 V · 35 D · 53,3 % » et la barre victoires/défaites. « Non classé » en texte secondaire. |
 | **Tableau par rôle** | Top → Support, nombre de parties, barre accent, pourcentage aligné à droite ; « Aucune partie » en texte secondaire. |
 | **Courbe du rang** | ligne accent de 2,5 px, aire accent à 12 % d'opacité, points ronds, paliers sur l'axe ; infobulle sur fond surface 2. |
+| **Partie** (liste) | fond surface 2, barre de 4 px à gauche (victoire ou défaite) ; résultat, puis mode de jeu, puis LP avec leur flèche ; score, objets et les dix champions. Le champion du joueur est rond avec un contour accent, les autres icônes sont carrées. |
 | **Matchup** | deux portraits ronds de 84 px séparés par « VS » ; l'adversaire a un contour défaite. |
 | **Note** | fond surface 2, pastille de couleur à gauche (défaite, victoire ou accent 2 pour une note libre), entête « 11/12/2026 · Défaite » en texte secondaire. |
 | **Champ texte** | fond surface 2, compteur « 120 / 500 » en texte secondaire sous le champ, contour accent au focus. |
@@ -83,5 +84,5 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 
 ## Images
 
-- Portraits de champions, emblèmes de rang et icônes d'objets viennent de **Data Dragon** (Riot), dans des cadres ronds.
+- Portraits de champions, emblèmes de rang et icônes d'objets viennent de **Data Dragon** (Riot), dans des cadres ronds ; carrés aux coins arrondis dans la liste des parties, où les icônes sont serrées.
 - Aucun logo Riot ou League of Legends dans l'interface, et rien qui imite l'interface officielle du jeu.
