@@ -68,11 +68,9 @@ export class ListeParties {
     return partie.isRemake ? 'Remake' : partie.win ? 'Victoire' : 'Défaite';
   }
 
-  /** « Il y a 8 h · 29 min 24 s ». */
-  protected moment(partie: Partie): string {
-    const anciennete = ilYA(new Date(partie.gameEndAt), new Date());
-    const texte = anciennete.charAt(0).toUpperCase() + anciennete.slice(1);
-    return partie.details ? `${texte} · ${this.duree(partie.details.durationSeconds)}` : texte;
+  /** « il y a 8 h ». */
+  protected anciennete(partie: Partie): string {
+    return ilYA(new Date(partie.gameEndAt), new Date());
   }
 
   /** Adresse du matchup ; `null` quand l'adversaire ou le rôle est inconnu : la partie n'est alors pas un lien. */
