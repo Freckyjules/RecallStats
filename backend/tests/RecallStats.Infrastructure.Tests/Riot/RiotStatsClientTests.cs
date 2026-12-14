@@ -1,4 +1,5 @@
 using RecallStats.Application.Dtos;
+using RecallStats.Domain.Entities;
 using RecallStats.Domain.Enums;
 using RecallStats.Infrastructure.Riot;
 using RecallStats.Infrastructure.Tests.Fakes;
@@ -27,6 +28,30 @@ public class RiotStatsClientTests
         Assert.Equal(LaneRole.Mid, match?.Role);
         Assert.Equal("Zed", match?.OpponentChampionName);
         Assert.Equal(MatchQueue.SoloDuo, match?.Queue);
+    }
+
+    /// <summary>Le détail additionne sbires et monstres, calcule la part des kills de l'équipe et ignore les emplacements vides.</summary>
+    [Fact]
+    public async Task GetMatchAsync_ShouldReadDetails()
+    {
+        RiotStatsClient client = Client(_ => """
+            { "info": { "queueId": 420, "gameCreation": 1, "gameEndTimestamp": 1765400000000, "gameDuration": 1764, "participants": [
+              { "puuid": "e1", "teamId": 100, "teamPosition": "TOP", "championName": "Teemo", "kills": 40 },
+              { "puuid": "moi", "teamId": 200, "teamPosition": "TOP", "championName": "Mordekaiser", "kills": 9, "deaths": 7, "assists": 2,
+                "totalMinionsKilled": 210, "neutralMinionsKilled": 4, "item0": 3146, "item1": 0, "item2": 3111, "item6": 3340, "summoner1Id": 14, "summoner2Id": 4,
+                "perks": { "styles": [ { "selections": [ { "perk": 8010 }, { "perk": 9111 } ] }, { "selections": [ { "perk": 8473 } ] } ] } },
+              { "puuid": "allie", "teamId": 200, "teamPosition": "JUNGLE", "championName": "Kayn", "kills": 22 } ] } }
+            """);
+
+        MatchDetails? details = (await client.GetMatchAsync("EUW1_1", "moi", "EUW", CancellationToken.None))?.Details;
+
+        Assert.NotNull(details);
+        Assert.Equal((9, 7, 2, 214, 35, 1764), (details.Kills, details.Deaths, details.Assists, details.CreepScore, details.KillParticipation, details.DurationSeconds));
+        Assert.Equal(new[] { 3146, 3111, 3340 }, details.ItemIds);
+        Assert.Equal(8010, details.KeystoneId);
+        Assert.Equal(new[] { 14, 4 }, details.SummonerSpellIds);
+        Assert.Equal(new[] { "Teemo" }, details.BlueTeam);
+        Assert.Equal(new[] { "Mordekaiser", "Kayn" }, details.RedTeam);
     }
 
     /// <summary>Une partie d'un mode non pris en charge (ARAM) est écartée.</summary>
