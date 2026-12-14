@@ -1,0 +1,47 @@
+<h1>Préparer un matchup</h1>
+
+@if (!compte()) {
+  <section class="carte">
+    <p class="texte-aide">Choisis d'abord ton compte sur la page <a routerLink="/">Statistiques</a>.</p>
+  </section>
+} @else {
+  <app-choix-matchup [roleParDefaut]="roleHabituel()" />
+
+  @if (vue(); as v) {
+    <div class="duo">
+      <section class="carte" aria-label="Matchups difficiles">
+        <div class="entete-carte"><h2>Matchups difficiles</h2></div>
+        @if (v.difficult.length > 0) {
+          <app-liste-matchups [matchups]="v.difficult" [compacte]="true" [signalerSansNote]="true" />
+        } @else {
+          <p class="texte-aide">Aucun pour l'instant : il faut au moins 5 parties sur un matchup.</p>
+        }
+      </section>
+      <section class="carte" aria-label="Tes points forts">
+        <div class="entete-carte"><h2>Tes points forts</h2></div>
+        @if (v.strengths.length > 0) {
+          <app-liste-matchups [matchups]="v.strengths" [compacte]="true" />
+        } @else {
+          <p class="texte-aide">Aucun pour l'instant : il faut au moins 5 parties sur un matchup.</p>
+        }
+      </section>
+    </div>
+
+    <section class="carte" aria-label="Tes matchups les plus joués">
+      <div class="entete-carte"><h2>Tes matchups les plus joués</h2></div>
+      @if (v.mostPlayed.length > 0) {
+        <app-liste-matchups [matchups]="v.mostPlayed" />
+      } @else {
+        <p class="texte-aide">Aucune partie avec un adversaire de lane pour l'instant.</p>
+      }
+      @if (v.hasMore) {
+        <button type="button" class="bouton-secondaire plus" (click)="voirPlus()">Voir plus</button>
+      }
+      @if (synchro.texte()) {
+        <p class="texte-aide num avancement" role="status">{{ synchro.texte() }}</p>
+      }
+    </section>
+  } @else if (erreur()) {
+    <section class="carte"><p class="message-erreur" role="alert">Tes matchups n'ont pas pu être chargés.</p></section>
+  }
+}

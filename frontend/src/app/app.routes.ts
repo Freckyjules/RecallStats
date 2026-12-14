@@ -7,6 +7,11 @@ export const routes: Routes = [
     title: 'Matchup · RecallStats',
   },
   {
+    path: 'preparer-un-matchup',
+    loadComponent: () => import('./features/notes-matchup/pages/preparation-page/preparation-page').then((m) => m.PreparationPage),
+    title: 'Préparer un matchup · RecallStats',
+  },
+  {
     path: 'partie-en-cours',
     loadChildren: () => import('./features/partie-en-cours/partie-en-cours.routes').then((m) => m.routes),
   },

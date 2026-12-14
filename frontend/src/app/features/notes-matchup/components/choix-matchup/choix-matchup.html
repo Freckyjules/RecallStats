@@ -1,10 +1,50 @@
-<section class="carte" aria-label="Préparer un matchup">
-  <div class="entete-carte"><h2>Préparer un matchup</h2></div>
+<section class="carte" aria-label="Chercher un matchup">
+  <div class="entete-carte"><h2>Chercher un matchup</h2></div>
   <form (submit)="ouvrir($event)">
-    <app-recherche-champion libelle="Mon champion" (choisir)="champion.set($event)" />
-    <span class="vs" aria-hidden="true">VS</span>
-    <app-recherche-champion libelle="Adversaire" (choisir)="adversaire.set($event)" />
-    <app-filtres nom="Rôle" [options]="roles" [valeur]="role()" (choisir)="role.set($event)" />
-    <button type="submit" class="bouton-principal" [disabled]="!complet()">Ouvrir le matchup</button>
+    <div class="champions">
+      <app-recherche-champion libelle="Mon champion" (choisir)="champion.set($event)" />
+      <span class="vs" aria-hidden="true">VS</span>
+      <app-recherche-champion libelle="Adversaire" (choisir)="adversaire.set($event)" />
+    </div>
+    <app-filtres nom="Rôle" [options]="roles" [valeur]="role()" (choisir)="roleChoisi.set($event)" />
+
+    @let r = resultat();
+    <div aria-live="polite">
+      @switch (r.etat) {
+        @case ('matchup') {
+          <div class="resultat">
+            <app-portrait [nom]="r.matchup.champion.name" [source]="r.matchup.champion.imageUrl" [taille]="56" />
+            <span class="vs" aria-hidden="true">VS</span>
+            <app-portrait [nom]="r.matchup.opponent.name" [source]="r.matchup.opponent.imageUrl" [taille]="56" [adverse]="true" />
+            <div class="bilan">
+              @if (r.matchup.games > 0) {
+                <strong class="num">{{ pourcentage(r.matchup.winRate) }} de victoires</strong>
+                <span class="texte-aide num">{{ parties(r.matchup.games) }} · {{ texteNotes(r.notes) }}</span>
+              } @else {
+                <strong>Premier matchup contre {{ r.matchup.opponent.name }}</strong>
+                <span class="texte-aide num">{{ texteNotes(r.notes) }}</span>
+              }
+            </div>
+          </div>
+        }
+        @case ('champions') {
+          @if (r.champions.length > 0) {
+            <p class="texte-aide">Tes champions déjà joués contre {{ r.adversaire.name }}</p>
+            <app-liste-matchups [matchups]="r.champions" [sansAdversaire]="true" />
+          } @else {
+            <p class="texte-aide">Tu n'as jamais affronté {{ r.adversaire.name }} dans ce rôle.</p>
+          }
+        }
+        @case ('erreur') {
+          <p class="message-erreur" role="alert">Le résultat n'a pas pu être chargé.</p>
+        }
+        @default {
+          <p class="texte-aide">Choisis un adversaire et un rôle pour voir tes résultats contre lui.</p>
+        }
+      }
+    </div>
+    @if (complet()) {
+      <button type="submit" class="bouton-principal">Ouvrir le matchup</button>
+    }
   </form>
 </section>
