@@ -6,6 +6,10 @@
   background: var(--color-surface-2);
 }
 
+:host(.carre) {
+  border-radius: 22%;
+}
+
 :host(.adverse) {
   box-shadow: 0 0 0 2px var(--color-loss);
 }
