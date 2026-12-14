@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ObservedGame } from './jeu-local';
+import { ObservedGame, PontPc } from './jeu-local';
 import { LiveGame } from './live-game';
 import { DELAI_REGARD_MS, SuiviPartie } from './suivi-partie';
 
@@ -59,13 +59,8 @@ describe("SuiviPartie dans l'application PC", () => {
   let suivi: SuiviPartie;
 
   function ouvrir(readGame: () => Promise<ObservedGame | null>): void {
-    window.recallStats = {
-      readGame,
-      checkUpdate: () => Promise.resolve({ status: 'failed' }),
-      finishUpdateDownload: () => Promise.resolve({ status: 'failed' }),
-      readyUpdate: () => Promise.resolve(null),
-      installUpdate: () => Promise.resolve(),
-    };
+    const pont: Partial<PontPc> = { readGame };
+    window.recallStats = pont as PontPc;
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

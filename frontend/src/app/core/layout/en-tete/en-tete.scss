@@ -51,15 +51,23 @@ a {
   }
 }
 
-// Fenêtre étroite : la navigation passe sous le logo, et le bouton de droite garde sa place.
+.parametres {
+  flex-shrink: 0;
+  padding: 0 9px;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+// Fenêtre étroite : la navigation passe sous le logo, et les boutons de droite gardent leur place.
 @media (max-width: 720px) {
   .en-tete {
     flex-wrap: wrap;
     padding: 12px 16px;
-  }
-
-  .nom {
-    flex: 1;
   }
 
   nav {
@@ -68,14 +76,14 @@ a {
     margin-left: 0;
   }
 
-  a {
+  nav a {
     padding: 0 10px;
     font-size: 13px;
   }
 }
 
 @media (max-width: 420px) {
-  a {
+  nav a {
     padding: 0 7px;
   }
 }
