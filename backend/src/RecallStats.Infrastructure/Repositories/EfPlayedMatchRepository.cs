@@ -60,10 +60,10 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public async Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue? queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         return await _context.PlayedMatches.AsNoTracking()
-            .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .Where(m => m.Puuid == puuid && (queue == null || m.Queue == queue) && m.GameEndAt >= from && m.GameEndAt < to)
             .ToListAsync(ct);
     }
 
@@ -106,6 +106,22 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
         match.Details = details;
         await _context.SaveChangesAsync(ct);
         _context.ChangeTracker.Clear();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<MatchupRecord>> GetMatchupRecordsAsync(string puuid, CancellationToken ct)
+    {
+        return await LaneMatches(puuid)
+            .GroupBy(m => new { m.ChampionName, m.OpponentChampionName, m.Role })
+            .Select(g => new MatchupRecord
+            {
+                ChampionId = g.Key.ChampionName,
+                OpponentId = g.Key.OpponentChampionName,
+                Role = g.Key.Role ?? LaneRole.Top,
+                Games = g.Count(),
+                Wins = g.Count(m => m.Win)
+            })
+            .ToListAsync(ct);
     }
 
     /// <inheritdoc />

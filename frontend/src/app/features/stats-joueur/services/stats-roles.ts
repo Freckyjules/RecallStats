@@ -11,6 +11,7 @@ export class StatsRolesApi {
 
   /** Compte les parties déjà lues ; n'interroge pas Riot. */
   lire(demande: RoleStatsQuery): Observable<RoleStats> {
-    return this.http.get<RoleStats>('/api/role-stats', { params: paramsPeriode(demande).set('queue', demande.queue) });
+    const params = paramsPeriode(demande);
+    return this.http.get<RoleStats>('/api/role-stats', { params: demande.queue ? params.set('queue', demande.queue) : params });
   }
 }

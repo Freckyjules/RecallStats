@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { formaterDuree, formaterLp, ilYA } from '../../../../shared/format/format';
-import { Filtres, OptionFiltre } from '../../../../shared/ui/filtres/filtres';
 import { Portrait } from '../../../../shared/ui/portrait/portrait';
-import { FiltreParties, ListeParties as Liste, Partie } from '../../models/partie';
+import { ListeParties as Liste, Partie } from '../../models/partie';
+import { FiltreParties } from '../../models/role-stats';
 import { ListePartiesApi } from '../../services/liste-parties';
 import { messagePour } from '../../services/messages-erreur';
 
@@ -16,7 +16,7 @@ export const PAGE = 10;
 /** Dernières parties du compte suivi, avec leur détail et leurs LP ; un clic ouvre le matchup. */
 @Component({
   selector: 'app-liste-parties',
-  imports: [Filtres, Portrait, RouterLink],
+  imports: [Portrait, RouterLink],
   templateUrl: './liste-parties.html',
   styleUrl: './liste-parties.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,37 +26,27 @@ export class ListeParties {
   private readonly synchro = inject(SynchroParties);
   private lecture: Subscription | undefined;
 
+  /** Type de partie choisi, partagé avec les stats par rôle ; en changer repart des dernières parties. */
+  readonly type = input.required<FiltreParties>();
   /** Change à chaque mise à jour des statistiques. */
   readonly version = input.required<number>();
 
-  protected readonly types: OptionFiltre<FiltreParties>[] = [
-    { valeur: null, libelle: 'Toutes' },
-    { valeur: 'SoloDuo', libelle: 'Solo/Duo' },
-    { valeur: 'Flex', libelle: 'Flex' },
-    { valeur: 'Normal', libelle: 'Normale' },
-  ];
-  protected readonly type = signal<FiltreParties>(null);
   protected readonly liste = signal<Liste | null>(null);
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
-  private readonly nombre = signal(PAGE);
+  private readonly nombre = linkedSignal({ source: this.type, computation: () => PAGE });
 
   protected readonly duree = formaterDuree;
   protected readonly lp = formaterLp;
 
   constructor() {
     effect(() => {
+      this.type();
       this.version();
       this.synchro.version();
       untracked(() => this.charger());
     });
     inject(DestroyRef).onDestroy(() => this.lecture?.unsubscribe());
-  }
-
-  protected choisirType(type: FiltreParties): void {
-    this.type.set(type);
-    this.nombre.set(PAGE);
-    this.charger();
   }
 
   protected voirPlus(): void {

@@ -42,10 +42,10 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue? queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         IReadOnlyList<PlayedMatch> result = _matches
-            .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .Where(m => m.Puuid == puuid && (queue == null || m.Queue == queue) && m.GameEndAt >= from && m.GameEndAt < to)
             .ToList();
         return Task.FromResult(result);
     }
@@ -87,6 +87,23 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
     {
         _matches.Single(m => m.Puuid == puuid && m.MatchId == matchId).Details = details;
         return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<MatchupRecord>> GetMatchupRecordsAsync(string puuid, CancellationToken ct)
+    {
+        IReadOnlyList<MatchupRecord> result = LaneMatches(puuid)
+            .GroupBy(m => (m.ChampionName, m.OpponentChampionName, m.Role))
+            .Select(g => new MatchupRecord
+            {
+                ChampionId = g.Key.ChampionName,
+                OpponentId = g.Key.OpponentChampionName,
+                Role = g.Key.Role ?? LaneRole.Top,
+                Games = g.Count(),
+                Wins = g.Count(m => m.Win)
+            })
+            .ToList();
+        return Task.FromResult(result);
     }
 
     /// <inheritdoc />

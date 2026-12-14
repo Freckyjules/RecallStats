@@ -118,6 +118,19 @@ describe('Statistiques', () => {
     expect([params.get('period'), params.get('from'), params.get('to')]).toEqual(['Custom', '2026-11-01', '2026-11-15']);
   });
 
+  it('propose d’actualiser une fois les dates appliquées', async () => {
+    await repondre(await ouvrir(), stats());
+    cliquer('Entre deux dates');
+    await fixture.whenStable();
+    const bouton = () => element().querySelector('.actions button')?.textContent?.trim();
+    expect(bouton()).toBe('Appliquer');
+
+    cliquer('Appliquer');
+    await repondre(requete(), stats());
+
+    expect(bouton()).toBe('Actualiser');
+  });
+
   it('affiche le refus de la période sous le choix des dates', async () => {
     await repondre(await ouvrir(), stats());
     cliquer('Entre deux dates');

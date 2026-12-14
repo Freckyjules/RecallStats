@@ -3,6 +3,7 @@
   <span class="nom">RecallStats</span>
   <nav aria-label="Navigation principale">
     <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Statistiques</a>
+    <a routerLink="/preparer-un-matchup" routerLinkActive="actif" ariaCurrentWhenActive="page">Préparer un matchup</a>
     <a routerLink="/partie-en-cours" routerLinkActive="actif" ariaCurrentWhenActive="page">
       @if (enJeu()) {
         <span class="pastille" aria-hidden="true"></span>

@@ -1,0 +1,8 @@
+<section class="carte" aria-label="Mes parties">
+  <div class="entete-carte">
+    <h2>Mes parties</h2>
+    <app-filtres nom="Type de partie" [options]="types" [valeur]="type()" (choisir)="type.set($event)" />
+  </div>
+  <app-stats-roles [periode]="periode()" [type]="type()" [version]="version()" />
+  <app-liste-parties [type]="type()" [version]="version()" />
+</section>

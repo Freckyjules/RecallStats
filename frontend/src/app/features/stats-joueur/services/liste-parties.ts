@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { FiltreParties, ListeParties } from '../models/partie';
+import { ListeParties } from '../models/partie';
+import { FiltreParties } from '../models/role-stats';
 
 /** Appel HTTP de la liste des parties. */
 @Injectable({ providedIn: 'root' })

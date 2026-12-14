@@ -1,5 +1,3 @@
-import { MatchQueue } from './role-stats';
-
 /** Image du jeu, avec son nom français. */
 export interface Icone {
   name: string;
@@ -50,6 +48,3 @@ export interface ListeParties {
   hasMore: boolean;
   hasMissingDetails: boolean;
 }
-
-/** Type de partie montré dans la liste ; `null` pour tous. */
-export type FiltreParties = MatchQueue | null;
