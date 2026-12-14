@@ -1,9 +1,10 @@
-import { BrowserWindow, app, ipcMain, net, protocol, session, shell } from 'electron';
+import { BrowserWindow, app, ipcMain, net, protocol, screen, session, shell } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import { join } from 'node:path';
 import { createAppContent } from './app-content';
 import { readGame } from './live-client';
 import { UpdateManager } from './update-manager';
+import { Screen, WINDOW_SIZE, WindowChoice, WindowSettings, WindowSettingsView } from './window-settings';
 
 const APP_SCHEME = 'app';
 /** Adresse du front : livré avec l'application installée, servi par Angular en développement. */
@@ -25,10 +26,20 @@ function isAppUrl(url: string): boolean {
   return parsed?.protocol === APP_URL.protocol && parsed.host === APP_URL.host;
 }
 
-function createWindow(): void {
+/** Écrans branchés, l'écran principal en premier. */
+function listScreens(): Screen[] {
+  const primaryId = screen.getPrimaryDisplay().id;
+  return screen
+    .getAllDisplays()
+    .map(({ id, label, bounds, workArea }) => ({ id, label, bounds, workArea, isPrimary: id === primaryId }))
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+}
+
+function createWindow(settings: WindowSettings): void {
   const window = new BrowserWindow({
-    width: 1280,
-    height: 860,
+    ...WINDOW_SIZE,
+    // Montrée une fois placée : elle ne passe jamais par l'écran principal.
+    show: false,
     minWidth: 480,
     minHeight: 480,
     title: 'RecallStats',
@@ -44,6 +55,8 @@ function createWindow(): void {
     },
   });
   mainWindow = window;
+  settings.place(window);
+  window.show();
 
   // Un autre site n'a rien à faire dans cette fenêtre : il s'ouvre dans le navigateur.
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -75,8 +88,17 @@ function open(window: BrowserWindow): void {
 }
 
 /** Ouvre une porte à la page, et à elle seule : un autre site n'obtient rien. */
-function handle<T>(channel: string, action: () => Promise<T>): void {
-  ipcMain.handle(channel, (event) => (isAppUrl(event.senderFrame?.url ?? '') ? action() : null));
+function handle<T>(channel: string, action: (argument: unknown) => T | Promise<T>): void {
+  ipcMain.handle(channel, (event, argument: unknown) => (isAppUrl(event.senderFrame?.url ?? '') ? action(argument) : null));
+}
+
+/** Enregistre le choix, puis l'applique à la fenêtre ouverte pour montrer ce qu'il donne. */
+async function saveWindowSettings(settings: WindowSettings, choice: WindowChoice): Promise<WindowSettingsView> {
+  await settings.save(choice);
+  if (mainWindow !== null) {
+    settings.place(mainWindow);
+  }
+  return settings.view();
 }
 
 function openOutside(url: string): void {
@@ -114,6 +136,10 @@ if (!app.requestSingleInstanceLock()) {
     handle('finish-update-download', () => updates.finishDownload());
     handle('ready-update', () => updates.readyVersion());
     handle('install-update', () => updates.install());
-    createWindow();
+
+    const settings = new WindowSettings(join(app.getPath('userData'), 'fenetre.json'), listScreens);
+    handle('read-window-settings', () => settings.view());
+    handle('save-window-settings', (choice) => saveWindowSettings(settings, choice as WindowChoice));
+    createWindow(settings);
   });
 }
