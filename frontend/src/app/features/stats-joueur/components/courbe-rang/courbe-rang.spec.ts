@@ -26,15 +26,34 @@ describe('CourbeRang', () => {
     await fixture.whenStable();
   });
 
-  it('trace un point par relevé et les divisions sur l\'axe', () => {
-    expect(element().querySelectorAll('circle.point').length).toBe(3);
-    expect(element().querySelector('svg')?.textContent).toContain('Or II');
+  const hauteurs = () => element().querySelector('path.ligne')!.getAttribute('d')!.split(' ').map((p) => Number(p.split(',')[1]));
+  const reperes = () => [...element().querySelectorAll('svg image')].map((i) => [i.parentElement!.nextElementSibling!.textContent, i.getAttribute('href')!.split('/').pop()]);
+
+  it('passe par chaque relevé, avec un seul rond sur le dernier', () => {
+    expect(hauteurs().length).toBe(3);
+    expect(element().querySelectorAll('circle.point').length).toBe(1);
   });
 
-  it('place un point plus haut quand le rang est meilleur', () => {
-    const [premier, second] = [...element().querySelectorAll('circle.point')].map((c) => Number(c.getAttribute('cy')));
+  it('monte quand le rang est meilleur', () => {
+    const [premier, second] = hauteurs();
 
     expect(second).toBeLessThan(premier);
+  });
+
+  it('affiche les divisions et leur emblème quand la courbe reste dans un palier', () => {
+    expect(reperes()).toEqual([['Or II', 'emblem-gold.png']]);
+  });
+
+  it('affiche les paliers et leur emblème quand la courbe en traverse plusieurs', async () => {
+    fixture.componentRef.setInput('points', [point(0, 900, null, true), point(0, 2200, null, true)]);
+    fixture.componentRef.setInput('axe', [{ label: 'Argent III', score: 900 }]);
+    await fixture.whenStable();
+
+    expect(reperes()).toEqual([['Argent', 'emblem-silver.png'], ['Or', 'emblem-gold.png'], ['Platine', 'emblem-platinum.png'], ['Émeraude', 'emblem-emerald.png']]);
+  });
+
+  it('prend la couleur du palier', () => {
+    expect(element().querySelector('circle.point')!.getAttribute('fill')).toBe('#c08f2e');
   });
 
   it('affiche le détail du point choisi au clavier', async () => {
