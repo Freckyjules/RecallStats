@@ -42,6 +42,7 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
             services.RemoveAll<IRiotStatsClient>();
             services.RemoveAll<IChampionCatalog>();
             services.RemoveAll<IItemCatalog>();
+            services.RemoveAll<ILoadoutCatalog>();
             services.RemoveAll<IRiotTopPlayerClient>();
             services.RemoveAll<IPatchCatalog>();
             services.RemoveAll<TimeProvider>();
@@ -55,6 +56,7 @@ public class RecallStatsApplication : WebApplicationFactory<Program>
             services.AddSingleton<IPatchCatalog, FakePatchCatalog>();
             services.AddSingleton<IChampionCatalog, FakeChampionCatalog>();
             services.AddSingleton<IItemCatalog, FakeItemCatalog>();
+            services.AddSingleton<ILoadoutCatalog, FakeLoadoutCatalog>();
             services.AddSingleton<TimeProvider>(_time);
         });
     }

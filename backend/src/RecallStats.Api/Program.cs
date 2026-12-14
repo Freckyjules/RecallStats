@@ -57,6 +57,7 @@ builder.Services.AddSingleton<IRiotCallBudget>(services => services.GetRequiredS
 builder.Services.AddSingleton<IPatchCatalog, DataDragonPatchCatalog>();
 builder.Services.AddSingleton<IChampionCatalog, DataDragonChampionCatalog>();
 builder.Services.AddSingleton<IItemCatalog, DataDragonItemCatalog>();
+builder.Services.AddSingleton<ILoadoutCatalog, DataDragonLoadoutCatalog>();
 builder.Services.AddScoped<ITrackedAccountRepository, EfTrackedAccountRepository>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IRequestedPlayer, HeaderRequestedPlayer>();
@@ -79,6 +80,7 @@ builder.Services.AddScoped<IMatchupNoteService, MatchupNoteService>();
 builder.Services.AddScoped<ITopPlayerSurveyService, TopPlayerSurveyService>();
 builder.Services.AddScoped<ITopPlayerSearchService, TopPlayerSearchService>();
 builder.Services.AddScoped<ITopPlayerItemsService, TopPlayerItemsService>();
+builder.Services.AddScoped<IGameListService, GameListService>();
 AddRiotClient(builder.Services.AddHttpClient<IRiotAccountClient, RiotAccountClient>(), true);
 AddRiotClient(builder.Services.AddHttpClient<IRiotStatsClient, RiotStatsClient>(), true);
 AddRiotClient(builder.Services.AddHttpClient<IRiotTopPlayerClient, RiotTopPlayerClient>(), false);

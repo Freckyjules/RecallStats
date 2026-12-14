@@ -72,6 +72,24 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetLatestAsync(string puuid, MatchQueue? queue, int count, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = _matches
+            .Where(m => m.Puuid == puuid && (queue is null || m.Queue == queue))
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc />
+    public Task SetDetailsAsync(string puuid, string matchId, MatchDetails details, CancellationToken ct)
+    {
+        _matches.Single(m => m.Puuid == puuid && m.MatchId == matchId).Details = details;
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
     public Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct)
     {
         return Task.FromResult(LaneMatches(puuid).Count(m => !withoutItemsOnly || m.PurchasedItems is null));

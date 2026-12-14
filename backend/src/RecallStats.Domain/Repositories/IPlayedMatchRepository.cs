@@ -50,6 +50,21 @@ public interface IPlayedMatchRepository
     /// <returns>Les parties, remakes compris.</returns>
     Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
 
+    /// <summary>Lit les dernières parties d'un joueur, remakes compris.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="queue">Le type de partie ; <c>null</c> pour tous.</param>
+    /// <param name="count">Nombre maximal de parties.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties, de la plus récente à la plus ancienne.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetLatestAsync(string puuid, MatchQueue? queue, int count, CancellationToken ct);
+
+    /// <summary>Enregistre le détail d'une partie déjà connue.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="matchId">L'identifiant Riot de la partie.</param>
+    /// <param name="details">Le détail.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    Task SetDetailsAsync(string puuid, string matchId, MatchDetails details, CancellationToken ct);
+
     /// <summary>Compte les parties avec un adversaire de lane, remakes exclus : celles dont les objets sont utiles.</summary>
     /// <param name="puuid">Le joueur.</param>
     /// <param name="withoutItemsOnly">Ne compter que celles dont les objets ne sont pas encore lus.</param>

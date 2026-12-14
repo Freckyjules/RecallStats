@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
 
-/** Portrait rond d'un champion ; affiche son initiale quand l'image est indisponible. */
+/** Portrait d'un champion, rond par défaut ; affiche son initiale quand l'image est indisponible. */
 @Component({
   selector: 'app-portrait',
   template: `
@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
   `,
   styleUrl: './portrait.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style.width.px]': 'taille()', '[style.height.px]': 'taille()', '[class.adverse]': 'adverse()' },
+  host: { '[style.width.px]': 'taille()', '[style.height.px]': 'taille()', '[class.adverse]': 'adverse()', '[class.carre]': 'carre()' },
 })
 export class Portrait {
   /** Nom du champion. */
@@ -21,6 +21,8 @@ export class Portrait {
   readonly source = input('');
   /** Côté en pixels. */
   readonly taille = input(84);
+  /** Cadre carré aux coins arrondis, pour les rangées d'icônes serrées. */
+  readonly carre = input(false);
   /** Champion ennemi : contour « défaite ». */
   readonly adverse = input(false);
 

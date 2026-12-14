@@ -395,6 +395,53 @@ namespace RecallStats.Infrastructure.Data.Migrations
 
                     b.ToTable("TrackedAccounts", (string)null);
                 });
+
+            modelBuilder.Entity("RecallStats.Domain.Entities.PlayedMatch", b =>
+                {
+                    b.OwnsOne("RecallStats.Domain.Entities.MatchDetails", "Details", b1 =>
+                        {
+                            b1.Property<int>("PlayedMatchId");
+
+                            b1.Property<int>("Assists");
+
+                            b1.PrimitiveCollection<string>("BlueTeam")
+                                .IsRequired();
+
+                            b1.Property<int>("CreepScore");
+
+                            b1.Property<int>("Deaths");
+
+                            b1.Property<int>("DurationSeconds");
+
+                            b1.PrimitiveCollection<string>("ItemIds")
+                                .IsRequired();
+
+                            b1.Property<int>("KeystoneId");
+
+                            b1.Property<int>("KillParticipation");
+
+                            b1.Property<int>("Kills");
+
+                            b1.PrimitiveCollection<string>("RedTeam")
+                                .IsRequired();
+
+                            b1.PrimitiveCollection<string>("SummonerSpellIds")
+                                .IsRequired();
+
+                            b1.HasKey("PlayedMatchId");
+
+                            b1.ToTable("PlayedMatches");
+
+                            b1
+                                .ToJson("Details")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PlayedMatchId");
+                        });
+
+                    b.Navigation("Details");
+                });
 #pragma warning restore 612, 618
         }
     }

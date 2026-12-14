@@ -1,4 +1,4 @@
-import { formaterPourcentage, ilYA } from './format';
+import { formaterDuree, formaterLp, formaterPourcentage, ilYA } from './format';
 
 describe('formaterPourcentage', () => {
   it.each([
@@ -7,6 +7,22 @@ describe('formaterPourcentage', () => {
     [100, '100,0 %'],
   ])('écrit %s comme « %s »', (valeur, attendu) => {
     expect(formaterPourcentage(valeur)).toBe(attendu);
+  });
+});
+
+describe('formaterDuree', () => {
+  it('écrit les minutes et les secondes', () => {
+    expect(formaterDuree(1764)).toBe('29 min 24 s');
+  });
+});
+
+describe('formaterLp', () => {
+  it.each([
+    [20, '+20 LP'],
+    [-21, '−21 LP'],
+    [0, '0 LP'],
+  ])('écrit %s comme « %s »', (changement, attendu) => {
+    expect(formaterLp(changement)).toBe(attendu);
   });
 });
 

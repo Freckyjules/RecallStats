@@ -31,23 +31,13 @@ public static class RecentGames
         {
             MatchId = match.MatchId,
             Date = StatsPeriodRange.LocalDate(match.GameEndAt, timeProvider),
-            QueueLabel = QueueLabel(match.Queue),
+            QueueLabel = PlayedMatches.QueueLabel(match.Queue),
             Champion = await champions.GetAsync(match.ChampionName, ct),
             Opponent = await champions.GetAsync(opponentId, ct),
             Role = role,
             RoleLabel = RoleLabels.Of(role),
             Win = match.Win,
             Note = note is null ? null : NoteTexts.ToDto(note, timeProvider)
-        };
-    }
-
-    private static string QueueLabel(MatchQueue queue)
-    {
-        return queue switch
-        {
-            MatchQueue.SoloDuo => "Solo/Duo",
-            MatchQueue.Flex => "Flex",
-            _ => "Normale"
         };
     }
 }
