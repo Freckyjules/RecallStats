@@ -14,7 +14,7 @@ main → GitHub Actions → release GitHub → les applications installées se m
 
 ## Mise à jour
 
-L'application cherche une nouvelle version à son ouverture, puis toutes les heures, et la télécharge seule. Un bandeau propose alors de redémarrer ; sinon, elle s'installe à la fermeture. Rien ne se passe pendant une partie.
+L'application cherche une nouvelle version à son ouverture, puis toutes les heures, et la télécharge seule. Un bandeau propose alors de redémarrer ; sinon, elle s'installe à la fermeture. Rien ne se passe pendant une partie. Le bouton **Vérifier les mises à jour**, en haut à droite, lance une recherche tout de suite.
 
 Retirer une version défectueuse ne suffit pas : les applications ne reviennent jamais en arrière. Corriger, puis livrer une nouvelle version.
 
