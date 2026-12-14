@@ -1,4 +1,8 @@
-<app-en-tete [enJeu]="suivi.enJeu()" />
+<app-en-tete [enJeu]="suivi.enJeu()">
+  @if (maj.disponible) {
+    <app-bouton-mise-a-jour [recherche]="maj.recherche()" [enJeu]="suivi.enJeu()" (chercher)="maj.chercher()" />
+  }
+</app-en-tete>
 @if (suivi.enJeu() ? null : maj.version(); as version) {
   <app-bandeau-mise-a-jour [version]="version" (redemarrer)="maj.installer()" />
 }

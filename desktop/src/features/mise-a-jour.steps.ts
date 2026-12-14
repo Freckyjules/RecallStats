@@ -1,10 +1,13 @@
 import { After, Before, Given, Then, When } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
 import { mock } from 'node:test';
-import { CHECK_INTERVAL_MS, UpdateManager, Updater } from '../update-manager';
+import { CHECK_INTERVAL_MS, FoundUpdate, UpdateCheck, UpdateManager, Updater } from '../update-manager';
 import { ApplicationWorld } from './application.steps';
 
-/** Fausse bibliothèque de mise à jour : une version publiée plus récente est téléchargée à la recherche suivante. */
+/**
+ * Fausse bibliothèque de mise à jour : une version publiée plus récente est téléchargée à la recherche suivante.
+ * Comme la vraie, elle rend la main avant la fin du téléchargement.
+ */
 class FakeUpdater implements Updater {
   autoDownload = false;
   autoInstallOnAppQuit = false;
@@ -20,22 +23,35 @@ class FakeUpdater implements Updater {
     (event === 'error' ? this.errorListeners : this.downloadListeners).push(listener);
   }
 
-  async checkForUpdates(): Promise<void> {
-    if (!this.isOnline) {
-      const error = new Error('net::ERR_INTERNET_DISCONNECTED');
-      this.errorListeners.forEach((listener) => listener(error));
-      throw error;
-    }
+  async checkForUpdates(): Promise<FoundUpdate> {
+    this.failWhenOffline();
 
-    if (this.autoDownload && this.published > this.installed) {
-      this.downloaded = this.published;
-      this.downloadListeners.forEach((listener) => listener({ version: this.published }));
-    }
+    const isUpdateAvailable = this.published > this.installed;
+    return {
+      isUpdateAvailable,
+      updateInfo: { version: isUpdateAvailable ? this.published : this.installed },
+      downloadPromise: this.autoDownload && isUpdateAvailable ? this.downloadUpdate() : null,
+    };
   }
 
   quitAndInstall(): void {
     this.installed = this.downloaded;
     this.hasRestarted = true;
+  }
+
+  private async downloadUpdate(): Promise<void> {
+    await settle();
+    this.failWhenOffline();
+    this.downloaded = this.published;
+    this.downloadListeners.forEach((listener) => listener({ version: this.published }));
+  }
+
+  private failWhenOffline(): void {
+    if (!this.isOnline) {
+      const error = new Error('net::ERR_INTERNET_DISCONNECTED');
+      this.errorListeners.forEach((listener) => listener(error));
+      throw error;
+    }
   }
 
   quit(): void {
@@ -49,16 +65,23 @@ interface UpdateWorld extends ApplicationWorld {
   updater: FakeUpdater;
   isInGame: boolean;
   manager: UpdateManager;
+  check: UpdateCheck;
 }
 
-/** Laisse aboutir les recherches lancées sans être attendues. */
+/** Laisse passer un tour de boucle : la durée d'un téléchargement. */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+/** Laisse aboutir les recherches lancées sans être attendues, téléchargement compris. */
+async function settleCheck(): Promise<void> {
+  await settle();
+  await settle();
+}
 
 async function assertProposed(world: UpdateWorld, version: string | null): Promise<void> {
   assert.equal(await world.manager.readyVersion(), version);
 }
 
-Before({ tags: '@US-4.4' }, function (this: UpdateWorld) {
+Before({ tags: '@US-4.4 or @US-4.5' }, function (this: UpdateWorld) {
   mock.timers.enable({ apis: ['setInterval'] });
   mock.method(console, 'warn', () => undefined);
   this.updater = new FakeUpdater();
@@ -66,11 +89,11 @@ Before({ tags: '@US-4.4' }, function (this: UpdateWorld) {
   this.openApplication = async () => {
     this.manager = new UpdateManager(this.updater, () => Promise.resolve(this.isInGame));
     this.manager.start();
-    await settle();
+    await settleCheck();
   };
 });
 
-After({ tags: '@US-4.4' }, () => {
+After({ tags: '@US-4.4 or @US-4.5' }, () => {
   mock.timers.reset();
   mock.restoreAll();
 });
@@ -115,7 +138,20 @@ Given('une mise à jour vers la version {string} attend la fin de ma partie', as
 
 When('une heure passe', async () => {
   mock.timers.tick(CHECK_INTERVAL_MS);
-  await settle();
+  await settleCheck();
+});
+
+When('je cherche une mise à jour', async function (this: UpdateWorld) {
+  this.check = await this.manager.check();
+});
+
+When('le téléchargement se termine', async function (this: UpdateWorld) {
+  this.check = await this.manager.finishDownload();
+});
+
+When('Internet se coupe pendant le téléchargement', async function (this: UpdateWorld) {
+  this.updater.isOnline = false;
+  this.check = await this.manager.finishDownload();
 });
 
 When('Internet revient', function (this: UpdateWorld) {
@@ -136,6 +172,27 @@ When("je ferme l'application", function (this: UpdateWorld) {
 
 Then('la mise à jour vers la version {string} est proposée', async function (this: UpdateWorld, version: string) {
   await assertProposed(this, version);
+});
+
+Then('la mise à jour vers la version {string} est proposée une fois téléchargée', async function (this: UpdateWorld, version: string) {
+  assert.deepEqual(await this.manager.finishDownload(), { status: 'ready', version });
+  await assertProposed(this, version);
+});
+
+Then("la recherche indique que l'application est à jour en version {string}", function (this: UpdateWorld, version: string) {
+  assert.deepEqual(this.check, { status: 'up-to-date', version });
+});
+
+Then('la recherche indique que la version {string} se télécharge', function (this: UpdateWorld, version: string) {
+  assert.deepEqual(this.check, { status: 'downloading', version });
+});
+
+Then('la recherche indique que la version {string} est prête', function (this: UpdateWorld, version: string) {
+  assert.deepEqual(this.check, { status: 'ready', version });
+});
+
+Then("la recherche indique qu'elle a échoué", function (this: UpdateWorld) {
+  assert.deepEqual(this.check, { status: 'failed' });
 });
 
 Then("aucune mise à jour n'est proposée", async function (this: UpdateWorld) {

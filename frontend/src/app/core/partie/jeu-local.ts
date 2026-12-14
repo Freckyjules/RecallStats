@@ -17,9 +17,20 @@ export interface ObservedGame {
   players: ObservedPlayer[];
 }
 
+/** Résultat d'une recherche de mise à jour par l'application PC. */
+export type UpdateCheck =
+  | { status: 'up-to-date'; version: string }
+  | { status: 'downloading'; version: string }
+  | { status: 'ready'; version: string }
+  | { status: 'failed' };
+
 /** Pont ajouté à la page par l'application PC (`desktop/src/preload.ts`) ; absent dans un navigateur. */
 export interface PontPc {
   readGame(): Promise<ObservedGame | null>;
+  /** Cherche une mise à jour tout de suite. */
+  checkUpdate(): Promise<UpdateCheck>;
+  /** Attend la fin du téléchargement en cours. */
+  finishUpdateDownload(): Promise<UpdateCheck>;
   /** Version téléchargée, prête à installer ; `null` s'il n'y en a pas, ou pendant une partie. */
   readyUpdate(): Promise<string | null>;
   installUpdate(): Promise<void>;
