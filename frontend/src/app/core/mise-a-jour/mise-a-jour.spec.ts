@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { UpdateCheck } from '../partie/jeu-local';
+import { PontPc, UpdateCheck } from '../partie/jeu-local';
 import { DELAI_VERIFICATION_MS, DUREE_RESULTAT_MS, MiseAJour } from './mise-a-jour';
 
 describe('MiseAJour', () => {
@@ -23,7 +23,8 @@ describe('MiseAJour', () => {
   });
 
   const ouvrir = () => {
-    window.recallStats = { readGame: () => Promise.resolve(null), checkUpdate, finishUpdateDownload, readyUpdate, installUpdate };
+    const pont: Partial<PontPc> = { readGame: () => Promise.resolve(null), checkUpdate, finishUpdateDownload, readyUpdate, installUpdate };
+    window.recallStats = pont as PontPc;
     return TestBed.inject(MiseAJour);
   };
 

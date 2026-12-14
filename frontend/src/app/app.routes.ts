@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/partie-en-cours/partie-en-cours.routes').then((m) => m.routes),
   },
   {
+    path: 'parametres',
+    loadChildren: () => import('./features/parametres/parametres.routes').then((m) => m.routes),
+  },
+  {
     path: '',
     loadComponent: () => import('./accueil/accueil-page').then((m) => m.AccueilPage),
     title: 'RecallStats',

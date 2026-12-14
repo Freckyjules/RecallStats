@@ -37,6 +37,7 @@ L'installeur est dans `desktop/release/`. Rien n'est publié. Pour essayer l'app
 | `desktop/electron-builder.yml` | contenu et réglages de l'installeur |
 | `desktop/src/app-content.ts` | affiche le front livré et transmet les appels à l'API |
 | `desktop/src/update-manager.ts` | cherche et propose les mises à jour |
+| `desktop/src/window-settings.ts` | retient l'écran et l'affichage choisis dans les Paramètres (`fenetre.json`, dans le dossier de données de l'application) |
 | `.github/workflows/release-app.yml` | fabrique et publie |
 
 ## Tests

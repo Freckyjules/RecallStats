@@ -1,0 +1,56 @@
+<h1>Paramètres</h1>
+
+<section class="carte" aria-label="Fenêtre au démarrage">
+  <h2>Fenêtre au démarrage</h2>
+
+  @if (!disponible) {
+    <p class="texte-aide">Ces paramètres se règlent dans l'application PC.</p>
+  } @else if (reglages(); as r) {
+    <p class="texte-aide">Un choix s'applique tout de suite, puis à chaque ouverture de RecallStats.</p>
+
+    <span class="libelle-section">Écran</span>
+    <div class="bureau" role="group" aria-label="Écran" [style.aspect-ratio]="proportions()">
+      @for (place of ecrans(); track place.ecran.id) {
+        <button
+          type="button"
+          class="ecran"
+          [class.actif]="place.ecran.id === r.screenId"
+          [attr.aria-pressed]="place.ecran.id === r.screenId"
+          [style.left.%]="place.gauche"
+          [style.top.%]="place.haut"
+          [style.width.%]="place.largeur"
+          [style.height.%]="place.hauteur"
+          (click)="choisir({ screenId: place.ecran.id })"
+        >
+          <strong>Écran {{ place.numero }}</strong>
+          @if (place.ecran.label) {
+            <span>{{ place.ecran.label }}</span>
+          }
+          @if (place.ecran.isPrimary) {
+            <span>Principal</span>
+          }
+        </button>
+      }
+    </div>
+
+    <span class="libelle-section">Affichage</span>
+    <app-filtres nom="Affichage" [options]="affichages" [valeur]="r.mode" (choisir)="choisir({ mode: $event })" />
+    <p class="texte-aide">
+      @switch (r.mode) {
+        @case ('windowed') {
+          Une fenêtre au centre de l'écran.
+        }
+        @case ('maximized') {
+          La fenêtre remplit l'écran, la barre des tâches reste visible.
+        }
+        @case ('fullscreen') {
+          RecallStats occupe tout l'écran. La touche F11 en fait sortir.
+        }
+      }
+    </p>
+  }
+
+  @if (erreur()) {
+    <p class="message-erreur" role="alert">Les paramètres n'ont pas pu être lus ou enregistrés.</p>
+  }
+</section>

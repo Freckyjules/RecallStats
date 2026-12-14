@@ -1,4 +1,4 @@
-<app-en-tete [enJeu]="suivi.enJeu()">
+<app-en-tete [enJeu]="suivi.enJeu()" [parametres]="maj.disponible">
   @if (maj.disponible) {
     <app-bouton-mise-a-jour [recherche]="maj.recherche()" [enJeu]="suivi.enJeu()" (chercher)="maj.chercher()" />
   }
