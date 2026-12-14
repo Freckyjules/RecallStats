@@ -12,6 +12,24 @@ public static class PlayedMatches
     /// <returns>Le type de partie.</returns>
     public static MatchQueue ToMatchQueue(RankedQueue queue) => queue == RankedQueue.SoloDuo ? MatchQueue.SoloDuo : MatchQueue.Flex;
 
+    /// <summary>File classée d'un type de partie.</summary>
+    /// <param name="queue">Le type de partie.</param>
+    /// <returns>La file, ou <c>null</c> si ce type ne rapporte pas de LP.</returns>
+    public static RankedQueue? ToRankedQueue(MatchQueue queue)
+    {
+        return queue switch
+        {
+            MatchQueue.SoloDuo => RankedQueue.SoloDuo,
+            MatchQueue.Flex => RankedQueue.Flex,
+            _ => null
+        };
+    }
+
+    /// <summary>Libellé d'un type de partie.</summary>
+    /// <param name="queue">Le type de partie.</param>
+    /// <returns>« Solo/Duo », « Flex » ou « Normale ».</returns>
+    public static string QueueLabel(MatchQueue queue) => ToRankedQueue(queue) is RankedQueue ranked ? RankLabels.Queue(ranked) : "Normale";
+
     /// <summary>Prépare une partie lue chez Riot pour l'enregistrement local.</summary>
     /// <param name="puuid">Le joueur concerné.</param>
     /// <param name="match">La partie lue chez Riot.</param>
@@ -28,7 +46,8 @@ public static class PlayedMatches
             IsRemake = match.IsRemake,
             Role = match.Role,
             ChampionName = match.ChampionName,
-            OpponentChampionName = match.OpponentChampionName
+            OpponentChampionName = match.OpponentChampionName,
+            Details = match.Details
         };
     }
 

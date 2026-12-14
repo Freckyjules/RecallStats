@@ -1,3 +1,4 @@
+using RecallStats.Domain.Entities;
 using RecallStats.Domain.Enums;
 
 namespace RecallStats.Application.Dtos;
@@ -14,6 +15,7 @@ public class RiotMatchDto
     private string _championName;
     private string _opponentChampionName;
     private string _patch;
+    private MatchDetails? _details;
 
     /// <summary>Identifiant de la partie chez Riot.</summary>
     public string MatchId
@@ -78,6 +80,13 @@ public class RiotMatchDto
         set { _patch = value; }
     }
 
+    /// <summary>Détail de la partie ; <c>null</c> s'il n'a pas été lu.</summary>
+    public MatchDetails? Details
+    {
+        get { return _details; }
+        set { _details = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
     public RiotMatchDto()
     {
@@ -90,5 +99,6 @@ public class RiotMatchDto
         _championName = string.Empty;
         _opponentChampionName = string.Empty;
         _patch = string.Empty;
+        _details = null;
     }
 }
