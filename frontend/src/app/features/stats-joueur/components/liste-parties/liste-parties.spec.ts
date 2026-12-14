@@ -59,10 +59,10 @@ describe('ListeParties', () => {
     await repondre([partie()]);
 
     const lignes = [...element().querySelectorAll('.resultat > *')].map((e) => e.textContent?.trim());
-    expect(lignes).toEqual(['Victoire', 'Solo/Duo', '▲ +20 LP']);
+    expect(lignes).toEqual(['Victoire', 'Solo/Duo · il y a 8 h', '▲ +20 LP']);
     expect(element().querySelector('.score')?.textContent).toContain('9 / 7 / 2');
     expect(element().querySelector('.score')?.textContent).toContain('214 CS · 35 % des kills');
-    expect(element().querySelector('.equipes')?.textContent).toContain('Il y a 8 h · 29 min 24 s');
+    expect(element().querySelector('.score')?.textContent).toContain('Durée 29 min 24 s');
     expect([...element().querySelectorAll('.moi')].map((e) => e.querySelector('[aria-label]')?.getAttribute('aria-label'))).toEqual(['Mordekaiser']);
     expect(element().querySelector('a')?.getAttribute('href')).toBe('/matchup/Mordekaiser/Teemo/Top');
   });

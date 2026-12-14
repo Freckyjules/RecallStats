@@ -8,7 +8,16 @@
   </div>
 
   @if (historique(); as h) {
-    @if (h.points.length >= 2) {
+    @if (resume(); as r) {
+      <div class="resume">
+        <svg [attr.viewBox]="cadreEmbleme" width="72" height="54" aria-hidden="true">
+          <image [attr.href]="r.embleme" width="1280" height="720" />
+        </svg>
+        <div>
+          <p class="rang num">{{ rangDuPoint(r.actuel) }}</p>
+          <p class="record num">Record de la période : {{ rangDuPoint(r.record) }}, le {{ dateFrancaise(r.record.date) }}</p>
+        </div>
+      </div>
       <app-courbe-rang [points]="h.points" [axe]="h.axis" />
     } @else {
       <p class="vide">{{ pasAssezDePoints }}</p>

@@ -10,9 +10,22 @@
     (focus)="survole.set(places().length - 1)"
     (blur)="quitter()"
   >
-    @for (repere of reperes(); track repere.score) {
-      <line class="grille" [attr.x1]="marge.gauche" [attr.x2]="largeur - marge.droite" [attr.y1]="repere.y" [attr.y2]="repere.y" />
-      <text class="texte-axe" [attr.x]="marge.gauche - 10" [attr.y]="repere.y + 4" text-anchor="end">{{ repere.label }}</text>
+    <defs>
+      <linearGradient [attr.id]="idCouleurs" gradientUnits="userSpaceOnUse" x1="0" x2="0" [attr.y1]="couleurs().bas" [attr.y2]="couleurs().haut">
+        @for (arret of couleurs().arrets; track $index) {
+          <stop [attr.offset]="arret.position" [attr.stop-color]="arret.couleur" />
+        }
+      </linearGradient>
+    </defs>
+
+    @for (y of lignes(); track $index) {
+      <line class="grille" [attr.x1]="marge.gauche" [attr.x2]="largeur - marge.droite" [attr.y1]="y" [attr.y2]="y" />
+    }
+    @for (repere of reperes(); track repere.label) {
+      <svg [attr.viewBox]="cadreEmbleme" x="0" [attr.y]="repere.y - 12" width="32" height="24">
+        <image [attr.href]="repere.palier.embleme" width="1280" height="720" />
+      </svg>
+      <text class="texte-axe" x="38" [attr.y]="repere.y + 4">{{ repere.label }}</text>
     }
 
     <text class="texte-axe" [attr.x]="places()[0].x" [attr.y]="hauteur - 8" text-anchor="start">
@@ -22,15 +35,15 @@
       {{ dateFrancaise(places()[places().length - 1].point.date) }}
     </text>
 
-    <path class="aire" [attr.d]="aire()" />
-    <path class="ligne" [attr.d]="ligne()" />
+    <path class="aire" [attr.d]="aire()" [attr.fill]="'url(#' + idCouleurs + ')'" />
+    <path class="ligne" [attr.d]="ligne()" [attr.stroke]="'url(#' + idCouleurs + ')'" />
 
     @if (placeSurvolee(); as p) {
       <line class="reticule" [attr.x1]="p.x" [attr.x2]="p.x" [attr.y1]="marge.haut" [attr.y2]="hauteur - marge.bas" />
     }
 
-    @for (place of places(); track $index) {
-      <circle class="point" [class.actif]="survole() === $index" [attr.cx]="place.x" [attr.cy]="place.y" [attr.r]="survole() === $index ? 6 : 4" />
+    @if (placeSurvolee() ?? dernier(); as p) {
+      <circle class="point" [attr.cx]="p.x" [attr.cy]="p.y" r="5" [attr.fill]="couleurDuPoint(p.point)" />
     }
   </svg>
 
