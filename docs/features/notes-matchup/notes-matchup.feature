@@ -208,12 +208,12 @@ Fonctionnalité: Notes de matchup
       Alors le message "Mode non pris en charge" est affiché
       Et aucune note n'est affichée
 
-  Règle: Depuis la page principale, je choisis un matchup : mon champion, le champion adverse et le rôle
+  Règle: Depuis la page de préparation, je choisis un matchup : mon champion, le champion adverse et le rôle
 
     @US-3.3 @smoke
     Scénario: Ouvrir la page d'un matchup hors partie
       Étant donné que "Zephyr#EUW" a joué 5 parties avec "Ahri" contre "Zed" en "Mid", dont 3 victoires, toutes files confondues
-      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page principale
+      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page de préparation
       Alors la page du matchup "Ahri vs Zed" en "Mid" est affichée
       Et le texte "Mon historique : 5 parties, 60,0 %" est affiché
 
@@ -224,13 +224,13 @@ Fonctionnalité: Notes de matchup
 
     @US-3.3
     Scénario: Choisir un matchup miroir
-      Quand je choisis le matchup "Ahri" contre "Ahri" en "Mid" depuis la page principale
+      Quand je choisis le matchup "Ahri" contre "Ahri" en "Mid" depuis la page de préparation
       Alors la page du matchup "Ahri vs Ahri" en "Mid" est affichée
 
     @US-3.3
     Scénario: Signaler un matchup jamais joué
       Étant donné que "Zephyr#EUW" n'a jamais joué "Ahri" contre "Zed" en "Mid"
-      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page principale
+      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page de préparation
       Alors le texte "Premier matchup contre Zed" est affiché
 
   Règle: La page du matchup affiche toutes ses notes, de la plus récente à la plus ancienne
@@ -243,7 +243,7 @@ Fonctionnalité: Notes de matchup
         | 05/12/2026 | Victoire | Le punir quand il rate son W |
         | 08/12/2026 | Victoire | Prendre Zhonya en 2e objet   |
         | 11/12/2026 | Défaite  | Garder le flash pour son ult |
-      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page principale
+      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page de préparation
       Alors les notes sont affichées dans cet ordre :
         | note                         |
         | Garder le flash pour son ult |
@@ -314,5 +314,5 @@ Fonctionnalité: Notes de matchup
     Scénario: Ne pas afficher les notes libres d'un autre compte
       Étant donné qu'une note libre "Jouer safe avant son niveau 6" existe pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid"
       Et que le compte suivi devient "Nova#EUW" sur le serveur "EUW"
-      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page principale
+      Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page de préparation
       Alors la note "Jouer safe avant son niveau 6" n'est pas affichée

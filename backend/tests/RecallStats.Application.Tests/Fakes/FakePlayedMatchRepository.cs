@@ -90,6 +90,23 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<MatchupRecord>> GetMatchupRecordsAsync(string puuid, CancellationToken ct)
+    {
+        IReadOnlyList<MatchupRecord> result = LaneMatches(puuid)
+            .GroupBy(m => (m.ChampionName, m.OpponentChampionName, m.Role))
+            .Select(g => new MatchupRecord
+            {
+                ChampionId = g.Key.ChampionName,
+                OpponentId = g.Key.OpponentChampionName,
+                Role = g.Key.Role ?? LaneRole.Top,
+                Games = g.Count(),
+                Wins = g.Count(m => m.Win)
+            })
+            .ToList();
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc />
     public Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct)
     {
         return Task.FromResult(LaneMatches(puuid).Count(m => !withoutItemsOnly || m.PurchasedItems is null));

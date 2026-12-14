@@ -75,6 +75,7 @@ builder.Services.AddScoped<IRankSurveyService, RankSurveyService>();
 builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
 builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();
 builder.Services.AddScoped<IMatchupService, MatchupService>();
+builder.Services.AddScoped<IMatchupPreparationService, MatchupPreparationService>();
 builder.Services.AddScoped<ILiveGameService, LiveGameService>();
 builder.Services.AddScoped<IMatchupNoteService, MatchupNoteService>();
 builder.Services.AddScoped<ITopPlayerSurveyService, TopPlayerSurveyService>();

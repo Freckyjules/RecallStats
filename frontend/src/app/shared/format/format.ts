@@ -5,6 +5,11 @@ export function formaterPourcentage(valeur: number): string {
   return `${POURCENTAGE.format(valeur)} %`;
 }
 
+/** Nombre de parties, accordé : « 1 partie », « 12 parties ». */
+export function formaterParties(nombre: number): string {
+  return `${nombre} ${nombre > 1 ? 'parties' : 'partie'}`;
+}
+
 /** Ancienneté d'un moment, en mots : « à l'instant », « il y a 5 min », « il y a 2 h », « il y a 3 j ». */
 export function ilYA(moment: Date, maintenant: Date): string {
   const minutes = Math.floor((maintenant.getTime() - moment.getTime()) / 60_000);

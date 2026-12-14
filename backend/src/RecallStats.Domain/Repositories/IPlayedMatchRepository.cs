@@ -65,6 +65,12 @@ public interface IPlayedMatchRepository
     /// <param name="ct">Jeton d'annulation.</param>
     Task SetDetailsAsync(string puuid, string matchId, MatchDetails details, CancellationToken ct);
 
+    /// <summary>Fait le bilan d'un joueur sur chaque matchup joué, toutes files confondues, remakes exclus.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Un bilan par matchup et par rôle, sans ordre particulier ; un champion écrit avec deux casses donne deux bilans.</returns>
+    Task<IReadOnlyList<MatchupRecord>> GetMatchupRecordsAsync(string puuid, CancellationToken ct);
+
     /// <summary>Compte les parties avec un adversaire de lane, remakes exclus : celles dont les objets sont utiles.</summary>
     /// <param name="puuid">Le joueur.</param>
     /// <param name="withoutItemsOnly">Ne compter que celles dont les objets ne sont pas encore lus.</param>

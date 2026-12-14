@@ -32,6 +32,12 @@ public class FakeMatchupNoteRepository : IMatchupNoteRepository
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<MatchupNote>> GetAllAsync(string puuid, CancellationToken ct)
+    {
+        return Task.FromResult<IReadOnlyList<MatchupNote>>(_notes.Where(n => n.Puuid == puuid).ToList());
+    }
+
+    /// <inheritdoc />
     public Task<IReadOnlyList<MatchupNote>> GetByMatchesAsync(string puuid, IReadOnlyCollection<string> matchIds, CancellationToken ct)
     {
         IReadOnlyList<MatchupNote> result = _notes.Where(n => n.Puuid == puuid && n.MatchId is not null && matchIds.Contains(n.MatchId)).ToList();

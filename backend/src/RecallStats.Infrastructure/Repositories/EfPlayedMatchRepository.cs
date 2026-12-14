@@ -109,6 +109,22 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<MatchupRecord>> GetMatchupRecordsAsync(string puuid, CancellationToken ct)
+    {
+        return await LaneMatches(puuid)
+            .GroupBy(m => new { m.ChampionName, m.OpponentChampionName, m.Role })
+            .Select(g => new MatchupRecord
+            {
+                ChampionId = g.Key.ChampionName,
+                OpponentId = g.Key.OpponentChampionName,
+                Role = g.Key.Role ?? LaneRole.Top,
+                Games = g.Count(),
+                Wins = g.Count(m => m.Win)
+            })
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
     public async Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct)
     {
         return await LaneMatches(puuid).CountAsync(m => !withoutItemsOnly || m.PurchasedItems == null, ct);

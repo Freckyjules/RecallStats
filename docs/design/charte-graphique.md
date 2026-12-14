@@ -70,6 +70,7 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 | **Courbe du rang** | ligne de 2 px à la couleur du palier traversé (`models/paliers.ts`), aire à 14 % d'opacité, un seul rond sur le rang actuel ou le point survolé ; emblèmes et noms des paliers sur l'axe, ou des divisions quand la courbe traverse un ou deux paliers ; rang actuel et record de la période au-dessus ; infobulle sur fond surface 2. |
 | **Partie** (liste) | fond surface 2, barre de 4 px à gauche (victoire ou défaite) ; résultat, puis mode de jeu et ancienneté, puis LP avec leur flèche ; score, CS et durée ; objets et dix champions en icônes de 30 px, sur deux rangées à la même hauteur. Le champion du joueur est rond avec un contour accent, les autres icônes sont carrées. |
 | **Matchup** | deux portraits ronds de 84 px séparés par « VS » ; l'adversaire a un contour défaite. |
+| **Liste de matchups** | une ligne par matchup, fond surface 2 ; deux portraits ronds de 36 px qui se chevauchent, nom, rôle et notes en texte secondaire, barre accent, nombre de parties, pourcentage aligné à droite. Toute la ligne ouvre le matchup. |
 | **Note** | fond surface 2, pastille de couleur à gauche (défaite, victoire ou accent 2 pour une note libre), entête « 11/12/2026 · Défaite » en texte secondaire. |
 | **Champ texte** | fond surface 2, compteur « 120 / 500 » en texte secondaire sous le champ, contour accent au focus. |
 | **Message d'erreur** | texte défaite, 12 px, sous l'élément concerné ou à côté du bouton (ex. « La mise à jour a échoué »). |

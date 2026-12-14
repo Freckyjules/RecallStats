@@ -1,0 +1,26 @@
+<ul>
+  @for (m of matchups(); track m.champion.id + '/' + m.opponent.id + '/' + m.role) {
+    <li>
+      <a [routerLink]="['/matchup', m.champion.id, m.opponent.id, m.role]">
+        <span class="portraits" aria-hidden="true">
+          <app-portrait [nom]="m.champion.name" [source]="m.champion.imageUrl" [taille]="36" />
+          @if (!sansAdversaire()) {
+            <app-portrait [nom]="m.opponent.name" [source]="m.opponent.imageUrl" [taille]="36" />
+          }
+        </span>
+        <span class="description">
+          <span class="nom">{{ nom(m) }}</span>
+          <span class="texte-aide num">{{ details(m) }}</span>
+          @if (!compacte()) {
+            <span class="texte-aide num etroite">{{ parties(m.games) }}</span>
+          }
+        </span>
+        @if (!compacte()) {
+          <span class="barre" aria-hidden="true"><span [style.width.%]="m.winRate"></span></span>
+          <span class="parties num">{{ parties(m.games) }}</span>
+        }
+        <span class="pourcentage num">{{ pourcentage(m.winRate) }}</span>
+      </a>
+    </li>
+  }
+</ul>
