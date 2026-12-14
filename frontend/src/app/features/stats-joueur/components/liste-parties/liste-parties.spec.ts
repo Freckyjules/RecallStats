@@ -49,6 +49,7 @@ describe('ListeParties', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ListeParties);
+    fixture.componentRef.setInput('type', null);
     fixture.componentRef.setInput('version', 0);
     fixture.detectChanges();
   });
@@ -92,7 +93,7 @@ describe('ListeParties', () => {
     expect(element().querySelector('a')?.hasAttribute('href')).toBe(false);
   });
 
-  it('demande 10 parties de plus, puis repart de 10 en changeant de filtre', async () => {
+  it('demande 10 parties de plus, puis repart de 10 quand le type de partie change', async () => {
     await repondre([partie()], { hasMore: true });
 
     bouton('Voir plus')!.click();
@@ -101,7 +102,8 @@ describe('ListeParties', () => {
     suite.flush({ games: [partie()], hasMore: true, hasMissingDetails: false });
     await fixture.whenStable();
 
-    bouton('Flex')!.click();
+    fixture.componentRef.setInput('type', 'Flex');
+    fixture.detectChanges();
     const flex = requete();
     expect([flex.request.params.get('count'), flex.request.params.get('queue')]).toEqual(['10', 'Flex']);
     flex.flush({ games: [], hasMore: false, hasMissingDetails: false });

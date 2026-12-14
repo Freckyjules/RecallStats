@@ -60,10 +60,10 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public async Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue? queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         return await _context.PlayedMatches.AsNoTracking()
-            .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .Where(m => m.Puuid == puuid && (queue == null || m.Queue == queue) && m.GameEndAt >= from && m.GameEndAt < to)
             .ToListAsync(ct);
     }
 

@@ -42,10 +42,10 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    public Task<IReadOnlyList<PlayedMatch>> GetAsync(string puuid, MatchQueue? queue, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
     {
         IReadOnlyList<PlayedMatch> result = _matches
-            .Where(m => m.Puuid == puuid && m.Queue == queue && m.GameEndAt >= from && m.GameEndAt < to)
+            .Where(m => m.Puuid == puuid && (queue == null || m.Queue == queue) && m.GameEndAt >= from && m.GameEndAt < to)
             .ToList();
         return Task.FromResult(result);
     }

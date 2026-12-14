@@ -1,8 +1,5 @@
-<section class="carte parties" aria-label="Mes dernières parties">
-  <div class="entete-carte">
-    <h2>Mes dernières parties</h2>
-    <app-filtres nom="Parties à afficher" [options]="types" [valeur]="type()" (choisir)="choisirType($event)" />
-  </div>
+<section class="parties" aria-label="Dernières parties">
+  <h3 class="libelle-section">Dernières parties</h3>
 
   @if (liste(); as l) {
     <ol>

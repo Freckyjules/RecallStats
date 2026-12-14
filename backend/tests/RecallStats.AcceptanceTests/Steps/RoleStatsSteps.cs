@@ -75,9 +75,9 @@ public class RoleStatsSteps
     public async Task WhenIOpenRoleStatsAsync() => await _context.LoadRoleStatsAsync();
 
     /// <summary>Choisit le type de partie.</summary>
-    /// <param name="queue">« Solo/Duo », « Flex » ou « Normale ».</param>
+    /// <param name="queue">« Toutes », « Solo/Duo », « Flex » ou « Normale ».</param>
     [When("je choisis le type de partie {string}")]
-    public async Task WhenIChooseQueueAsync(string queue) => await _context.LoadRoleStatsAsync(RankParser.MatchQueue(queue).ToString());
+    public async Task WhenIChooseQueueAsync(string queue) => await _context.LoadRoleStatsAsync(queue == "Toutes" ? string.Empty : RankParser.MatchQueue(queue).ToString());
 
     /// <summary>Vérifie le bilan d'un rôle.</summary>
     /// <param name="role">Le rôle.</param>

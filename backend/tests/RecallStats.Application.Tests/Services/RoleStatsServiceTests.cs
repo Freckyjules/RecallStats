@@ -47,12 +47,27 @@ public class RoleStatsServiceTests
         Add(LaneRole.Mid, true, daysAgo: 400);
         Add(null, true, daysAgo: 1);
 
-        RoleStatsDto stats = await GetValueAsync(new RoleStatsQueryDto());
+        RoleStatsDto stats = await GetValueAsync(new RoleStatsQueryDto { Queue = MatchQueue.SoloDuo });
 
         RoleStatsRowDto mid = stats.Roles.Single(r => r.Role == LaneRole.Mid);
         Assert.Equal(2, mid.Games);
         Assert.Equal(50.0, mid.WinRate);
         Assert.Equal(2, stats.Roles.Sum(r => r.Games));
+    }
+
+    /// <summary>Sans type choisi, les parties de tous les types comptent ensemble, toujours sans les remakes.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldCountEveryQueue_WhenNoQueueIsChosen()
+    {
+        Add(LaneRole.Mid, true, daysAgo: 1);
+        Add(LaneRole.Mid, false, daysAgo: 1, queue: MatchQueue.Flex);
+        Add(LaneRole.Mid, true, daysAgo: 1, queue: MatchQueue.Normal);
+        Add(LaneRole.Mid, true, daysAgo: 1, queue: MatchQueue.Normal, isRemake: true);
+
+        RoleStatsDto stats = await GetValueAsync(new RoleStatsQueryDto());
+
+        Assert.Equal(3, stats.Roles.Single(r => r.Role == LaneRole.Mid).Games);
+        Assert.Null(stats.Queue);
     }
 
     private void Add(LaneRole? role, bool win, int daysAgo, MatchQueue queue = MatchQueue.SoloDuo, bool isRemake = false)

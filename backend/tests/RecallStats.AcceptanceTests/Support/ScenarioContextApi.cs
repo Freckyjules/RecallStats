@@ -286,14 +286,13 @@ public class ScenarioContextApi : IDisposable
     }
 
     /// <summary>Demande les stats par rôle, parties synchronisées ; garde le type de partie et la période choisis.</summary>
-    /// <param name="queue">Type de partie, <c>null</c> pour garder le précédent.</param>
+    /// <param name="queue">Type de partie, vide pour tous, <c>null</c> pour garder le précédent (Solo/Duo à l'ouverture, comme l'écran).</param>
     public async Task LoadRoleStatsAsync(string? queue = null)
     {
         _roleQueue = queue ?? _roleQueue;
         await SyncMatchesAsync();
         string period = _lastStatsQuery.Length == 0 ? string.Empty : $"&{_lastStatsQuery}";
-        string url = queue is null && _lastRoleStats is null && period.Length == 0 ? "/api/role-stats" : $"/api/role-stats?queue={_roleQueue}{period}";
-        _lastRoleStats = await _client.GetFromJsonAsync<RoleStatsDto>(url, JsonOptions);
+        _lastRoleStats = await _client.GetFromJsonAsync<RoleStatsDto>($"/api/role-stats?queue={_roleQueue}{period}", JsonOptions);
     }
 
     /// <summary>Courbe affichée ; la charge si l'écran vient d'être ouvert.</summary>

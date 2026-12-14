@@ -7,8 +7,7 @@ import { CODES_PERIODE, messagePour } from '../../services/messages-erreur';
 import { Statistiques as StatistiquesApi } from '../../services/statistiques';
 import { CarteRang } from '../carte-rang/carte-rang';
 import { EvolutionRang } from '../evolution-rang/evolution-rang';
-import { ListeParties } from '../liste-parties/liste-parties';
-import { StatsRoles } from '../stats-roles/stats-roles';
+import { MesParties } from '../mes-parties/mes-parties';
 
 /** Délai entre deux mises à jour automatiques, en attendant la détection de fin de partie (ADR 0006). */
 export const DELAI_MISE_A_JOUR_MS = 2 * 60 * 1000;
@@ -16,7 +15,7 @@ export const DELAI_MISE_A_JOUR_MS = 2 * 60 * 1000;
 /** Statistiques du compte suivi : choix de la période, cartes des files, actualisation. */
 @Component({
   selector: 'app-statistiques',
-  imports: [CarteRang, EvolutionRang, Filtres, ListeParties, StatsRoles],
+  imports: [CarteRang, EvolutionRang, Filtres, MesParties],
   templateUrl: './statistiques.html',
   styleUrl: './statistiques.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +44,11 @@ export class Statistiques {
 
   /** Période appliquée : celle des dernières statistiques reçues, partagée avec la courbe. */
   protected readonly periodeAppliquee = signal<PlayerStatsQuery>({ period: 'Season' });
+  /** Des dates ont été choisies, mais les statistiques affichées ne les suivent pas encore. */
+  protected readonly datesAAppliquer = computed(() => {
+    const appliquee = this.periodeAppliquee();
+    return this.periode() === 'Custom' && (appliquee.from !== this.debut() || appliquee.to !== this.fin());
+  });
   /** Compteur de mises à jour réussies : la courbe se recharge après chacune. */
   protected readonly version = signal(0);
 

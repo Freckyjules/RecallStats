@@ -6,12 +6,12 @@ namespace RecallStats.Application.Dtos;
 /// <summary>Stats par rôle sur une période, dans l'ordre de la carte.</summary>
 public class RoleStatsDto
 {
-    private MatchQueue _queue;
+    private MatchQueue? _queue;
     private StatsPeriod _period;
     private List<RoleStatsRowDto> _roles;
 
-    /// <summary>Type de partie compté.</summary>
-    public MatchQueue Queue
+    /// <summary>Type de partie compté ; <c>null</c> pour tous.</summary>
+    public MatchQueue? Queue
     {
         get { return _queue; }
         set { _queue = value; }
@@ -34,7 +34,7 @@ public class RoleStatsDto
     /// <summary>Initialise des stats vides.</summary>
     public RoleStatsDto()
     {
-        _queue = MatchQueue.SoloDuo;
+        _queue = null;
         _period = StatsPeriod.Season;
         _roles = new List<RoleStatsRowDto>();
     }

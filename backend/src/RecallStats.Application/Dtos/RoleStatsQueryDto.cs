@@ -6,13 +6,13 @@ namespace RecallStats.Application.Dtos;
 /// <summary>Stats par rôle demandées : type de partie et période.</summary>
 public class RoleStatsQueryDto
 {
-    private MatchQueue _queue;
+    private MatchQueue? _queue;
     private StatsPeriod _period;
     private DateOnly? _from;
     private DateOnly? _to;
 
-    /// <summary>Type de partie ; Solo/Duo par défaut.</summary>
-    public MatchQueue Queue
+    /// <summary>Type de partie ; tous s'il est absent.</summary>
+    public MatchQueue? Queue
     {
         get { return _queue; }
         set { _queue = value; }
@@ -39,10 +39,10 @@ public class RoleStatsQueryDto
         set { _to = value; }
     }
 
-    /// <summary>Initialise la demande par défaut : Solo/Duo, saison en cours.</summary>
+    /// <summary>Initialise une demande sur la saison en cours, tous types de partie confondus.</summary>
     public RoleStatsQueryDto()
     {
-        _queue = MatchQueue.SoloDuo;
+        _queue = null;
         _period = StatsPeriod.Season;
         _from = null;
         _to = null;
