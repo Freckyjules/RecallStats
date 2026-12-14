@@ -110,6 +110,8 @@ if (!app.requestSingleInstanceLock()) {
       updates.start();
     }
     handle('read-game', () => readGame());
+    handle('check-update', () => updates.check());
+    handle('finish-update-download', () => updates.finishDownload());
     handle('ready-update', () => updates.readyVersion());
     handle('install-update', () => updates.install());
     createWindow();

@@ -48,3 +48,14 @@ a {
     color: var(--color-text);
   }
 }
+
+// Fenêtre étroite : la navigation se resserre pour laisser sa place au bouton de droite.
+@media (max-width: 560px) {
+  nav {
+    margin-left: 0;
+  }
+
+  a {
+    padding: 0 10px;
+  }
+}

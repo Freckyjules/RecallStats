@@ -27,6 +27,54 @@ Fonctionnalité: Mise à jour de l'application PC
       Quand j'ouvre l'application
       Alors aucune mise à jour n'est proposée
 
+  Règle: Je peux chercher une mise à jour quand je veux
+
+    @US-4.5
+    Scénario: Vérifier que l'application est à jour
+      Étant donné que l'application est ouverte
+      Quand je cherche une mise à jour
+      Alors la recherche indique que l'application est à jour en version "0.1.1"
+
+    @US-4.5
+    Scénario: Trouver une mise à jour sans attendre la prochaine recherche
+      Étant donné que l'application est ouverte
+      Et que la version "0.1.2" est publiée
+      Quand je cherche une mise à jour
+      Alors la recherche indique que la version "0.1.2" se télécharge
+      Et la mise à jour vers la version "0.1.2" est proposée une fois téléchargée
+
+    @US-4.5
+    Scénario: Chercher une mise à jour déjà téléchargée
+      Étant donné qu'une mise à jour vers la version "0.1.2" est prête
+      Quand je cherche une mise à jour
+      Alors la recherche indique que la version "0.1.2" est prête
+
+    @US-4.5
+    Scénario: Chercher une mise à jour sans Internet
+      Étant donné que l'application est ouverte
+      Et qu'Internet est coupé
+      Quand je cherche une mise à jour
+      Alors la recherche indique qu'elle a échoué
+
+    @US-4.5
+    Scénario: Perdre Internet pendant le téléchargement
+      Étant donné que l'application est ouverte
+      Et que la version "0.1.2" est publiée
+      Quand je cherche une mise à jour
+      Et qu'Internet se coupe pendant le téléchargement
+      Alors la recherche indique qu'elle a échoué
+      Et aucune mise à jour n'est proposée
+
+    @US-4.5
+    Scénario: Chercher une mise à jour pendant une partie
+      Étant donné que l'application est ouverte
+      Et que je suis en partie
+      Et que la version "0.1.2" est publiée
+      Quand je cherche une mise à jour
+      Et que le téléchargement se termine
+      Alors la recherche indique que la version "0.1.2" est prête
+      Mais aucune mise à jour n'est proposée
+
   Règle: La mise à jour s'installe quand je le veux, ou à la fermeture
 
     @US-4.4

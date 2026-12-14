@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/** En-tête de l'application : logo, nom et navigation. */
+/** En-tête de l'application : logo, nom et navigation, puis les actions placées à droite par l'application. */
 @Component({
   selector: 'app-en-tete',
   imports: [RouterLink, RouterLinkActive],
