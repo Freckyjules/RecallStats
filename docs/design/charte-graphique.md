@@ -66,6 +66,7 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 | **Bouton secondaire** | fond transparent, texte principal, contour discret. Pour « Ignorer », « Actualiser », « Annuler ». |
 | **Filtre** (période, file, affichage) | pastille arrondie ; active = fond accent, texte couleur fond. |
 | **Carte de rang** | libellé de file en capitales, emblème rond, rang en grand, LP en secondaire, puis « 40 V · 35 D · 53,3 % » et la barre victoires/défaites. « Non classé » en texte secondaire. |
+| **Mes parties** | une seule carte pour le tableau par rôle et les dernières parties, avec un seul choix du type de partie dans son entête (Solo/Duo par défaut) ; un libellé de section sépare les deux. |
 | **Tableau par rôle** | Top → Support, nombre de parties, barre accent, pourcentage aligné à droite ; « Aucune partie » en texte secondaire. |
 | **Courbe du rang** | ligne de 2 px à la couleur du palier traversé (`models/paliers.ts`), aire à 14 % d'opacité, un seul rond sur le rang actuel ou le point survolé ; emblèmes et noms des paliers sur l'axe, ou des divisions quand la courbe traverse un ou deux paliers ; rang actuel et record de la période au-dessus ; infobulle sur fond surface 2. |
 | **Partie** (liste) | fond surface 2, barre de 4 px à gauche (victoire ou défaite) ; résultat, puis mode de jeu et ancienneté, puis LP avec leur flèche ; score, CS et durée ; objets et dix champions en icônes de 30 px, sur deux rangées à la même hauteur. Le champion du joueur est rond avec un contour accent, les autres icônes sont carrées. |
