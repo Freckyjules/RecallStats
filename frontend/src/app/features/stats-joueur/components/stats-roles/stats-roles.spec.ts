@@ -27,13 +27,14 @@ describe('StatsRoles', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(StatsRoles);
     fixture.componentRef.setInput('periode', { period: 'Season' });
+    fixture.componentRef.setInput('type', 'SoloDuo');
     fixture.componentRef.setInput('version', 0);
     fixture.detectChanges();
   });
 
   afterEach(() => http.verify());
 
-  it('affiche les cinq rôles de Top à Support, en Solo/Duo par défaut', async () => {
+  it('affiche les cinq rôles de Top à Support, pour le type de partie demandé', async () => {
     const r = requete();
     expect(r.request.params.get('queue')).toBe('SoloDuo');
     r.flush(STATS);
@@ -47,12 +48,13 @@ describe('StatsRoles', () => {
     expect(lignes[2]).toContain('60,0 %');
   });
 
-  it('recharge les rôles quand on choisit les parties normales', async () => {
+  it('recharge les rôles quand le type de partie change, sans filtre pour toutes', async () => {
     requete().flush(STATS);
     await fixture.whenStable();
 
-    [...element().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Normale')!.click();
+    fixture.componentRef.setInput('type', null);
+    fixture.detectChanges();
 
-    expect(requete().request.params.get('queue')).toBe('Normal');
+    expect(requete().request.params.has('queue')).toBe(false);
   });
 });
