@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { dateFrancaise } from '../../../../shared/format/format';
 import { Filtres, OptionFiltre } from '../../../../shared/ui/filtres/filtres';
+import { rangDuPoint } from '../../models/detail-point';
+import { CADRE_EMBLEME, palierDuRang } from '../../models/paliers';
 import { PlayerStatsQuery } from '../../models/player-stats';
 import { RankHistory, RankHistoryView, RankedQueue } from '../../models/rank-history';
 import { EvolutionRangApi } from '../../services/evolution-rang';
@@ -41,6 +43,21 @@ export class EvolutionRang {
   protected readonly historique = signal<RankHistory | null>(null);
   protected readonly erreur = signal<string | null>(null);
   protected readonly pasAssezDePoints = PAS_ASSEZ_DE_POINTS;
+
+  protected readonly cadreEmbleme = CADRE_EMBLEME;
+  protected readonly rangDuPoint = rangDuPoint;
+  protected readonly dateFrancaise = dateFrancaise;
+
+  /** Rang en fin de période et meilleur rang atteint pendant celle-ci, le plus récent à égalité. */
+  protected readonly resume = computed(() => {
+    const points = this.historique()?.points ?? [];
+    if (points.length < 2) {
+      return null;
+    }
+    const actuel = points[points.length - 1];
+    const record = points.reduce((meilleur, point) => (point.score >= meilleur.score ? point : meilleur));
+    return { actuel, record, embleme: palierDuRang(actuel).embleme };
+  });
 
   protected readonly debutHistorique = computed(() => {
     const debut = this.historique()?.historyStart;
