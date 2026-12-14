@@ -24,6 +24,24 @@ export type UpdateCheck =
   | { status: 'ready'; version: string }
   | { status: 'failed' };
 
+/** Affichage de la fenêtre de l'application PC. */
+export type WindowMode = 'windowed' | 'maximized' | 'fullscreen';
+
+/** Écran branché au PC, à sa place sur le bureau Windows. */
+export interface PcScreen {
+  id: number;
+  label: string;
+  bounds: { x: number; y: number; width: number; height: number };
+  isPrimary: boolean;
+}
+
+/** Réglages de la fenêtre, et les écrans entre lesquels choisir. */
+export interface WindowSettings {
+  screens: PcScreen[];
+  screenId: number;
+  mode: WindowMode;
+}
+
 /** Pont ajouté à la page par l'application PC (`desktop/src/preload.ts`) ; absent dans un navigateur. */
 export interface PontPc {
   readGame(): Promise<ObservedGame | null>;
@@ -34,6 +52,9 @@ export interface PontPc {
   /** Version téléchargée, prête à installer ; `null` s'il n'y en a pas, ou pendant une partie. */
   readyUpdate(): Promise<string | null>;
   installUpdate(): Promise<void>;
+  readWindowSettings(): Promise<WindowSettings>;
+  /** Enregistre le choix et place la fenêtre tout de suite. */
+  saveWindowSettings(choice: { screenId: number; mode: WindowMode }): Promise<WindowSettings>;
 }
 
 declare global {
