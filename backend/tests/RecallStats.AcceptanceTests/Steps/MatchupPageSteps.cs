@@ -59,11 +59,11 @@ public class MatchupPageSteps
     [Given("la page du matchup {string} en {string} est affichée")]
     public async Task GivenPageIsOpenAsync(string matchup, string role) => await OpenAsync(matchup, role);
 
-    /// <summary>Choisit un matchup dans le menu de la page principale.</summary>
+    /// <summary>Choisit un matchup dans la page « Préparer un matchup ».</summary>
     /// <param name="champion">Mon champion.</param>
     /// <param name="opponent">Le champion adverse.</param>
     /// <param name="role">Le rôle.</param>
-    [When("je choisis le matchup {string} contre {string} en {string} depuis la page principale")]
+    [When("je choisis le matchup {string} contre {string} en {string} depuis la page de préparation")]
     public async Task WhenIChooseMatchupAsync(string champion, string opponent, string role) => await OpenAsync($"{champion} vs {opponent}", role);
 
     /// <summary>Tape dans la recherche de champion.</summary>

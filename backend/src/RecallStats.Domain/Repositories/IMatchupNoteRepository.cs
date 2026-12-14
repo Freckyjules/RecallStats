@@ -15,6 +15,12 @@ public interface IMatchupNoteRepository
     /// <returns>Les notes du matchup.</returns>
     Task<IReadOnlyList<MatchupNote>> GetMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, CancellationToken ct);
 
+    /// <summary>Lit toutes les notes d'un compte.</summary>
+    /// <param name="puuid">Le compte.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les notes, sans ordre particulier.</returns>
+    Task<IReadOnlyList<MatchupNote>> GetAllAsync(string puuid, CancellationToken ct);
+
     /// <summary>Lit les notes écrites sur des parties.</summary>
     /// <param name="puuid">Le compte.</param>
     /// <param name="matchIds">Les parties.</param>
