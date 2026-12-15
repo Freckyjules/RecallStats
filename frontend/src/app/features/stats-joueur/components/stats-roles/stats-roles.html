@@ -10,13 +10,9 @@
         @for (role of s.roles; track role.role) {
           <tr>
             <th scope="row">{{ role.roleLabel }}</th>
-            @if (role.games > 0) {
-              <td class="parties num">{{ role.games }} {{ role.games > 1 ? 'parties' : 'partie' }}</td>
-              <td class="cellule-barre"><div class="barre" aria-hidden="true"><span [style.width.%]="role.winRate"></span></div></td>
-              <td class="pourcentage num">{{ pourcentage(role.winRate) }}</td>
-            } @else {
-              <td class="aucune" colspan="3">Aucune partie</td>
-            }
+            <td class="parties num">{{ role.games }} {{ role.games > 1 ? 'parties' : 'partie' }}</td>
+            <td class="cellule-barre"><div class="barre" aria-hidden="true"><span [style.width.%]="role.winRate"></span></div></td>
+            <td class="pourcentage num" [class.aucune]="role.games === 0">{{ role.games > 0 ? pourcentage(role.winRate) : '-- %' }}</td>
           </tr>
         }
       </tbody>
@@ -26,7 +22,5 @@
   }
   @if (synchro.texte()) {
     <p class="texte-aide num" role="status">{{ synchro.texte() }}</p>
-  } @else {
-    <p class="texte-aide">Calculé sur les parties que Riot met à disposition : les plus anciennes de la saison peuvent manquer.</p>
   }
 </section>
