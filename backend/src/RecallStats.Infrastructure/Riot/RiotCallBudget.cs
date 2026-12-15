@@ -15,6 +15,9 @@ public class RiotCallBudget : IRiotCallBudget
     // Part gardée pour les objets des parties déjà trouvées : un matchup demandé pendant une longue recherche s'affiche sans attendre.
     private const double SearchShare = 0.7;
 
+    // Part laissée à la lecture des parties Master et plus : moins que la recherche des spécialistes, qui passe donc devant.
+    private const double SweepShare = 0.6;
+
     // Classement et champions : ouvrir l'application n'en demande que quelques-uns.
     private const int PlayerLimit = 85;
 
@@ -53,6 +56,9 @@ public class RiotCallBudget : IRiotCallBudget
 
     /// <inheritdoc />
     public bool CanSearchMatches(string region) => HasMatchRoom(region, SearchShare);
+
+    /// <inheritdoc />
+    public bool CanSweepMatches(string region) => HasMatchRoom(region, SweepShare);
 
     /// <inheritdoc />
     public bool CanReadItems(string region) => HasMatchRoom(region, 1);

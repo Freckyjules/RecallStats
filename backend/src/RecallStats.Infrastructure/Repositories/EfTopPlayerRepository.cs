@@ -34,6 +34,7 @@ public class EfTopPlayerRepository : ITopPlayerRepository
             if (known.Remove(player.Puuid, out TopPlayer? existing))
             {
                 existing.LeaguePoints = player.LeaguePoints;
+                existing.IsMaster = player.IsMaster;
                 existing.ListedAt = player.ListedAt;
             }
             else
@@ -74,6 +75,35 @@ public class EfTopPlayerRepository : ITopPlayerRepository
             .Where(p => p.Region == region && p.SpecialtyKeys.Contains(championKey))
             .ToListAsync(ct);
         return specialists.OrderBy(p => p.SpecialtyKeys.IndexOf(championKey)).ThenByDescending(p => p.LeaguePoints).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> GetMasterPuuidsAsync(string region, CancellationToken ct)
+    {
+        return await _context.TopPlayers.AsNoTracking().Where(p => p.Region == region && p.IsMaster).Select(p => p.Puuid).ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<TopPlayer?> GetNextToReadAsync(string region, DateTimeOffset readBefore, CancellationToken ct)
+    {
+        // SQLite range les valeurs absentes en premier : les joueurs jamais lus passent devant.
+        return await _context.TopPlayers.AsNoTracking()
+            .Where(p => p.Region == region && p.IsMaster && (p.MatchesReadAt == null || p.MatchesReadAt < readBefore))
+            .OrderBy(p => p.MatchesReadAt)
+            .ThenByDescending(p => p.LeaguePoints)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task SetMatchesReadAsync(int id, DateTimeOffset readAt, CancellationToken ct)
+    {
+        await _context.TopPlayers.Where(p => p.Id == id).ExecuteUpdateAsync(s => s.SetProperty(p => p.MatchesReadAt, readAt), ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<int> CountMastersAsync(bool readOnly, CancellationToken ct)
+    {
+        return await _context.TopPlayers.CountAsync(p => p.IsMaster && (!readOnly || p.MatchesReadAt != null), ct);
     }
 
     /// <inheritdoc />
