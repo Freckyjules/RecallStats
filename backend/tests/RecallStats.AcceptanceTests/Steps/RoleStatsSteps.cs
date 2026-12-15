@@ -97,11 +97,18 @@ public class RoleStatsSteps
     [Then("les rôles sont affichés dans l'ordre {string}")]
     public void ThenRolesAreOrdered(string roles) => Assert.Equal(roles, string.Join(", ", _context.LastRoleStats.Roles.Select(r => r.RoleLabel)));
 
-    /// <summary>Vérifie qu'un rôle n'a aucune partie.</summary>
+    /// <summary>Vérifie le nombre de parties et le pourcentage affichés pour un rôle, « -- % » sans partie.</summary>
     /// <param name="role">Le rôle.</param>
-    /// <param name="text">Le texte affiché.</param>
-    [Then("le rôle {string} affiche {string}")]
-    public void ThenRoleShowsText(string role, string text) => Assert.Equal(text, Row(role).Games == 0 ? "Aucune partie" : $"{Row(role).Games} parties");
+    /// <param name="games">Le nombre de parties affiché.</param>
+    /// <param name="percentage">Le pourcentage affiché.</param>
+    [Then("le rôle {string} affiche {string} et {string}")]
+    public void ThenRoleShowsText(string role, string games, string percentage)
+    {
+        RoleStatsRowDto row = Row(role);
+
+        Assert.Equal(games, row.Games > 1 ? $"{row.Games} parties" : $"{row.Games} partie");
+        Assert.Equal(percentage, row.Games == 0 ? "-- %" : RankParser.Percentage(row.WinRate));
+    }
 
     /// <summary>Vérifie que la partie est comptée dans un rôle.</summary>
     /// <param name="role">Le rôle.</param>
