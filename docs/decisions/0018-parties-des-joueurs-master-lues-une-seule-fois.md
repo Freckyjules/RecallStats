@@ -1,7 +1,7 @@
 # 0018. Toutes les parties des joueurs Master et plus, lues une seule fois
 
 - **Date** : 15/12/2026
-- **Statut** : Acceptée, complète l'[ADR 0017](0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md)
+- **Statut** : Acceptée, complète l'[ADR 0017](0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md), part des appels remplacée par l'[ADR 0019](0019-lecture-master-a-parts-egales.md)
 
 ## Contexte
 
