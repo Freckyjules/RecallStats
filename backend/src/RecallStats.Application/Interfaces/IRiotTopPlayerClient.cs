@@ -28,4 +28,12 @@ public interface IRiotTopPlayerClient : IRiotStatsClient
     /// <returns>Les champions, du plus joué au moins joué.</returns>
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
     Task<IReadOnlyList<RiotChampionMasteryDto>> GetMostPlayedChampionsAsync(string puuid, string region, int count, CancellationToken ct);
+
+    /// <summary>Lit une partie du point de vue de chacun de ses dix joueurs, en un seul appel.</summary>
+    /// <param name="matchId">Identifiant Riot de la partie.</param>
+    /// <param name="region">Code du serveur de la partie.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les joueurs, ou une liste vide si Riot ne connaît plus la partie ou si sa file n'est pas suivie.</returns>
+    /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas.</exception>
+    Task<IReadOnlyList<RiotMatchPlayerDto>> GetMatchPlayersAsync(string matchId, string region, CancellationToken ct);
 }

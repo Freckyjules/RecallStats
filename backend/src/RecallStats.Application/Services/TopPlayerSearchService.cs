@@ -110,7 +110,7 @@ public class TopPlayerSearchService : ITopPlayerSearchService
                     return true;
                 }
 
-                TimeSpan lifetime = await _players.CountAsync(true, ct) > 0 ? _doneLifetimeDuringSurvey : _doneLifetime;
+                TimeSpan lifetime = await IsStillReadingAsync(ct) ? _doneLifetimeDuringSurvey : _doneLifetime;
                 _searches.MarkDone(matchup, region, _timeProvider.GetUtcNow() + lifetime);
             }
         }
@@ -180,8 +180,16 @@ public class TopPlayerSearchService : ITopPlayerSearchService
         return true;
     }
 
+    // Tant que le recensement ou la lecture « Master + » avance, de nouvelles parties peuvent apparaître à tout moment.
+    private async Task<bool> IsStillReadingAsync(CancellationToken ct)
+    {
+        return await _players.CountAsync(true, ct) > 0 || await _players.CountMastersAsync(true, ct) < await _players.CountMastersAsync(false, ct);
+    }
+
     private async Task ListAsync(TopPlayer player, DateTimeOffset now, CancellationToken ct)
     {
+        // Ses parties déjà lues pour « Master + » sont aussi celles d'un spécialiste : inutile de les relire.
+        await _matches.MarkSpecialistGamesAsync(player.Puuid, ct);
         IReadOnlyList<string> ids = await _riot.GetMatchIdsAsync(player.Puuid, player.Region, MatchQueue.SoloDuo, now - TopPlayerRules.MatchPeriod, now, ct);
         IReadOnlyList<TopPlayerMatch> read = await _matches.GetReadAsync(player.Puuid, ct);
         HashSet<string> readIds = read.Select(m => m.MatchId).ToHashSet();
@@ -202,7 +210,9 @@ public class TopPlayerSearchService : ITopPlayerSearchService
             IsRemake = match.IsRemake,
             Role = match.Role,
             ChampionName = match.ChampionName,
-            OpponentChampionName = match.OpponentChampionName
+            OpponentChampionName = match.OpponentChampionName,
+            IsSpecialistGame = true,
+            IsMasterGame = player.IsMaster
         };
     }
 }
