@@ -7,8 +7,8 @@ using RecallStats.Application.Interfaces;
 
 namespace RecallStats.Infrastructure.DataDragon;
 
-/// <summary>Champions lus dans Data Dragon, les données publiques de Riot, et gardés en mémoire.</summary>
-public class DataDragonChampionCatalog : IChampionCatalog
+/// <summary>Champions lus dans Data Dragon, les données publiques de Riot, et gardés en mémoire ; donne aussi les icônes de profil de la même version.</summary>
+public class DataDragonChampionCatalog : IChampionCatalog, IProfileIconCatalog
 {
     /// <summary>Nom du client HTTP configuré pour Data Dragon.</summary>
     public const string HttpClientName = "DataDragon";
@@ -22,6 +22,7 @@ public class DataDragonChampionCatalog : IChampionCatalog
     private readonly ILogger<DataDragonChampionCatalog> _logger;
     private readonly SemaphoreSlim _loadLock;
     private IReadOnlyList<ChampionDto> _champions;
+    private string _version;
     private DateTimeOffset _nextLoadAt;
 
     /// <summary>Initialise un catalogue vide, chargé à la première demande.</summary>
@@ -35,6 +36,7 @@ public class DataDragonChampionCatalog : IChampionCatalog
         _logger = logger;
         _loadLock = new SemaphoreSlim(1, 1);
         _champions = new List<ChampionDto>();
+        _version = string.Empty;
         _nextLoadAt = DateTimeOffset.MinValue;
     }
 
@@ -65,6 +67,20 @@ public class DataDragonChampionCatalog : IChampionCatalog
             ?? new ChampionDto { Id = championId, Name = championId };
     }
 
+    /// <inheritdoc />
+    public async Task<string> GetUrlAsync(int profileIconId, CancellationToken ct)
+    {
+        // Le chargement des champions lit aussi la version du jeu, nécessaire à l'adresse de l'icône.
+        await GetAllAsync(ct);
+        if (_version.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        Uri? baseAddress = _httpClientFactory.CreateClient(HttpClientName).BaseAddress;
+        return $"{baseAddress}cdn/{_version}/img/profileicon/{profileIconId}.png";
+    }
+
     private async Task LoadAsync(CancellationToken ct)
     {
         try
@@ -80,10 +96,12 @@ public class DataDragonChampionCatalog : IChampionCatalog
                     Id = c.Id,
                     Key = int.TryParse(c.Key, CultureInfo.InvariantCulture, out int key) ? key : 0,
                     Name = c.Name,
-                    ImageUrl = $"{client.BaseAddress}cdn/{version}/img/champion/{c.Id}.png"
+                    ImageUrl = $"{client.BaseAddress}cdn/{version}/img/champion/{c.Id}.png",
+                    SplashUrl = $"{client.BaseAddress}cdn/img/champion/splash/{c.Id}_0.jpg"
                 })
                 .OrderBy(c => c.Name, french)
                 .ToList();
+            _version = version;
             _nextLoadAt = _timeProvider.GetUtcNow() + _refreshDelay;
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !ct.IsCancellationRequested))

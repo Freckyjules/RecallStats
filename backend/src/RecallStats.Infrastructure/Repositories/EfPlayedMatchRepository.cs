@@ -131,6 +131,24 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
+    public async Task<int> CountAsync(string puuid, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking().CountAsync(m => m.Puuid == puuid && !m.IsRemake, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<string?> GetMostPlayedChampionAsync(string puuid, CancellationToken ct)
+    {
+        return await _context.PlayedMatches.AsNoTracking()
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.ChampionName != string.Empty)
+            .GroupBy(m => m.ChampionName)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key)
+            .Select(g => g.Key)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<string>> GetIdsWithoutItemsAsync(string puuid, int count, CancellationToken ct)
     {
         return await LaneMatches(puuid)

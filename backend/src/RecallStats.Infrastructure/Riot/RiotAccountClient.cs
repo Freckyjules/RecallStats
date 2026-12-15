@@ -61,4 +61,31 @@ public class RiotAccountClient : RiotApiClient, IRiotAccountClient
             TagLine = account.TagLine ?? tagLine
         };
     }
+
+    /// <inheritdoc />
+    public async Task<RiotSummonerDto?> GetSummonerAsync(string puuid, string region, CancellationToken ct)
+    {
+        Uri summonerUri = new Uri(RiotRouting.PlatformHost(region), $"/lol/summoner/v4/summoners/by-puuid/{Uri.EscapeDataString(puuid)}");
+        using HttpResponseMessage response = await SendAsync(summonerUri, ct);
+
+        // 400 : un PUUID chiffré par une autre clé Riot ; 404 : le joueur n'a jamais joué sur ce serveur.
+        if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
+        {
+            _logger.LogInformation("Aucun profil d'invocateur pour {Puuid} sur {Region}", puuid, region);
+            return null;
+        }
+
+        EnsureAvailable(response);
+        RiotSummonerResponse? summoner = await response.Content.ReadFromJsonAsync<RiotSummonerResponse>(ct);
+        if (summoner is null)
+        {
+            throw new ExternalServiceUnavailableException(ServiceName, "Réponse Summoner-v4 vide ou illisible.");
+        }
+
+        return new RiotSummonerDto
+        {
+            ProfileIconId = summoner.ProfileIconId,
+            SummonerLevel = (int)Math.Min(summoner.SummonerLevel, int.MaxValue)
+        };
+    }
 }
