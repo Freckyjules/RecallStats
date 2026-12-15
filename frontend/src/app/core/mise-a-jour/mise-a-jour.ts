@@ -63,7 +63,7 @@ export class MiseAJour {
     }
 
     this.effacement = setTimeout(() => this.recherche.set(null), DUREE_RESULTAT_MS);
-    // Le bandeau qui propose de redémarrer s'affiche sans attendre la prochaine vérification.
+    // Le bouton qui propose de redémarrer s'affiche sans attendre la prochaine vérification.
     await this.demarrer();
   }
 

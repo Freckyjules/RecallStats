@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
@@ -22,16 +23,22 @@ describe('App', () => {
     expect(element.querySelector('app-en-tete')?.textContent).toContain('RecallStats');
   });
 
-  it('propose la mise à jour, sauf pendant une partie', async () => {
+  it("propose la mise à jour dans l'en-tête, sauf pendant une partie", async () => {
+    const installer = vi.fn();
+    TestBed.overrideProvider(MiseAJour, {
+      useValue: { disponible: true, version: signal('0.1.2'), recherche: signal(null), demarrer: async () => {}, arreter: () => {}, chercher: async () => {}, installer },
+    });
     const fixture = TestBed.createComponent(App);
     const element = fixture.nativeElement as HTMLElement;
-    TestBed.inject(MiseAJour).version.set('0.1.2');
+    const bouton = () => element.querySelector<HTMLButtonElement>('app-bouton-mise-a-jour button')!;
     await fixture.whenStable();
-    expect(element.querySelector('app-bandeau-mise-a-jour')?.textContent).toContain('0.1.2');
+    expect(bouton().textContent).toContain('Version 0.1.2 prête · Redémarrer');
+    bouton().click();
+    expect(installer).toHaveBeenCalledOnce();
 
     TestBed.inject(SuiviPartie).partie.set({ status: 'InGame' } as LiveGame);
     await fixture.whenStable();
 
-    expect(element.querySelector('app-bandeau-mise-a-jour')).toBeNull();
+    expect(bouton().textContent).toContain('Vérifier les mises à jour');
   });
 });
