@@ -6,6 +6,10 @@
 }
 
 .embleme {
+  flex-shrink: 0;
+}
+
+.sans-embleme {
   width: 56px;
   height: 56px;
   flex-shrink: 0;
@@ -15,7 +19,7 @@
   background: var(--color-surface-2);
   font-size: 22px;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-text-muted);
 }
 
 p {
