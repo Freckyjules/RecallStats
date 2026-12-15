@@ -25,7 +25,7 @@ public class RoleStatsRowDto
         set { _roleLabel = value; }
     }
 
-    /// <summary>Nombre de parties ; 0 signifie « Aucune partie ».</summary>
+    /// <summary>Nombre de parties ; 0 s'affiche « 0 partie », sans pourcentage.</summary>
     public int Games
     {
         get { return _games; }
