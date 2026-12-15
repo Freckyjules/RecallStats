@@ -116,3 +116,48 @@ Fonctionnalité: Compte suivi
       Étant donné que le service Riot est indisponible
       Quand je déclare le Riot ID "Zephyr#EUW" sur le serveur "EUW"
       Alors le message "Service Riot indisponible, réessayez dans quelques instants" est affiché
+
+  Règle: La carte du compte suivi montre l'icône de profil et le niveau du joueur, comme dans le jeu
+
+    @US-1.9 @smoke
+    Scénario: Voir son icône de profil et son niveau
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Et que "Zephyr#EUW" a l'icône de profil 4568 et le niveau 412 chez Riot
+      Quand j'ouvre la carte du compte suivi
+      Alors la carte du compte affiche l'icône de profil 4568 et le niveau 412
+
+    @US-1.9
+    Scénario: Afficher la carte sans icône quand le service Riot ne répond pas
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Et que le service Riot est indisponible
+      Quand j'ouvre la carte du compte suivi
+      Alors la carte du compte s'affiche sans icône de profil ni niveau
+
+  Règle: Le bandeau de la carte montre le champion le plus joué parmi les parties enregistrées
+
+    @US-1.9
+    Scénario: Mettre le champion le plus joué dans le bandeau
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Et que "Zephyr#EUW" a joué 2 parties avec "Ahri" contre "Zed" en "Mid", dont 1 victoires, toutes files confondues
+      Et que "Zephyr#EUW" a joué 3 parties avec "Garen" contre "Zed" en "Top", dont 1 victoires, toutes files confondues
+      Quand j'ouvre la carte du compte suivi
+      Alors le bandeau de la carte montre "Garen"
+
+    @US-1.9
+    Scénario: Laisser le bandeau uni tant qu'aucune partie n'est enregistrée
+      Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Quand j'ouvre la carte du compte suivi
+      Alors le bandeau de la carte est uni
+
+  Règle: La carte rappelle ce que RecallStats garde du compte : depuis quand il est suivi, ses parties et ses notes
+
+    @US-1.9
+    Scénario: Voir l'historique gardé par RecallStats
+      Étant donné que nous sommes le 02/12/2026
+      Et que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
+      Et que nous sommes le 15/12/2026
+      Et que "Zephyr#EUW" a joué 4 parties avec "Ahri" contre "Zed" en "Mid", dont 2 victoires, toutes files confondues
+      Et qu'une note libre "Jouer safe avant le niveau 6" existe pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid"
+      Et qu'une note libre "Garder le E pour son ultime" existe pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid"
+      Quand j'ouvre la carte du compte suivi
+      Alors la carte du compte indique un suivi depuis le 02/12/2026, 4 parties enregistrées et 2 notes
