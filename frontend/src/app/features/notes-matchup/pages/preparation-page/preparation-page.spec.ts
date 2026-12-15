@@ -43,7 +43,7 @@ describe('PreparationPage', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('affiche les trois listes et signale les matchups difficiles sans note', async () => {
+  it('affiche les trois listes, avec le nombre de notes quand il y en a', async () => {
     TestBed.inject(CompteAffiche).choisir({ riotId: 'Zephyr#EUW', region: 'EUW' });
     await ouvrir();
     vue('10').flush(VUE);
@@ -51,10 +51,10 @@ describe('PreparationPage', () => {
 
     const difficiles = [...carte('Matchups difficiles').querySelectorAll('a')];
     expect(difficiles[0].textContent).toContain('Mordekaiser vs Aatrox');
-    expect(difficiles[0].textContent).toContain('Top · 8 parties · pas de note');
+    expect(difficiles[0].textContent).toContain('Top · 8 parties');
+    expect(difficiles[0].textContent).not.toContain('note');
     expect(difficiles[1].textContent).toContain('2 notes');
     expect(carte('Tes points forts').textContent).toContain('85,7 %');
-    expect(carte('Tes points forts').textContent).not.toContain('pas de note');
     const plusJoues = [...carte('Tes matchups les plus joués').querySelectorAll('a')];
     expect(plusJoues.map((a) => a.getAttribute('href'))).toEqual(['/matchup/Mordekaiser/Darius/Top', '/matchup/Mordekaiser/Garen/Top']);
   });
