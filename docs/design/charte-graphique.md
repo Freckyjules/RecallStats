@@ -65,7 +65,7 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 | **Bouton principal** | fond accent, texte couleur fond, graisse 600. Une seule action principale par écran ou par carte. |
 | **Bouton secondaire** | fond transparent, texte principal, contour discret. Pour « Ignorer », « Actualiser », « Annuler ». |
 | **Filtre** (période, file, affichage) | pastille arrondie ; active = fond accent, texte couleur fond. |
-| **Carte de rang** | libellé de file en capitales, emblème rond, rang en grand, LP en secondaire, puis « 40 V · 35 D · 53,3 % » et la barre victoires/défaites. « Non classé » en texte secondaire. |
+| **Carte de rang** | libellé de file en capitales, emblème du palier (`models/paliers.ts`), ou un tiret dans un rond si non classé, rang en grand, LP en secondaire, puis « 40 V · 35 D · 53,3 % » et la barre victoires/défaites. « Non classé » en texte secondaire. |
 | **Mes parties** | une seule carte pour le tableau par rôle et les dernières parties, avec un seul choix du type de partie dans son entête (Solo/Duo par défaut) ; un libellé de section sépare les deux. |
 | **Tableau par rôle** | Top → Support, nombre de parties, barre accent, pourcentage aligné à droite ; « Aucune partie » en texte secondaire. |
 | **Courbe du rang** | ligne de 2 px à la couleur du palier traversé (`models/paliers.ts`), aire à 14 % d'opacité, un seul rond sur le rang actuel ou le point survolé ; emblèmes et noms des paliers sur l'axe, ou des divisions quand la courbe traverse un ou deux paliers ; rang actuel au-dessus, même sans courbe (« Non classé » au besoin), et record de la période ; infobulle sur fond surface 2. |

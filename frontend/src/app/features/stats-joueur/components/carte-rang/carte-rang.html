@@ -2,7 +2,13 @@
   <span class="libelle-section">{{ file().queueLabel }}</span>
 
   <div class="rang">
-    <div class="embleme" aria-hidden="true">{{ file().isRanked ? initiale() : '–' }}</div>
+    @if (embleme(); as e) {
+      <svg class="embleme" [attr.viewBox]="cadreEmbleme" width="72" height="54" aria-hidden="true">
+        <image [attr.href]="e" width="1280" height="720" />
+      </svg>
+    } @else {
+      <div class="sans-embleme" aria-hidden="true">–</div>
+    }
     @if (file().isRanked) {
       <div>
         <p class="titre-rang">{{ file().rankLabel }}</p>

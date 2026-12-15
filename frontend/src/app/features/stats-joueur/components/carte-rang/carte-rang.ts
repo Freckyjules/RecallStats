@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { formaterPourcentage } from '../../../../shared/format/format';
+import { CADRE_EMBLEME, palierDuRang } from '../../models/paliers';
 import { QueueStats } from '../../models/player-stats';
 
 /** Carte d'une file classée : rang et LP du moment, bilan de la période. */
@@ -14,5 +15,7 @@ export class CarteRang {
   readonly file = input.required<QueueStats>();
 
   protected readonly pourcentage = computed(() => formaterPourcentage(this.file().winRate));
-  protected readonly initiale = computed(() => this.file().rankLabel.charAt(0));
+  /** Emblème du palier ; `null` pour « Non classé ». */
+  protected readonly embleme = computed(() => palierDuRang(this.file().rankLabel)?.embleme ?? null);
+  protected readonly cadreEmbleme = CADRE_EMBLEME;
 }
