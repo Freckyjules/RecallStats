@@ -10,6 +10,9 @@ export interface MatchupCherche {
   role: LaneRole;
 }
 
+/** Joueurs dont l'écran montre les objets : le joueur lui-même, les spécialistes du champion, ou tous les Master et plus. */
+export type SourceObjets = 'mes-objets' | 'specialistes' | 'master';
+
 /** Objets des meilleurs joueurs et avancement de la recherche (`POST /api/top-player-items/search`). */
 export interface TopPlayerItems {
   items: MatchupItems;
@@ -20,6 +23,8 @@ export interface TopPlayerItems {
   playersTotal: number;
   /** Joueurs dont on ne connaît pas encore les champions préférés. */
   playersPending: number;
+  /** Part des joueurs Master et plus déjà lus, en %, pour « Master + » ; absent ou `null` une fois tout lu. */
+  masterProgress?: number | null;
 }
 
 /** Délai entre deux nouvelles tant que la recherche avance. */
@@ -28,10 +33,12 @@ export const DELAI_RECHERCHE_MS = 4_000;
 export const DELAI_REPOS_MS = 60_000;
 
 const CLE = 'recallstats.objets';
-const MEILLEURS = 'meilleurs-joueurs';
+// Valeur gardée par les versions qui n'avaient que « Mes objets » et « Meilleurs joueurs ».
+const ANCIENS_SPECIALISTES = 'meilleurs-joueurs';
+const SOURCES: SourceObjets[] = ['mes-objets', 'specialistes', 'master'];
 const AUCUN: MatchupItems = { games: 0, builds: [], fourth: [], fifth: [], boots: [] };
 
-/** Objets des meilleurs joueurs sur le matchup affiché, et choix « Mes objets / Meilleurs joueurs » retenu par cet appareil. */
+/** Objets des meilleurs joueurs sur le matchup affiché, et choix « Mes objets / Spécialistes / Master + » retenu par cet appareil. */
 @Injectable({ providedIn: 'root' })
 export class ObjetsMeilleursJoueurs {
   private readonly http = inject(HttpClient);
@@ -39,29 +46,41 @@ export class ObjetsMeilleursJoueurs {
   private demande: Subscription | undefined;
   private matchup: MatchupCherche | null = null;
 
-  private readonly choisi = signal(lireStockage());
+  private readonly choisi = signal<SourceObjets>(lireStockage());
   private readonly resultat = signal<TopPlayerItems | null>(null);
   private readonly injoignable = signal(false);
 
+  /** Le choix retenu par cet appareil. */
+  readonly source = this.choisi.asReadonly();
+
   /** Ce que l'écran montre ; `null` quand le joueur a choisi ses propres objets. */
   readonly affiche = computed(() => {
-    if (!this.choisi()) {
+    if (this.choisi() === 'mes-objets') {
       return null;
     }
 
     const resultat = this.resultat();
+    const master = this.choisi() === 'master';
+    const progression = master ? (resultat?.masterProgress ?? null) : null;
     return {
       objets: resultat?.items ?? AUCUN,
       compteur: this.injoignable() ? 'Les objets des meilleurs joueurs sont indisponibles pour le moment' : compteur(resultat),
-      avancement: recensement(resultat),
+      avancement: master ? lecture(progression) : recensement(resultat),
+      progression,
     };
   });
 
-  /** Choisit entre les objets des meilleurs joueurs et ceux du joueur, d'un lancement à l'autre. */
-  choisir(meilleurs: boolean): void {
-    this.choisi.set(meilleurs);
+  /** Choisit les objets à montrer, d'un lancement à l'autre. */
+  choisir(source: SourceObjets): void {
+    if (source === this.choisi()) {
+      return;
+    }
+
+    this.choisi.set(source);
+    this.resultat.set(null);
+    this.injoignable.set(false);
     try {
-      localStorage.setItem(CLE, meilleurs ? MEILLEURS : 'mes-objets');
+      localStorage.setItem(CLE, source);
     } catch {
       // Stockage refusé par le navigateur : le choix vaut jusqu'à la fermeture.
     }
@@ -85,11 +104,12 @@ export class ObjetsMeilleursJoueurs {
   private relancer(): void {
     clearTimeout(this.minuterie);
     this.demande?.unsubscribe();
-    if (!this.choisi() || !this.matchup) {
+    if (this.choisi() === 'mes-objets' || !this.matchup) {
       return;
     }
 
-    this.demande = this.http.post<TopPlayerItems>('/api/top-player-items/search', this.matchup).subscribe({
+    const params = { source: this.choisi() === 'master' ? 'Master' : 'Specialists' };
+    this.demande = this.http.post<TopPlayerItems>('/api/top-player-items/search', this.matchup, { params }).subscribe({
       next: (resultat) => {
         this.resultat.set(resultat);
         this.injoignable.set(false);
@@ -131,10 +151,19 @@ function recensement(resultat: TopPlayerItems | null): string {
   return `Recensement des spécialistes : ${nombre(resultat.playersTotal - resultat.playersPending)} / ${nombre(resultat.playersTotal)} joueurs`;
 }
 
-function lireStockage(): boolean {
+function lecture(progression: number | null): string {
+  return progression === null ? '' : `Lecture des parties Master + : ${progression} %`;
+}
+
+function lireStockage(): SourceObjets {
   try {
-    return localStorage.getItem(CLE) === MEILLEURS;
+    const valeur = localStorage.getItem(CLE);
+    if (valeur === ANCIENS_SPECIALISTES) {
+      return 'specialistes';
+    }
+
+    return SOURCES.find((source) => source === valeur) ?? 'mes-objets';
   } catch {
-    return false;
+    return 'mes-objets';
   }
 }

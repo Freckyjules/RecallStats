@@ -2,6 +2,22 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+
+  &.une-ligne {
+    flex-wrap: nowrap;
+
+    .filtre {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 420px) {
+      gap: 6px;
+
+      .filtre {
+        padding: 0 10px;
+      }
+    }
+  }
 }
 
 .filtre {

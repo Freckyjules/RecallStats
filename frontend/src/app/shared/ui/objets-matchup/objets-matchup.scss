@@ -91,6 +91,28 @@ li {
   font-size: 12px;
 }
 
+.lecture {
+  max-width: 320px;
+  margin: 10px auto 0;
+
+  p {
+    margin-top: 6px;
+  }
+}
+
+.barre {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-surface-2);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+  }
+}
+
 .legende {
   margin-top: 12px;
 }

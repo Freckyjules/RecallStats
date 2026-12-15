@@ -80,14 +80,14 @@ describe('PartiePage', () => {
     const partie: LiveGame = { ...ATTENTE, status: 'InGame', champion: champion('Ahri'), matchup, enemies: [champion('Zed')] };
     await afficher(partie);
 
-    [...element().querySelectorAll('button')].find((b) => b.textContent?.includes('Meilleurs joueurs'))!.click();
-    const envoi = http.expectOne('/api/top-player-items/search');
+    [...element().querySelectorAll('button')].find((b) => b.textContent?.includes('Spécialistes'))!.click();
+    const envoi = http.expectOne('/api/top-player-items/search?source=Specialists');
     expect(envoi.request.body).toEqual({ championId: 'Ahri', opponentId: 'Zed', role: 'Mid' });
     envoi.flush({ items: { ...items, games: 5 }, isSearching: true, isPaused: false, playersTotal: 1, playersPending: 0 });
     await afficher({ ...partie, matchup: { ...matchup } });
 
     expect(element().textContent).toContain('5 parties trouvées, recherche en cours');
-    http.expectNone('/api/top-player-items/search');
+    http.expectNone('/api/top-player-items/search?source=Specialists');
   });
 
   it('demande mon rôle quand le jeu ne le donne pas', async () => {
