@@ -4,7 +4,7 @@ import { dateFrancaise } from '../../../../shared/format/format';
 import { Filtres, OptionFiltre } from '../../../../shared/ui/filtres/filtres';
 import { rangDuPoint } from '../../models/detail-point';
 import { CADRE_EMBLEME, palierDuRang } from '../../models/paliers';
-import { PlayerStatsQuery } from '../../models/player-stats';
+import { PlayerStatsQuery, QueueStats } from '../../models/player-stats';
 import { RankHistory, RankHistoryView, RankedQueue } from '../../models/rank-history';
 import { EvolutionRangApi } from '../../services/evolution-rang';
 import { messagePour } from '../../services/messages-erreur';
@@ -26,6 +26,8 @@ export class EvolutionRang {
 
   /** Période des statistiques, partagée avec la courbe. */
   readonly periode = input.required<PlayerStatsQuery>();
+  /** Rang du moment de chaque file. */
+  readonly rangs = input.required<QueueStats[]>();
   /** Change à chaque mise à jour des statistiques : un nouveau relevé a pu être pris. */
   readonly version = input.required<number>();
 
@@ -48,15 +50,19 @@ export class EvolutionRang {
   protected readonly rangDuPoint = rangDuPoint;
   protected readonly dateFrancaise = dateFrancaise;
 
-  /** Rang en fin de période et meilleur rang atteint pendant celle-ci, le plus récent à égalité. */
-  protected readonly resume = computed(() => {
-    const points = this.historique()?.points ?? [];
-    if (points.length < 2) {
+  /** Rang du moment dans la file choisie, affiché même sans assez de parties pour la courbe. */
+  protected readonly actuel = computed(() => {
+    const file = this.rangs().find(({ queue }) => queue === this.file());
+    if (!file) {
       return null;
     }
-    const actuel = points[points.length - 1];
-    const record = points.reduce((meilleur, point) => (point.score >= meilleur.score ? point : meilleur));
-    return { actuel, record, embleme: palierDuRang(actuel).embleme };
+    return { rang: file.isRanked ? rangDuPoint(file) : file.rankLabel, embleme: palierDuRang(file.rankLabel)?.embleme ?? null };
+  });
+
+  /** Meilleur rang atteint pendant la période, le plus récent à égalité ; `null` sans courbe. */
+  protected readonly record = computed(() => {
+    const points = this.historique()?.points ?? [];
+    return points.length < 2 ? null : points.reduce((meilleur, point) => (point.score >= meilleur.score ? point : meilleur));
   });
 
   protected readonly debutHistorique = computed(() => {

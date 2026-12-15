@@ -1,7 +1,7 @@
 import { RankPoint } from './rank-history';
 
 /** Rang et LP d'un point : « Or II 63 LP ». */
-export function rangDuPoint(point: RankPoint): string {
+export function rangDuPoint(point: Pick<RankPoint, 'rankLabel' | 'leaguePoints'>): string {
   return `${point.rankLabel} ${point.leaguePoints} LP`;
 }
 

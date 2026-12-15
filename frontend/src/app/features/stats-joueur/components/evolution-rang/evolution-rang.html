@@ -7,17 +7,24 @@
     </div>
   </div>
 
-  @if (historique(); as h) {
-    @if (resume(); as r) {
-      <div class="resume">
+  @if (actuel(); as a) {
+    <div class="resume">
+      @if (a.embleme) {
         <svg [attr.viewBox]="cadreEmbleme" width="72" height="54" aria-hidden="true">
-          <image [attr.href]="r.embleme" width="1280" height="720" />
+          <image [attr.href]="a.embleme" width="1280" height="720" />
         </svg>
-        <div>
-          <p class="rang num">{{ rangDuPoint(r.actuel) }}</p>
-          <p class="record num">Record de la période : {{ rangDuPoint(r.record) }}, le {{ dateFrancaise(r.record.date) }}</p>
-        </div>
+      }
+      <div>
+        <p class="rang num">{{ a.rang }}</p>
+        @if (record(); as r) {
+          <p class="record num">Record de la période : {{ rangDuPoint(r) }}, le {{ dateFrancaise(r.date) }}</p>
+        }
       </div>
+    </div>
+  }
+
+  @if (historique(); as h) {
+    @if (h.points.length >= 2) {
       <app-courbe-rang [points]="h.points" [axe]="h.axis" />
     } @else {
       <p class="vide">{{ pasAssezDePoints }}</p>
