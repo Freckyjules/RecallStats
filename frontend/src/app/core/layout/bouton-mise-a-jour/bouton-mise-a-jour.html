@@ -1,7 +1,16 @@
 <p role="status" class="num" [class.echec]="recherche()?.status === 'failed'">{{ message() }}</p>
-<button type="button" class="bouton-secondaire" title="Vérifier les mises à jour" [disabled]="occupe()" (click)="chercher.emit()">
-  <svg [class.tourne]="occupe()" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-    <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5" />
-  </svg>
-  <span class="libelle">Vérifier les mises à jour</span>
-</button>
+@if (version(); as version) {
+  <button type="button" class="bouton-principal" (click)="redemarrer.emit()">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </svg>
+    <span><span class="detail">Version <span class="num">{{ version }}</span> prête · </span>Redémarrer</span>
+  </button>
+} @else {
+  <button type="button" class="bouton-secondaire" title="Vérifier les mises à jour" [disabled]="occupe()" (click)="chercher.emit()">
+    <svg [class.tourne]="occupe()" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5" />
+    </svg>
+    <span class="detail">Vérifier les mises à jour</span>
+  </button>
+}

@@ -3,10 +3,11 @@ import { Recherche } from '../../mise-a-jour/mise-a-jour';
 import { BoutonMiseAJour } from './bouton-mise-a-jour';
 
 describe('BoutonMiseAJour', () => {
-  const afficher = async (recherche: Recherche | null, enJeu = false) => {
+  const afficher = async (recherche: Recherche | null, enJeu = false, version: string | null = null) => {
     const fixture = TestBed.createComponent(BoutonMiseAJour);
     fixture.componentRef.setInput('recherche', recherche);
     fixture.componentRef.setInput('enJeu', enJeu);
+    fixture.componentRef.setInput('version', version);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
     return { fixture, bouton: element.querySelector('button')!, message: element.querySelector('[role=status]')!.textContent };
@@ -41,5 +42,20 @@ describe('BoutonMiseAJour', () => {
     const { message } = await afficher({ status: 'ready', version: '0.1.2' }, true);
 
     expect(message).toBe('Version 0.1.2 prête, proposée après la partie');
+  });
+
+  it('devient le bouton qui redémarre quand une version est prête', async () => {
+    const { fixture, bouton, message } = await afficher({ status: 'ready', version: '0.1.2' }, false, '0.1.2');
+    const chercher = vi.fn();
+    const redemarrer = vi.fn();
+    fixture.componentInstance.chercher.subscribe(chercher);
+    fixture.componentInstance.redemarrer.subscribe(redemarrer);
+
+    bouton.click();
+
+    expect(bouton.textContent).toContain('Version 0.1.2 prête · Redémarrer');
+    expect(message).toBe('');
+    expect(redemarrer).toHaveBeenCalledOnce();
+    expect(chercher).not.toHaveBeenCalled();
   });
 });
