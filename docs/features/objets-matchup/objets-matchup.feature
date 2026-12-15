@@ -133,16 +133,16 @@ Fonctionnalité: Objets par matchup
   Règle: Le nombre de parties dit si un pourcentage est fiable
 
     @US-5.3
-    Plan du scénario: Griser le pourcentage de victoires quand il repose sur trop peu de parties
+    Plan du scénario: Mettre en avant un objet qui repose sur assez de parties
       Étant donné que "Zephyr#EUW" a joué <parties> fois "Ahri" contre "Zed" en "Mid" avec "Chaussures de sorcier"
       Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
       Alors "Chaussures de sorcier" est affiché avec "<nombre>"
-      Et son pourcentage de victoires est <affichage>
+      Et sa carte est <affichage>
 
       Exemples:
-        | parties | nombre     | affichage |
-        | 9       | 9 parties  | grisé     |
-        | 10      | 10 parties | normal    |
+        | parties | nombre     | affichage     |
+        | 9       | 9 parties  | normale       |
+        | 10      | 10 parties | mise en avant |
 
   Règle: Seules mes parties du même matchup comptent, dans le même rôle, toutes files confondues
 
