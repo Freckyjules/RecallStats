@@ -1,14 +1,15 @@
 # language: fr
 Fonctionnalité: Objets des meilleurs joueurs par matchup
   Pour apprendre ce qui marche quand je connais mal un matchup,
-  je compare mes objets à ceux des meilleurs joueurs de mon champion,
+  je compare mes objets à ceux des spécialistes de mon champion,
+  ou à ceux de tous les joueurs Master et plus,
   avec le même affichage que pour les miens.
 
   Contexte:
     Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
     Et que le patch en cours est "16.24"
 
-  Règle: Je choisis entre mes objets et ceux des meilleurs joueurs
+  Règle: Je choisis entre mes objets, ceux des spécialistes et ceux des joueurs Master et plus
 
     @US-5.2
     Scénario: Voir mes objets par défaut
@@ -17,29 +18,38 @@ Fonctionnalité: Objets des meilleurs joueurs par matchup
       Alors les objets affichés sont ceux de "Mes objets"
 
     @US-5.2 @smoke
-    Scénario: Voir les objets des meilleurs joueurs
+    Scénario: Voir les objets des spécialistes
       Étant donné que les spécialistes de "Ahri" l'ont jouée contre "Zed" en "Mid" avec ces premiers objets :
         | parties | victoires | 1er objet   | 2e objet          | 3e objet          |
         | 6       | 3         | Malfaisance | Flamme-ombre      | Coiffe de Rabadon |
         | 4       | 3         | Malfaisance | Sablier de Zhonya | Coiffe de Rabadon |
       Et que le matchup "Ahri vs Zed" en "Mid" est ouvert
-      Quand je choisis "Meilleurs joueurs"
+      Quand je choisis "Spécialistes"
       Alors les enchaînements affichés sont :
         | enchaînement                                        | parties | victoires |
         | Malfaisance > Flamme-ombre > Coiffe de Rabadon      | 60,0 %  | 50,0 %    |
         | Malfaisance > Sablier de Zhonya > Coiffe de Rabadon | 40,0 %  | 75,0 %    |
 
     @US-5.2
-    Scénario: Retrouver mon choix sur un autre matchup
-      Étant donné que j'ai choisi "Meilleurs joueurs" sur le matchup "Ahri vs Zed"
+    Plan du scénario: Retrouver mon choix sur un autre matchup
+      Étant donné que j'ai choisi "<choix>" sur le matchup "Ahri vs Zed"
       Quand j'ouvre le matchup "Ahri vs Garen" en "Mid"
-      Alors les objets affichés sont ceux de "Meilleurs joueurs"
+      Alors les objets affichés sont ceux de "<choix>"
+
+      Exemples:
+        | choix        |
+        | Spécialistes |
+
+      @US-5.4
+      Exemples: Avec le troisième choix
+        | choix    |
+        | Master + |
 
     @US-5.2
     Scénario: Changer de choix pendant la partie
       Étant donné que l'écran "Partie en cours" affiche le matchup "Ahri vs Zed" en "Mid"
-      Quand je choisis "Meilleurs joueurs"
-      Alors les objets affichés sont ceux de "Meilleurs joueurs" contre "Zed"
+      Quand je choisis "Spécialistes"
+      Alors les objets affichés sont ceux de "Spécialistes" contre "Zed"
 
   Règle: Les parties sont cherchées quand je demande le matchup, et les objets se mettent à jour en direct
 
@@ -151,3 +161,63 @@ Fonctionnalité: Objets des meilleurs joueurs par matchup
         | 16.24 | compte        |
         | 16.22 | compte        |
         | 16.21 | ne compte pas |
+
+  Règle: Avec « Master + », toutes les parties des joueurs Master et plus comptent, spécialistes ou non
+
+    @US-5.4 @smoke
+    Plan du scénario: Compter un joueur Master et plus même s'il joue rarement le champion
+      Étant donné qu'un joueur "<rang>" du serveur "<serveur>" n'a pas "Ahri" parmi ses 3 champions les plus joués
+      Quand il joue une partie "Solo/Duo" avec "Ahri" contre "Zed" en "Mid"
+      Alors cette partie <master> dans les objets "Master +"
+      Et elle ne compte pas dans les objets "Spécialistes"
+
+      Exemples:
+        | rang        | serveur | master        |
+        | Challenger  | KR      | compte        |
+        | Grandmaster | EUW     | compte        |
+        | Master      | EUW     | compte        |
+        | Diamant I   | KR      | ne compte pas |
+
+    @US-5.4
+    Scénario: Compter aussi le joueur d'en face quand il est Master et plus
+      Étant donné qu'un joueur "Master" joue "Ahri" contre un joueur "Challenger" qui joue "Zed", en "Mid"
+      Quand la lecture des parties Master + va au bout
+      Alors "Ahri vs Zed" en "Mid" compte 1 partie dans les objets "Master +"
+      Et "Zed vs Ahri" en "Mid" compte 1 partie dans les objets "Master +"
+
+    @US-5.4
+    Scénario: Ignorer le joueur d'en face quand il est sous le Master
+      Étant donné qu'un joueur "Master" joue "Ahri" contre un joueur "Diamant I" qui joue "Zed", en "Mid"
+      Quand la lecture des parties Master + va au bout
+      Alors "Ahri vs Zed" en "Mid" compte 1 partie dans les objets "Master +"
+      Et "Zed vs Ahri" en "Mid" compte 0 partie dans les objets "Master +"
+
+    @US-5.4
+    Plan du scénario: Ne garder que le Solo/Duo des 3 derniers patchs
+      Étant donné qu'un joueur "Master" a joué "Ahri" contre "Zed" en "Mid" en file "<file>" sur le patch "<patch>"
+      Quand la lecture des parties Master + va au bout
+      Alors "Ahri vs Zed" en "Mid" compte <parties> dans les objets "Master +"
+
+      Exemples:
+        | file     | patch | parties  |
+        | Solo/Duo | 16.22 | 1 partie |
+        | Solo/Duo | 16.21 | 0 partie |
+        | Flex     | 16.24 | 0 partie |
+
+  Règle: Je vois où en est la lecture des parties Master +
+
+    @US-5.4
+    Scénario: Suivre la première lecture
+      Étant donné que 4 joueurs "Master" ont joué "Ahri" contre "Zed" en "Mid"
+      Et que les objets "Master +" sont affichés sur "Ahri vs Zed" en "Mid"
+      Quand les parties d'un de ces joueurs ont été lues
+      Alors l'avancement "Lecture des parties Master + : 25 %" est affiché
+      Et les objets sont calculés sur 1 partie
+
+    @US-5.4
+    Scénario: Ne plus voir l'avancement une fois tout lu
+      Étant donné que 4 joueurs "Master" ont joué "Ahri" contre "Zed" en "Mid"
+      Et que les objets "Master +" sont affichés sur "Ahri vs Zed" en "Mid"
+      Quand la lecture des parties Master + va au bout
+      Alors aucun avancement n'est affiché
+      Et les objets sont calculés sur 4 parties

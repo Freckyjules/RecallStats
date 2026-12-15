@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { MeilleursAffiches, ObjetsAffiches, ObjetsMatchup } from './objets-matchup';
+import { MeilleursAffiches, ObjetsAffiches, ObjetsMatchup, SourceAffichee } from './objets-matchup';
 
 const objet = (id: number, name: string) => ({ id, name, imageUrl: '' });
 const VIDE: ObjetsAffiches = { games: 0, builds: [], fourth: [], fifth: [], boots: [] };
 
 describe('ObjetsMatchup', () => {
-  async function afficher(objets: ObjetsAffiches, avancement = '', meilleurs: MeilleursAffiches | null = null): Promise<HTMLElement> {
+  async function afficher(objets: ObjetsAffiches, avancement = '', meilleurs: MeilleursAffiches | null = null, source: SourceAffichee = meilleurs ? 'specialistes' : 'mes-objets'): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(ObjetsMatchup);
     fixture.componentRef.setInput('objets', objets);
     fixture.componentRef.setInput('avancement', avancement);
     fixture.componentRef.setInput('meilleurs', meilleurs);
+    fixture.componentRef.setInput('source', source);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }
@@ -68,7 +69,7 @@ describe('ObjetsMatchup', () => {
     expect(element.textContent).not.toContain('Coques en acier');
     expect(element.textContent).not.toContain('Sur 9 parties');
     expect(element.textContent).not.toContain('Lecture des objets');
-    expect(element.querySelector('[aria-pressed="true"]')?.textContent).toContain('Meilleurs joueurs');
+    expect(element.querySelector('[aria-pressed="true"]')?.textContent).toContain('Spécialistes');
   });
 
   it("dit qu'aucune partie des meilleurs joueurs n'est connue", async () => {
@@ -80,12 +81,28 @@ describe('ObjetsMatchup', () => {
   it('transmet le choix du joueur', async () => {
     const fixture = TestBed.createComponent(ObjetsMatchup);
     fixture.componentRef.setInput('objets', VIDE);
-    const choix: boolean[] = [];
-    fixture.componentInstance.choisirMeilleurs.subscribe((c) => choix.push(c));
+    const choix: SourceAffichee[] = [];
+    fixture.componentInstance.choisirSource.subscribe((c) => choix.push(c));
     await fixture.whenStable();
+    const boutons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
 
-    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((b) => b.textContent?.includes('Meilleurs joueurs'))!.click();
+    boutons.find((b) => b.textContent?.includes('Master +'))!.click();
 
-    expect(choix).toEqual([true]);
+    expect(boutons.map((b) => b.textContent?.trim())).toEqual(['Mes objets', 'Spécialistes', 'Master +']);
+    expect(choix).toEqual(['master']);
+  });
+
+  it('montre la barre de lecture des parties Master +, et son avancement sous la barre', async () => {
+    const element = await afficher(VIDE, '', { objets: { ...VIDE, games: 40 }, compteur: '40 parties trouvées, recherche en cours', avancement: 'Lecture des parties Master + : 35 %', progression: 35 }, 'master');
+
+    expect(element.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('35');
+    expect(element.querySelector('.lecture')?.textContent).toContain('Lecture des parties Master + : 35 %');
+    expect(element.textContent?.match(/Lecture des parties Master \+/g)).toHaveLength(1);
+  });
+
+  it("n'affiche pas de barre quand aucune longue lecture n'est en cours", async () => {
+    const element = await afficher(VIDE, '', { objets: VIDE, compteur: '', avancement: '' });
+
+    expect(element.querySelector('[role="progressbar"]')).toBeNull();
   });
 });

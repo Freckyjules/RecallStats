@@ -17,6 +17,9 @@ public class TopPlayerItemsSteps
     /// <summary>Message affiché quand Riot ne répond plus pendant la recherche.</summary>
     public const string PausedMessage = "Recherche en pause, le service Riot ne répond pas";
 
+    /// <summary>Nom du choix qui montre les objets de tous les joueurs Master et plus.</summary>
+    public const string MasterSource = "Master +";
+
     private static readonly string[] _items = new[] { "Malfaisance", "Flamme-ombre", "Coiffe de Rabadon" };
 
     private readonly ScenarioContextApi _context;
@@ -107,20 +110,21 @@ public class TopPlayerItemsSteps
     }
 
     /// <summary>Choisit les meilleurs joueurs, et laisse la recherche aller au bout.</summary>
-    [When("je choisis \"Meilleurs joueurs\"")]
-    public async Task WhenIChooseTopPlayersAsync()
+    [When(@"^je choisis ""(Spécialistes|Master \+)""$")]
+    public async Task WhenIChooseTopPlayersAsync(string source)
     {
         _context.ShowsTopPlayers = true;
+        _context.ShowsMasterPlayers = source == MasterSource;
         await SearchAllAsync();
     }
 
     /// <summary>Le choix a été fait sur un autre matchup.</summary>
     /// <param name="matchup">Le matchup.</param>
-    [Given("j'ai choisi \"Meilleurs joueurs\" sur le matchup {string}")]
-    public async Task GivenIChoseTopPlayersAsync(string matchup)
+    [Given(@"^j'ai choisi ""(Spécialistes|Master \+)"" sur le matchup ""(.*)""$")]
+    public async Task GivenIChoseTopPlayersAsync(string source, string matchup)
     {
         await GivenMatchupIsOpenAsync(matchup, "Mid");
-        await WhenIChooseTopPlayersAsync();
+        await WhenIChooseTopPlayersAsync(source);
     }
 
     /// <summary>Les objets des meilleurs joueurs sont affichés, la recherche vient de partir.</summary>
@@ -290,13 +294,17 @@ public class TopPlayerItemsSteps
     }
 
     /// <summary>Vérifie à qui sont les objets affichés.</summary>
-    /// <param name="source">« Mes objets » ou « Meilleurs joueurs ».</param>
+    /// <param name="source">« Mes objets », « Spécialistes » ou « Master + ».</param>
     [Then("les objets affichés sont ceux de {string}")]
-    public void ThenItemsAreFrom(string source) => Assert.Equal(source == "Meilleurs joueurs", _context.TopItems is not null);
+    public void ThenItemsAreFrom(string source)
+    {
+        Assert.Equal(source != "Mes objets", _context.TopItems is not null);
+        Assert.Equal(source == MasterSource, _context.ShowsTopPlayers && _context.ShowsMasterPlayers);
+    }
 
     /// <summary>Vérifie que les objets affichés sont ceux des meilleurs joueurs contre un adversaire.</summary>
     /// <param name="opponent">L'adversaire.</param>
-    [Then("les objets affichés sont ceux de \"Meilleurs joueurs\" contre {string}")]
+    [Then("les objets affichés sont ceux de \"Spécialistes\" contre {string}")]
     public void ThenItemsAreFromTopPlayersAgainst(string opponent)
     {
         Assert.NotNull(_context.TopItems);
@@ -340,6 +348,145 @@ public class TopPlayerItemsSteps
         Assert.Equal(result == "compte" ? 1 : 0, _context.TopItems?.Items.Games);
     }
 
+    /// <summary>Vérifie si la seule partie du scénario compte pour l'un des deux choix.</summary>
+    /// <param name="result">« compte » ou « ne compte pas ».</param>
+    /// <param name="source">« Spécialistes » ou « Master + ».</param>
+    [Then(@"^(?:cette partie|elle) (compte|ne compte pas) dans les objets ""(Spécialistes|Master \+)""$")]
+    public async Task ThenGameCountsForAsync(string result, string source)
+    {
+        int games = await CountGamesAsync(_matchup, _role, source);
+
+        Assert.Equal(result == "compte" ? 1 : 0, games);
+    }
+
+    /// <summary>Fait jouer une partie entre deux joueurs, chacun dans la liste de l'autre.</summary>
+    /// <param name="rank">Rang du premier joueur.</param>
+    /// <param name="champion">Son champion.</param>
+    /// <param name="opponentRank">Rang du joueur d'en face.</param>
+    /// <param name="opponent">Son champion.</param>
+    /// <param name="role">Le rôle des deux joueurs.</param>
+    [Given("un joueur {string} joue {string} contre un joueur {string} qui joue {string}, en {string}")]
+    public void GivenTwoPlayersFace(string rank, string champion, string opponentRank, string opponent, string role)
+    {
+        string player = _context.TopPlayers.AddPlayer("EUW", rank, "Garen");
+        string other = _context.TopPlayers.AddPlayer("EUW", opponentRank, "Garen");
+        _gameCount++;
+        string matchId = $"DUEL_{_gameCount}";
+        DateTimeOffset end = _context.Time.GetUtcNow().AddHours(-_gameCount);
+        ItemGame game = new ItemGame(champion, opponent, RankParser.Role(role), MatchQueue.SoloDuo, true);
+        game.Buy(_items);
+        ItemGame opposite = new ItemGame(opponent, champion, RankParser.Role(role), MatchQueue.SoloDuo, false);
+        opposite.Buy(_items);
+        _context.TopPlayers.Play(player, game, FakePatchCatalog.Patches[0], end, matchId);
+        _context.TopPlayers.Play(other, opposite, FakePatchCatalog.Patches[0], end, matchId);
+    }
+
+    /// <summary>Fait jouer une partie à un joueur qui n'est spécialiste d'aucun des deux champions.</summary>
+    /// <param name="rank">Rang du joueur.</param>
+    /// <param name="champion">Son champion.</param>
+    /// <param name="opponent">Le champion d'en face.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="queue">La file.</param>
+    /// <param name="patch">Le patch.</param>
+    [Given("un joueur {string} a joué {string} contre {string} en {string} en file {string} sur le patch {string}")]
+    public void GivenPlayerPlayedOnPatch(string rank, string champion, string opponent, string role, string queue, string patch)
+    {
+        Play(_context.TopPlayers.AddPlayer("EUW", rank, "Garen"), champion, opponent, role, queue, patch, true, _items);
+    }
+
+    /// <summary>Fait jouer une partie à chacun de plusieurs joueurs, aucun spécialiste du champion.</summary>
+    /// <param name="count">Nombre de joueurs.</param>
+    /// <param name="rank">Leur rang.</param>
+    /// <param name="champion">Leur champion.</param>
+    /// <param name="opponent">Le champion d'en face.</param>
+    /// <param name="role">Le rôle.</param>
+    [Given(@"^(\d+) joueurs ""(.*)"" ont joué ""(.*)"" contre ""(.*)"" en ""(.*)""$")]
+    public void GivenPlayersPlayed(int count, string rank, string champion, string opponent, string role)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Play(_context.TopPlayers.AddPlayer("EUW", rank, "Garen"), champion, opponent, role, "Solo/Duo", FakePatchCatalog.Patches[0], true, _items);
+        }
+    }
+
+    /// <summary>Ouvre un matchup avec le choix « Master + » ; le classement est déjà lu.</summary>
+    /// <param name="matchup">Le matchup, « Ahri vs Zed ».</param>
+    /// <param name="role">Le rôle.</param>
+    [Given("les objets \"Master +\" sont affichés sur {string} en {string}")]
+    public async Task GivenMasterItemsAreDisplayedAsync(string matchup, string role)
+    {
+        _context.ShowsMasterPlayers = true;
+        await GivenTopItemsAreDisplayedAsync(matchup, role);
+    }
+
+    /// <summary>Lit les parties Master et plus jusqu'à ce qu'un joueur de plus soit lu en entier, puis les objets des parties trouvées.</summary>
+    [When("les parties d'un de ces joueurs ont été lues")]
+    public async Task WhenOnePlayerIsReadAsync()
+    {
+        while (_context.TopItems?.MasterProgress is null or 0)
+        {
+            Assert.True(await _context.SweepMasterMatchesOnceAsync("EUW"));
+            await ReloadAsync();
+        }
+
+        while (await _context.SearchTopMatchesOnceAsync("EUW"))
+        {
+        }
+
+        await ReloadAsync();
+    }
+
+    /// <summary>Lit toutes les parties Master et plus, puis les objets des matchups demandés.</summary>
+    [When("la lecture des parties Master + va au bout")]
+    public async Task WhenMasterReadingEndsAsync()
+    {
+        _context.ShowsTopPlayers = true;
+        _context.ShowsMasterPlayers = true;
+        await SearchAllAsync();
+    }
+
+    /// <summary>Vérifie le nombre de parties d'un matchup avec l'un des deux choix.</summary>
+    /// <param name="matchup">Le matchup, « Ahri vs Zed ».</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="count">Le nombre attendu.</param>
+    /// <param name="source">« Spécialistes » ou « Master + ».</param>
+    [Then(@"^""(.*)"" en ""(.*)"" compte (\d+) parties? dans les objets ""(Spécialistes|Master \+)""$")]
+    public async Task ThenMatchupCountsAsync(string matchup, string role, int count, string source)
+    {
+        int games = await CountGamesAsync(matchup, role, source);
+
+        Assert.Equal(count, games);
+    }
+
+    /// <summary>Vérifie le texte de l'avancement de la lecture « Master + ».</summary>
+    /// <param name="text">Le texte attendu.</param>
+    [Then("l'avancement {string} est affiché")]
+    public void ThenProgressIs(string text)
+    {
+        TopPlayerItemsDto items = Assert.IsType<TopPlayerItemsDto>(_context.TopItems);
+        Assert.Equal(text, $"Lecture des parties Master + : {items.MasterProgress} %");
+    }
+
+    /// <summary>Vérifie que la lecture « Master + » est finie.</summary>
+    [Then("aucun avancement n'est affiché")]
+    public void ThenNoProgress()
+    {
+        TopPlayerItemsDto items = Assert.IsType<TopPlayerItemsDto>(_context.TopItems);
+        Assert.Null(items.MasterProgress);
+    }
+
+    // Ouvre le matchup avec le choix voulu, laisse les lectures aller au bout et compte les parties.
+    private async Task<int> CountGamesAsync(string matchup, string role, string source)
+    {
+        _context.ShowsTopPlayers = true;
+        _context.ShowsMasterPlayers = source == MasterSource;
+        _matchup = matchup;
+        _role = role;
+        await ReloadAsync();
+        await SearchAllAsync();
+        return _context.TopItems?.Items.Games ?? 0;
+    }
+
     private void PlayAsSpecialist(string champion, string opponent, string role, bool win, params string[] items)
     {
         if (_specialists.Count == 0)
@@ -365,6 +512,10 @@ public class TopPlayerItemsSteps
         await ReloadAsync();
         foreach (string region in TopPlayerRules.Regions)
         {
+            while (await _context.SweepMasterMatchesOnceAsync(region))
+            {
+            }
+
             while (await _context.SearchTopMatchesOnceAsync(region))
             {
             }
@@ -375,6 +526,12 @@ public class TopPlayerItemsSteps
 
     private async Task ReloadAsync()
     {
+        // Aucun matchup ouvert : les lectures de fond avancent sans écran.
+        if (_matchup.Length == 0)
+        {
+            return;
+        }
+
         string[] champions = _matchup.Split(" vs ");
         await _context.LoadTopItemsAsync(champions[0], champions[1], RankParser.Role(_role));
     }

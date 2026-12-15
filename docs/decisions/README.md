@@ -63,3 +63,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0015](0015-objets-lus-dans-la-chronologie-des-parties.md) | Objets achetés lus dans la chronologie des parties | Acceptée |
 | [0016](0016-parties-des-meilleurs-joueurs-cherchees-a-la-demande.md) | Parties des meilleurs joueurs cherchées à la demande | Remplacée par [0017](0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md) |
 | [0017](0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md) | Parties des meilleurs joueurs cherchées sans limite, à partir de Diamant I | Acceptée |
+| [0018](0018-parties-des-joueurs-master-lues-une-seule-fois.md) | Toutes les parties des joueurs Master et plus, lues une seule fois | Acceptée |

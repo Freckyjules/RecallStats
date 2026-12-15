@@ -16,6 +16,8 @@ public class TopPlayerMatch : IItemGame
     private string _championName;
     private string _opponentChampionName;
     private List<int>? _purchasedItems;
+    private bool _isSpecialistGame;
+    private bool _isMasterGame;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -94,6 +96,20 @@ public class TopPlayerMatch : IItemGame
         set { _purchasedItems = value; }
     }
 
+    /// <summary>Indique que la partie a été lue dans la liste d'un spécialiste : elle compte pour « Spécialistes ».</summary>
+    public bool IsSpecialistGame
+    {
+        get { return _isSpecialistGame; }
+        set { _isSpecialistGame = value; }
+    }
+
+    /// <summary>Indique que le joueur était Master ou plus quand la partie a été lue : elle compte pour « Master + ».</summary>
+    public bool IsMasterGame
+    {
+        get { return _isMasterGame; }
+        set { _isMasterGame = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
     public TopPlayerMatch()
     {
@@ -108,5 +124,7 @@ public class TopPlayerMatch : IItemGame
         _championName = string.Empty;
         _opponentChampionName = string.Empty;
         _purchasedItems = null;
+        _isSpecialistGame = false;
+        _isMasterGame = false;
     }
 }

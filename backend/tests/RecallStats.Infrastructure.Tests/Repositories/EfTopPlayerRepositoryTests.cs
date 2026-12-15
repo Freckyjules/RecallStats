@@ -66,6 +66,34 @@ public class EfTopPlayerRepositoryTests : IDisposable
         Assert.Equal(new[] { "grand", "petit", "ancien" }, players.Select(p => p.Puuid));
     }
 
+    /// <summary>La lecture « Master + » prend d'abord les Master jamais lus, par LP, puis ceux lus il y a trop longtemps, et ignore le Diamant I et les joueurs lus récemment.</summary>
+    [Fact]
+    public async Task GetNextToReadAsync_ShouldPutNeverReadMastersFirst()
+    {
+        TopPlayer old = Player("ancien", 999);
+        TopPlayer recent = Player("recent", 500);
+        TopPlayer fresh = Player("nouveau", 10);
+        TopPlayer diamond = Player("diamant", 100);
+        foreach (TopPlayer player in new[] { old, recent, fresh })
+        {
+            player.IsMaster = true;
+        }
+
+        await _repository.ReplaceAsync("KR", new List<TopPlayer> { old, recent, fresh, diamond }, CancellationToken.None);
+        TopPlayer first = (await _repository.GetNextToReadAsync("KR", _now, CancellationToken.None))!;
+        await _repository.SetMatchesReadAsync(first.Id, _now.AddDays(-2), CancellationToken.None);
+        TopPlayer second = (await _repository.GetNextToReadAsync("KR", _now.AddDays(-1), CancellationToken.None))!;
+        await _repository.SetMatchesReadAsync(second.Id, _now, CancellationToken.None);
+        TopPlayer third = (await _repository.GetNextToReadAsync("KR", _now.AddDays(-1), CancellationToken.None))!;
+        await _repository.SetMatchesReadAsync(third.Id, _now, CancellationToken.None);
+
+        TopPlayer? next = await _repository.GetNextToReadAsync("KR", _now.AddDays(-1), CancellationToken.None);
+
+        Assert.Equal(new[] { "ancien", "recent", "nouveau", "ancien" }, new[] { first.Puuid, second.Puuid, third.Puuid, next?.Puuid });
+        Assert.Equal((3, 3), (await _repository.CountMastersAsync(false, CancellationToken.None), await _repository.CountMastersAsync(true, CancellationToken.None)));
+        Assert.Equal(new[] { "ancien", "nouveau", "recent" }, (await _repository.GetMasterPuuidsAsync("KR", CancellationToken.None)).Order());
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {

@@ -32,7 +32,7 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
         get { return _diamondPages; }
     }
 
-    /// <summary>Demandes reçues, dans l'ordre : « classement », « diamant:page », « champions:joueur », « liste:joueur », « partie:id » ou « objets:id ».</summary>
+    /// <summary>Demandes reçues, dans l'ordre : « classement », « diamant:page », « champions:joueur », « liste:joueur », « partie:id », « joueurs:id » ou « objets:id ».</summary>
     public List<string> Calls
     {
         get { return _calls; }
@@ -96,6 +96,25 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
     {
         Record($"objets:{matchId}");
         return Task.FromResult<IReadOnlyList<RiotItemEventDto>>(new List<RiotItemEventDto> { new RiotItemEventDto { ItemId = 3118 } });
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotMatchPlayerDto>> GetMatchPlayersAsync(string matchId, string region, CancellationToken ct)
+    {
+        Record($"joueurs:{matchId}");
+        IReadOnlyList<RiotMatchPlayerDto> players = _matches
+            .SelectMany(p => p.Value.Where(m => m.MatchId == matchId).Select(m => new RiotMatchPlayerDto
+            {
+                Puuid = p.Key,
+                Queue = m.Queue,
+                Patch = m.Patch,
+                Win = m.Win,
+                Role = m.Role,
+                ChampionName = m.ChampionName,
+                OpponentChampionName = m.OpponentChampionName
+            }))
+            .ToList();
+        return Task.FromResult(players);
     }
 
     /// <inheritdoc />

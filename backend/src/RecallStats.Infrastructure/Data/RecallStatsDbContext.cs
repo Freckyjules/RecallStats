@@ -30,6 +30,9 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Matchups dont on cherche les parties.</summary>
     public DbSet<TopPlayerSearch> TopPlayerSearches => Set<TopPlayerSearch>();
 
+    /// <summary>Parties déjà lues pour « Master + ».</summary>
+    public DbSet<SweptMatch> SweptMatches => Set<SweptMatch>();
+
     /// <summary>Initialise le contexte avec ses options (chaîne de connexion, fournisseur).</summary>
     /// <param name="options">Les options du contexte.</param>
     public RecallStatsDbContext(DbContextOptions<RecallStatsDbContext> options)

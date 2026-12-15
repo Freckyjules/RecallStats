@@ -39,6 +39,7 @@ public class ScenarioContextApi : IDisposable
     private string _lastLiveJson;
     private MatchupDto? _matchupPage;
     private bool _showsTopPlayers;
+    private bool _showsMasterPlayers;
     private TopPlayerItemsDto? _topItems;
 
     /// <summary>Le faux Riot du scénario.</summary>
@@ -53,11 +54,18 @@ public class ScenarioContextApi : IDisposable
         get { return _topPlayers; }
     }
 
-    /// <summary>Choix retenu par l'appareil : <c>true</c> pour « Meilleurs joueurs », <c>false</c> pour « Mes objets ».</summary>
+    /// <summary>Choix retenu par l'appareil : <c>true</c> pour « Spécialistes » ou « Master + », <c>false</c> pour « Mes objets ».</summary>
     public bool ShowsTopPlayers
     {
         get { return _showsTopPlayers; }
         set { _showsTopPlayers = value; }
+    }
+
+    /// <summary>Indique que le choix retenu est « Master + » plutôt que « Spécialistes ».</summary>
+    public bool ShowsMasterPlayers
+    {
+        get { return _showsMasterPlayers; }
+        set { _showsMasterPlayers = value; }
     }
 
     /// <summary>Objets des meilleurs joueurs affichés ; <c>null</c> si l'écran montre ceux du joueur.</summary>
@@ -163,6 +171,7 @@ public class ScenarioContextApi : IDisposable
         _lastLiveJson = string.Empty;
         _matchupPage = null;
         _showsTopPlayers = false;
+        _showsMasterPlayers = false;
         _topItems = null;
     }
 
@@ -202,7 +211,8 @@ public class ScenarioContextApi : IDisposable
         }
 
         MatchupQueryDto query = new MatchupQueryDto { ChampionId = championId, OpponentId = opponentId, Role = role };
-        HttpResponseMessage response = await _client.PostAsJsonAsync("/api/top-player-items/search", query, JsonOptions);
+        string source = _showsMasterPlayers ? "Master" : "Specialists";
+        HttpResponseMessage response = await _client.PostAsJsonAsync($"/api/top-player-items/search?source={source}", query, JsonOptions);
         response.EnsureSuccessStatusCode();
         _topItems = await response.Content.ReadFromJsonAsync<TopPlayerItemsDto>(JsonOptions);
     }
@@ -228,6 +238,15 @@ public class ScenarioContextApi : IDisposable
     {
         await using AsyncServiceScope scope = _application.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<ITopPlayerSearchService>().SearchNextAsync(region, CancellationToken.None);
+    }
+
+    /// <summary>Avance d'un appel la lecture des parties Master et plus sur un serveur, comme la tâche de fond de l'API.</summary>
+    /// <param name="region">Le serveur.</param>
+    /// <returns><c>false</c> quand il n'y a plus rien à lire.</returns>
+    public async Task<bool> SweepMasterMatchesOnceAsync(string region)
+    {
+        await using AsyncServiceScope scope = _application.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IMasterSweepService>().SweepNextAsync(region, CancellationToken.None);
     }
 
     /// <summary>Avance l'horloge jusqu'à un moment donné ; ne recule jamais.</summary>

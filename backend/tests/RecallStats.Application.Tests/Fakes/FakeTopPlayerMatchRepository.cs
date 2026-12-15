@@ -8,6 +8,7 @@ namespace RecallStats.Application.Tests.Fakes;
 public class FakeTopPlayerMatchRepository : ITopPlayerMatchRepository
 {
     private readonly List<TopPlayerMatch> _matches;
+    private readonly List<SweptMatch> _swept;
 
     /// <summary>Parties enregistrées.</summary>
     public List<TopPlayerMatch> Matches
@@ -19,6 +20,7 @@ public class FakeTopPlayerMatchRepository : ITopPlayerMatchRepository
     public FakeTopPlayerMatchRepository()
     {
         _matches = new List<TopPlayerMatch>();
+        _swept = new List<SweptMatch>();
     }
 
     /// <inheritdoc />
@@ -53,9 +55,49 @@ public class FakeTopPlayerMatchRepository : ITopPlayerMatchRepository
     }
 
     /// <inheritdoc />
+    public Task MarkSpecialistGamesAsync(string puuid, CancellationToken ct)
+    {
+        foreach (TopPlayerMatch match in _matches.Where(m => m.Puuid == puuid))
+        {
+            match.IsSpecialistGame = true;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> GetUnsweptAsync(IReadOnlyList<string> matchIds, CancellationToken ct)
+    {
+        IReadOnlyList<string> unswept = matchIds.Where(id => !_swept.Exists(m => m.MatchId == id)).ToList();
+        return Task.FromResult(unswept);
+    }
+
+    /// <inheritdoc />
+    public Task AddSweptAsync(SweptMatch match, IReadOnlyList<TopPlayerMatch> games, CancellationToken ct)
+    {
+        foreach (TopPlayerMatch game in games)
+        {
+            TopPlayerMatch? existing = _matches.Find(m => m.MatchId == game.MatchId && m.Puuid == game.Puuid);
+            if (existing is not null)
+            {
+                existing.IsMasterGame = true;
+            }
+            else
+            {
+                game.Id = _matches.Count + 1;
+                _matches.Add(game);
+            }
+        }
+
+        _swept.Add(match);
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
     public Task DeleteOtherPatchesAsync(IReadOnlyList<string> patches, CancellationToken ct)
     {
         _matches.RemoveAll(m => !patches.Contains(m.Patch));
+        _swept.RemoveAll(m => !patches.Contains(m.Patch));
         return Task.CompletedTask;
     }
 }

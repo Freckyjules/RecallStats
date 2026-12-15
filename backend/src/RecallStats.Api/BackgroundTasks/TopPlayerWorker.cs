@@ -5,8 +5,8 @@ using RecallStats.Application.TopPlayers;
 
 namespace RecallStats.Api.BackgroundTasks;
 
-/// <summary>Tâche de fond qui recense les meilleurs joueurs et cherche leurs parties sur les matchups demandés.</summary>
-/// <remarks>Quatre boucles côte à côte, car Riot compte séparément les appels de chaque serveur, et ceux des joueurs et des parties.</remarks>
+/// <summary>Tâche de fond qui recense les meilleurs joueurs, cherche les parties des spécialistes sur les matchups demandés, et lit toutes celles des joueurs Master et plus.</summary>
+/// <remarks>Trois boucles par serveur, côte à côte, car Riot compte séparément les appels de chaque serveur, et ceux des joueurs et des parties.</remarks>
 public class TopPlayerWorker : BackgroundService
 {
     private static readonly TimeSpan _surveyPause = TimeSpan.FromSeconds(5);
@@ -43,6 +43,7 @@ public class TopPlayerWorker : BackgroundService
         {
             loops.Add(RepeatAsync(s => s.GetRequiredService<ITopPlayerSurveyService>().SurveyNextAsync(region, stoppingToken), _surveyPause, stoppingToken));
             loops.Add(RepeatAsync(s => s.GetRequiredService<ITopPlayerSearchService>().SearchNextAsync(region, stoppingToken), _searchPause, stoppingToken));
+            loops.Add(RepeatAsync(s => s.GetRequiredService<IMasterSweepService>().SweepNextAsync(region, stoppingToken), _searchPause, stoppingToken));
         }
 
         try
