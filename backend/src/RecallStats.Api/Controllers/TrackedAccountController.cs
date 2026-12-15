@@ -14,12 +14,15 @@ namespace RecallStats.Api.Controllers;
 public class TrackedAccountController : ControllerBase
 {
     private readonly ITrackedAccountService _trackedAccountService;
+    private readonly IAccountProfileService _accountProfileService;
 
-    /// <summary>Initialise le contrôleur avec le service du compte suivi.</summary>
+    /// <summary>Initialise le contrôleur avec les services du compte suivi et de son profil.</summary>
     /// <param name="trackedAccountService">Le service applicatif du compte suivi.</param>
-    public TrackedAccountController(ITrackedAccountService trackedAccountService)
+    /// <param name="accountProfileService">Le service du profil affiché sur la carte du compte.</param>
+    public TrackedAccountController(ITrackedAccountService trackedAccountService, IAccountProfileService accountProfileService)
     {
         _trackedAccountService = trackedAccountService;
+        _accountProfileService = accountProfileService;
     }
 
     /// <summary>Renvoie le compte affiché par l'appareil.</summary>
@@ -33,6 +36,25 @@ public class TrackedAccountController : ControllerBase
     public async Task<ActionResult<TrackedAccountDto>> GetAsync(CancellationToken ct)
     {
         Result<TrackedAccountDto> result = await _trackedAccountService.GetAsync(ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>Renvoie le profil du compte affiché par l'appareil, pour sa carte.</summary>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec le profil, sans icône si Riot ne répond pas ; <c>404</c> si l'appareil n'annonce aucun compte suivi.</returns>
+    [HttpGet("profile")]
+    [EndpointSummary("Profil du compte suivi")]
+    [EndpointDescription("Icône de profil et niveau lus chez Riot, champion le plus joué pour le bandeau, et historique gardé par l'application : date de suivi, parties et notes.")]
+    [ProducesResponseType<AccountProfileDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<AccountProfileDto>> GetProfileAsync(CancellationToken ct)
+    {
+        Result<AccountProfileDto> result = await _accountProfileService.GetAsync(ct);
         if (result.IsFailure)
         {
             return this.ToProblem(result.Error);

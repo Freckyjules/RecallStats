@@ -78,6 +78,18 @@ public interface IPlayedMatchRepository
     /// <returns>Le nombre de parties.</returns>
     Task<int> CountLaneMatchesAsync(string puuid, bool withoutItemsOnly, CancellationToken ct);
 
+    /// <summary>Compte toutes les parties enregistrées d'un joueur, toutes files confondues, remakes exclus.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Le nombre de parties.</returns>
+    Task<int> CountAsync(string puuid, CancellationToken ct);
+
+    /// <summary>Cherche le champion le plus joué par un joueur, toutes files confondues, remakes exclus.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Le champion au format Riot ; <c>null</c> si aucune partie n'est enregistrée. À égalité, le premier par ordre alphabétique.</returns>
+    Task<string?> GetMostPlayedChampionAsync(string puuid, CancellationToken ct);
+
     /// <summary>Liste les parties dont les objets restent à lire, de la plus récente à la plus ancienne.</summary>
     /// <param name="puuid">Le joueur.</param>
     /// <param name="count">Nombre maximal de parties.</param>

@@ -125,7 +125,7 @@ describe('ComptePage', () => {
   it('affiche un autre joueur suivi en un clic', async () => {
     const nova = { riotId: 'Nova#NA1', gameName: 'Nova', tagLine: 'NA1', region: 'NA' };
     await ouvrir(ZEPHYR);
-    element().querySelector<HTMLButtonElement>('.compte button')!.click();
+    element().querySelector<HTMLButtonElement>('app-carte-compte button')!.click();
     http.expectOne('/api/tracked-account/all').flush([nova, ZEPHYR]);
     await fixture.whenStable();
     const boutons = [...element().querySelectorAll<HTMLButtonElement>('app-joueurs-suivis button')];
@@ -144,7 +144,7 @@ describe('ComptePage', () => {
 
   it('garde le compte suivi quand le joueur annule le changement', async () => {
     await ouvrir(ZEPHYR);
-    element().querySelector<HTMLButtonElement>('.compte button')!.click();
+    element().querySelector<HTMLButtonElement>('app-carte-compte button')!.click();
     await fixture.whenStable();
 
     element().querySelector<HTMLButtonElement>('app-formulaire-compte button.bouton-secondaire')!.click();

@@ -10,6 +10,7 @@ namespace RecallStats.AcceptanceTests.Support;
 public class FakeRiot : IRiotAccountClient, IRiotStatsClient
 {
     private readonly Dictionary<string, RiotAccountDto> _players;
+    private readonly Dictionary<string, RiotSummonerDto> _summoners;
     private readonly Dictionary<RankedQueue, RiotLeagueEntryDto> _entries;
     private readonly List<RiotMatchDto> _matches;
     private readonly HashSet<string> _refusedPuuids;
@@ -27,6 +28,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     public FakeRiot()
     {
         _players = new Dictionary<string, RiotAccountDto>(StringComparer.OrdinalIgnoreCase);
+        _summoners = new Dictionary<string, RiotSummonerDto>(StringComparer.OrdinalIgnoreCase);
         _entries = new Dictionary<RankedQueue, RiotLeagueEntryDto>();
         _matches = new List<RiotMatchDto>();
         _refusedPuuids = new HashSet<string>();
@@ -144,6 +146,29 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         ThrowIfUnavailable();
         _players.TryGetValue(PlayerKey($"{gameName}#{tagLine}", region), out RiotAccountDto? account);
         return Task.FromResult(account);
+    }
+
+    /// <summary>Donne à un joueur une icône de profil et un niveau ; sans appel, il a l'icône 0 et le niveau 1.</summary>
+    /// <param name="riotId">Riot ID au format <c>Nom#TAG</c>.</param>
+    /// <param name="profileIconId">Numéro de l'icône.</param>
+    /// <param name="summonerLevel">Niveau du compte.</param>
+    public void SetSummoner(string riotId, int profileIconId, int summonerLevel)
+    {
+        _summoners[riotId] = new RiotSummonerDto { ProfileIconId = profileIconId, SummonerLevel = summonerLevel };
+    }
+
+    /// <inheritdoc />
+    public Task<RiotSummonerDto?> GetSummonerAsync(string puuid, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        RiotAccountDto? account = _players.Values.FirstOrDefault(p => p.Puuid == puuid);
+        if (account is null)
+        {
+            return Task.FromResult<RiotSummonerDto?>(null);
+        }
+
+        RiotSummonerDto summoner = _summoners.GetValueOrDefault($"{account.GameName}#{account.TagLine}") ?? new RiotSummonerDto { ProfileIconId = 0, SummonerLevel = 1 };
+        return Task.FromResult<RiotSummonerDto?>(summoner);
     }
 
     /// <inheritdoc />

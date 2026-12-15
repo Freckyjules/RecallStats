@@ -13,4 +13,12 @@ public interface IRiotAccountClient
     /// <returns>Le compte, ou <c>null</c> s'il n'existe pas ou n'a jamais joué sur ce serveur.</returns>
     /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
     Task<RiotAccountDto?> FindLeagueAccountAsync(string gameName, string tagLine, string region, CancellationToken ct);
+
+    /// <summary>Lit le profil d'invocateur d'un joueur sur un serveur : son icône et son niveau.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="region">Code du serveur (ex. <c>EUW</c>).</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Le profil, ou <c>null</c> si Riot ne connaît pas ce joueur sur ce serveur.</returns>
+    /// <exception cref="Common.ExternalServiceUnavailableException">Riot ne répond pas ou refuse la demande.</exception>
+    Task<RiotSummonerDto?> GetSummonerAsync(string puuid, string region, CancellationToken ct);
 }
