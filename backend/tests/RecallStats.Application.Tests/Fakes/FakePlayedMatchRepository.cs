@@ -113,6 +113,25 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
     }
 
     /// <inheritdoc />
+    public Task<int> CountAsync(string puuid, CancellationToken ct)
+    {
+        return Task.FromResult(_matches.Count(m => m.Puuid == puuid && !m.IsRemake));
+    }
+
+    /// <inheritdoc />
+    public Task<string?> GetMostPlayedChampionAsync(string puuid, CancellationToken ct)
+    {
+        string? champion = _matches
+            .Where(m => m.Puuid == puuid && !m.IsRemake && m.ChampionName.Length > 0)
+            .GroupBy(m => m.ChampionName)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => g.Key)
+            .FirstOrDefault();
+        return Task.FromResult(champion);
+    }
+
+    /// <inheritdoc />
     public Task<IReadOnlyList<string>> GetIdsWithoutItemsAsync(string puuid, int count, CancellationToken ct)
     {
         IReadOnlyList<string> result = LaneMatches(puuid).Where(m => m.PurchasedItems is null).OrderByDescending(m => m.GameEndAt).Take(count).Select(m => m.MatchId).ToList();

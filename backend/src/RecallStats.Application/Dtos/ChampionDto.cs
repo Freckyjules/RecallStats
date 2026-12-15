@@ -7,6 +7,7 @@ public class ChampionDto
     private int _key;
     private string _name;
     private string _imageUrl;
+    private string _splashUrl;
 
     /// <summary>Identifiant Riot, stable et sans accent (ex. <c>MonkeyKing</c>).</summary>
     public string Id
@@ -36,6 +37,13 @@ public class ChampionDto
         set { _imageUrl = value; }
     }
 
+    /// <summary>Adresse de la grande illustration du champion chez Data Dragon ; vide si elle est indisponible.</summary>
+    public string SplashUrl
+    {
+        get { return _splashUrl; }
+        set { _splashUrl = value; }
+    }
+
     /// <summary>Initialise un champion vide.</summary>
     public ChampionDto()
     {
@@ -43,5 +51,6 @@ public class ChampionDto
         _key = 0;
         _name = string.Empty;
         _imageUrl = string.Empty;
+        _splashUrl = string.Empty;
     }
 }

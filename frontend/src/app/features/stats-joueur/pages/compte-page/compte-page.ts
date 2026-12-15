@@ -3,6 +3,7 @@ import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { CompteAffiche } from '../../../../core/compte/compte-affiche';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
+import { CarteCompte } from '../../components/carte-compte/carte-compte';
 import { FormulaireCompte } from '../../components/formulaire-compte/formulaire-compte';
 import { JoueursSuivis } from '../../components/joueurs-suivis/joueurs-suivis';
 import { Statistiques } from '../../components/statistiques/statistiques';
@@ -15,7 +16,7 @@ type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
 /** Écran du compte suivi : demande le Riot ID tant qu'aucun compte n'est choisi sur cet appareil, sinon affiche le compte. */
 @Component({
   selector: 'app-compte-page',
-  imports: [FormulaireCompte, JoueursSuivis, Statistiques],
+  imports: [CarteCompte, FormulaireCompte, JoueursSuivis, Statistiques],
   templateUrl: './compte-page.html',
   styleUrl: './compte-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
