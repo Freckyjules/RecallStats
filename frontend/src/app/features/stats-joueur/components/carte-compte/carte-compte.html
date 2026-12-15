@@ -1,0 +1,26 @@
+<section class="carte">
+  <div class="bandeau" [class.illustre]="bandeau()" [style.background-image]="bandeau() ? 'url(' + bandeau() + ')' : null"></div>
+
+  <div class="identite">
+    <div class="icone">
+      <app-portrait [nom]="compte().gameName" [source]="profil()?.profileIconUrl ?? ''" [taille]="88" />
+      @if (profil()?.summonerLevel; as niveau) {
+        <span class="niveau" [attr.aria-label]="'Niveau ' + niveau">{{ niveau }}</span>
+      }
+    </div>
+
+    <div class="nom">
+      <span class="libelle-section">Compte suivi</span>
+      <p class="riot-id">
+        {{ compte().gameName }}<span class="tag">#{{ compte().tagLine }}</span>
+      </p>
+      <span class="serveur">{{ compte().region }}</span>
+    </div>
+
+    <button type="button" class="bouton-secondaire" (click)="changer.emit()">Changer de compte</button>
+  </div>
+
+  @if (historique()) {
+    <p class="historique">{{ historique() }}</p>
+  }
+</section>

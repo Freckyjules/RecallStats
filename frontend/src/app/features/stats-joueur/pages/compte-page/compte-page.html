@@ -38,16 +38,7 @@
 
   @case ('compte') {
     @if (compte(); as c) {
-      <section class="carte compte">
-        <div>
-          <span class="libelle-section">Compte suivi</span>
-          <p class="riot-id">
-            {{ c.gameName }}<span class="tag">#{{ c.tagLine }}</span>
-          </p>
-          <span class="serveur">{{ c.region }}</span>
-        </div>
-        <button type="button" class="bouton-secondaire" (click)="changerDeCompte()">Changer de compte</button>
-      </section>
+      <app-carte-compte [compte]="c" (changer)="changerDeCompte()" />
       <app-statistiques [compte]="c.riotId" />
     }
   }
