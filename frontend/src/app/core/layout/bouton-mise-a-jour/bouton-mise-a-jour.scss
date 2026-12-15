@@ -52,13 +52,13 @@ svg {
   }
 }
 
-// Fenêtre étroite : le bouton se réduit à son icône, son nom reste lu par les lecteurs d'écran.
+// Fenêtre étroite : le bouton ne garde que son icône (et « Redémarrer »), le reste reste lu par les lecteurs d'écran.
 @media (max-width: 860px) {
   button {
     padding: 0 10px;
   }
 
-  .libelle {
+  .detail {
     position: absolute;
     width: 1px;
     height: 1px;

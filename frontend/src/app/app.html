@@ -1,11 +1,14 @@
 <app-en-tete [enJeu]="suivi.enJeu()" [parametres]="maj.disponible">
   @if (maj.disponible) {
-    <app-bouton-mise-a-jour [recherche]="maj.recherche()" [enJeu]="suivi.enJeu()" (chercher)="maj.chercher()" />
+    <app-bouton-mise-a-jour
+      [recherche]="maj.recherche()"
+      [enJeu]="suivi.enJeu()"
+      [version]="suivi.enJeu() ? null : maj.version()"
+      (chercher)="maj.chercher()"
+      (redemarrer)="maj.installer()"
+    />
   }
 </app-en-tete>
-@if (suivi.enJeu() ? null : maj.version(); as version) {
-  <app-bandeau-mise-a-jour [version]="version" (redemarrer)="maj.installer()" />
-}
 <main class="page">
   @if (suivi.partie()?.notePrompt; as partie) {
     <app-proposition-note [partie]="partie" (ignorer)="suivi.ignorerNote()" (ecrite)="suivi.noteEcrite()" />
