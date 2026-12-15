@@ -13,7 +13,7 @@
     <h3>Trois premiers objets</h3>
     <ol>
       @for (build of affiches().builds; track $index) {
-        <li class="build">
+        <li class="build" [class.fiable]="build.isReliable">
           <span class="suite">
             @for (item of build.items; track item.id; let dernier = $last) {
               <span class="objet">
@@ -39,7 +39,7 @@
         <h3>{{ place.titre }}</h3>
         <ol>
           @for (choix of place.choix; track choix.item.id) {
-            <li>
+            <li [class.fiable]="choix.isReliable">
               <app-portrait [nom]="choix.item.name" [source]="choix.item.imageUrl" [taille]="28" />
               <span class="nom">{{ choix.item.name }}</span>
               <span class="chiffres num">
@@ -51,8 +51,8 @@
       </section>
     }
   </div>
-  @if (aDuGris()) {
-    <p class="texte-aide legende">En gris : moins de 10 parties, à prendre avec prudence</p>
+  @if (legende()) {
+    <p class="texte-aide legende">{{ legende() }}</p>
   }
 }
 @if (texteAvancement()) {
@@ -61,5 +61,5 @@
 
 <ng-template #chiffres let-choix>
   <span><strong>{{ pourcentage(choix.pickRate) }}</strong>&ngsp;<span class="texte-aide">· {{ parties(choix.games) }}</span></span>
-  <span class="victoires" [class.peu-fiable]="!choix.isReliable">{{ pourcentage(choix.winRate) }} de victoires</span>
+  <span class="victoires">{{ pourcentage(choix.winRate) }} de victoires</span>
 </ng-template>

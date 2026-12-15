@@ -72,10 +72,16 @@ export class ObjetsMatchup {
   });
   protected readonly texteAvancement = computed(() => this.meilleurs()?.avancement ?? this.avancement());
 
-  /** Au moins un pourcentage de victoires est grisé : il faut dire pourquoi. */
-  protected readonly aDuGris = computed(() => {
+  /** Explique les cartes mises en avant, ou prévient quand aucune ne repose sur assez de parties. */
+  protected readonly legende = computed(() => {
     const { builds, fourth, fifth, boots } = this.affiches();
-    return [...builds, ...fourth, ...fifth, ...boots].some((choix) => !choix.isReliable);
+    const tous = [...builds, ...fourth, ...fifth, ...boots];
+    if (tous.length === 0) {
+      return '';
+    }
+    return tous.some((choix) => choix.isReliable)
+      ? 'En violet : au moins 10 parties, des chiffres fiables'
+      : 'Moins de 10 parties pour chaque objet : chiffres à prendre avec prudence';
   });
 
   protected readonly places = computed(() =>
