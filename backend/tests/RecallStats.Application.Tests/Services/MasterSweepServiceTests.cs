@@ -99,6 +99,21 @@ public class MasterSweepServiceTests
         Assert.True(match.IsSpecialistGame && match.IsMasterGame);
     }
 
+    /// <summary>Tant que le classement n'a reconnu aucun Master, rien n'est lu ; dès qu'il en connaît, la lecture commence sans attendre.</summary>
+    [Fact]
+    public async Task SweepNextAsync_ShouldWait_UntilMastersAreKnown()
+    {
+        AddPlayer("a", false, Match("1", "Ahri", "Zed"));
+
+        bool before = await SweepAsync();
+        _players.Players[0].IsMaster = true;
+        await SweepAllAsync();
+
+        Assert.False(before);
+        Assert.Equal(new[] { "liste:a", "joueurs:1" }, _riot.Calls);
+        Assert.Equal("a", Assert.Single(_matches.Matches).Puuid);
+    }
+
     /// <summary>Sans appel disponible, rien n'est demandé à Riot.</summary>
     [Fact]
     public async Task SweepNextAsync_ShouldWait_WhenBudgetIsFull()

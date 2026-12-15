@@ -31,11 +31,14 @@ public class MasterSweep
         _player = null;
     }
 
-    /// <summary>Indique si la liste des joueurs Master et plus est à relire.</summary>
+    /// <summary>Indique qu'aucun joueur Master et plus n'est connu, comme avant la première lecture du classement.</summary>
+    public bool KnowsNoMaster => _masters.Count == 0;
+
+    /// <summary>Indique si la liste des joueurs Master et plus est à relire : trop vieille, ou encore vide.</summary>
     /// <param name="now">L'heure actuelle.</param>
     /// <param name="lifetime">Durée pendant laquelle une liste reste bonne.</param>
-    /// <returns><c>true</c> si elle est trop vieille.</returns>
-    public bool MustReadMasters(DateTimeOffset now, TimeSpan lifetime) => now - _mastersReadAt >= lifetime;
+    /// <returns><c>true</c> s'il faut la relire.</returns>
+    public bool MustReadMasters(DateTimeOffset now, TimeSpan lifetime) => KnowsNoMaster || now - _mastersReadAt >= lifetime;
 
     /// <summary>Garde la liste des joueurs Master et plus du serveur.</summary>
     /// <param name="puuids">Leurs identifiants Riot.</param>

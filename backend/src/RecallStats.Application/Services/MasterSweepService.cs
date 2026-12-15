@@ -71,6 +71,12 @@ public class MasterSweepService : IMasterSweepService
             sweep.SetMasters(await _players.GetMasterPuuidsAsync(region, ct), now);
         }
 
+        // Sans joueur Master connu, une partie lue ne garderait personne et ne serait plus jamais relue.
+        if (sweep.KnowsNoMaster)
+        {
+            return false;
+        }
+
         if (sweep.Player is null)
         {
             TopPlayer? player = await _players.GetNextToReadAsync(region, now - _readLifetime, ct);
