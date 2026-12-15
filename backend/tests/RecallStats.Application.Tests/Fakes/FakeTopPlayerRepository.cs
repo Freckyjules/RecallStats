@@ -49,5 +49,32 @@ public class FakeTopPlayerRepository : ITopPlayerRepository
     }
 
     /// <inheritdoc />
+    public Task<IReadOnlyList<string>> GetMasterPuuidsAsync(string region, CancellationToken ct)
+    {
+        IReadOnlyList<string> puuids = _players.Where(p => p.Region == region && p.IsMaster).Select(p => p.Puuid).ToList();
+        return Task.FromResult(puuids);
+    }
+
+    /// <inheritdoc />
+    public Task<TopPlayer?> GetNextToReadAsync(string region, DateTimeOffset readBefore, CancellationToken ct)
+    {
+        TopPlayer? player = _players
+            .Where(p => p.Region == region && p.IsMaster && (p.MatchesReadAt is null || p.MatchesReadAt < readBefore))
+            .OrderBy(p => p.MatchesReadAt ?? DateTimeOffset.MinValue)
+            .FirstOrDefault();
+        return Task.FromResult(player);
+    }
+
+    /// <inheritdoc />
+    public Task SetMatchesReadAsync(int id, DateTimeOffset readAt, CancellationToken ct)
+    {
+        _players.Single(p => p.Id == id).MatchesReadAt = readAt;
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<int> CountMastersAsync(bool readOnly, CancellationToken ct) => Task.FromResult(_players.Count(p => p.IsMaster && (!readOnly || p.MatchesReadAt is not null)));
+
+    /// <inheritdoc />
     public Task<int> CountAsync(bool neverSurveyedOnly, CancellationToken ct) => Task.FromResult(_players.Count(p => !neverSurveyedOnly || p.SurveyedAt is null));
 }

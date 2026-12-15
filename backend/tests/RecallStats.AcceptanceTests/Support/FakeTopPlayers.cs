@@ -46,11 +46,19 @@ public class FakeTopPlayers : IRiotTopPlayerClient
     /// <param name="game">La partie et ses achats.</param>
     /// <param name="patch">Le patch.</param>
     /// <param name="gameEndAt">Fin de la partie.</param>
-    public void Play(string puuid, ItemGame game, string patch, DateTimeOffset gameEndAt)
+    public void Play(string puuid, ItemGame game, string patch, DateTimeOffset gameEndAt) => Play(puuid, game, patch, gameEndAt, $"TOP_{_games.Count + 1}");
+
+    /// <summary>Ajoute une partie jouée par un joueur, sous un identifiant donné : deux joueurs de la même partie le partagent.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="game">La partie, avec ses achats.</param>
+    /// <param name="patch">Le patch de la partie.</param>
+    /// <param name="gameEndAt">La fin de la partie.</param>
+    /// <param name="matchId">L'identifiant Riot de la partie.</param>
+    public void Play(string puuid, ItemGame game, string patch, DateTimeOffset gameEndAt, string matchId)
     {
         RiotMatchDto match = new RiotMatchDto
         {
-            MatchId = $"TOP_{_games.Count + 1}",
+            MatchId = matchId,
             Queue = game.Queue,
             GameEndAt = gameEndAt,
             Win = game.Win,
@@ -68,7 +76,7 @@ public class FakeTopPlayers : IRiotTopPlayerClient
         ThrowIfUnavailable();
         IReadOnlyList<RiotTopPlayerDto> players = _players
             .Where(p => p.Region == region && _topTiers.Contains(p.Rank.Tier))
-            .Select(p => new RiotTopPlayerDto { Puuid = p.Puuid, LeaguePoints = 500 })
+            .Select(p => new RiotTopPlayerDto { Puuid = p.Puuid, LeaguePoints = 500, IsMaster = true })
             .ToList();
         return Task.FromResult(players);
     }
@@ -119,7 +127,27 @@ public class FakeTopPlayers : IRiotTopPlayerClient
     public Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct)
     {
         ThrowIfUnavailable();
-        return Task.FromResult<IReadOnlyList<RiotItemEventDto>>(_games.Single(g => g.Match.MatchId == matchId).Events);
+        return Task.FromResult<IReadOnlyList<RiotItemEventDto>>(_games.Single(g => g.Match.MatchId == matchId && g.Puuid == puuid).Events);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<RiotMatchPlayerDto>> GetMatchPlayersAsync(string matchId, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        IReadOnlyList<RiotMatchPlayerDto> players = _games
+            .Where(g => g.Match.MatchId == matchId)
+            .Select(g => new RiotMatchPlayerDto
+            {
+                Puuid = g.Puuid,
+                Queue = g.Match.Queue,
+                Patch = g.Match.Patch,
+                Win = g.Match.Win,
+                Role = g.Match.Role,
+                ChampionName = g.Match.ChampionName,
+                OpponentChampionName = g.Match.OpponentChampionName
+            })
+            .ToList();
+        return Task.FromResult(players);
     }
 
     /// <inheritdoc />

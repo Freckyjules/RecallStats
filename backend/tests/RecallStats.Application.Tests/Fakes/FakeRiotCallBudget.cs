@@ -36,5 +36,8 @@ public class FakeRiotCallBudget : IRiotCallBudget
     public bool CanReadItems(string region) => _hasRoom;
 
     /// <inheritdoc />
+    public bool CanSweepMatches(string region) => _hasRoom && _canSearch;
+
+    /// <inheritdoc />
     public bool CanReadPlayers(string region) => _hasRoom;
 }

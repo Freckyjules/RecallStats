@@ -286,14 +286,14 @@ public class MatchupItemsSteps
         Assert.Equal((boots, games), (pick.Item.Name, $"{pick.Games} parties"));
     }
 
-    /// <summary>Vérifie si le pourcentage de victoires des seules chaussures jouées est grisé.</summary>
-    /// <param name="display">« grisé » ou « normal ».</param>
-    [Then("^son pourcentage de victoires est (grisé|normal)$")]
-    public void ThenWinRateIs(string display) => Assert.Equal(display == "normal", Assert.Single(Displayed.Boots).IsReliable);
+    /// <summary>Vérifie si la carte des seules chaussures jouées est mise en avant, comme celles qui reposent sur assez de parties.</summary>
+    /// <param name="display">« mise en avant » ou « normale ».</param>
+    [Then("^sa carte est (mise en avant|normale)$")]
+    public void ThenCardIs(string display) => Assert.Equal(display == "mise en avant", Assert.Single(Displayed.Boots).IsReliable);
 
     /// <summary>Vérifie le nombre de parties prises en compte.</summary>
     /// <param name="count">Le nombre attendu.</param>
-    [Then("les objets sont calculés sur {int} parties")]
+    [Then(@"^les objets sont calculés sur (\d+) parties?$")]
     public void ThenGamesAre(int count) => Assert.Equal(count, Displayed.Games);
 
     private MatchupItemsDto Displayed
