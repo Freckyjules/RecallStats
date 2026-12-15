@@ -43,8 +43,15 @@ li {
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius);
   background: var(--color-surface-2);
+
+  // Assez de parties pour que le taux de victoires veuille dire quelque chose.
+  &.fiable {
+    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--color-surface-2) 84%, var(--color-accent));
+  }
 }
 
 .suite {
@@ -82,10 +89,6 @@ li {
 
 .victoires {
   font-size: 12px;
-
-  &.peu-fiable {
-    color: var(--color-text-muted);
-  }
 }
 
 .legende {
