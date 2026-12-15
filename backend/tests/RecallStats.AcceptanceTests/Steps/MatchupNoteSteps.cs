@@ -72,10 +72,6 @@ public class MatchupNoteSteps
         await PlayPastGameAsync(Noon(date), true, champion, opponent, role);
     }
 
-    /// <summary>La partie n'a pas de note.</summary>
-    [Given("aucune note n'a été écrite sur cette partie")]
-    public async Task GivenGameHasNoNoteAsync() => Assert.Null((await RecentGamesAsync())[0].Note);
-
     /// <summary>Écrit des notes datées, chacune sur sa partie.</summary>
     /// <param name="riotId">Le compte suivi.</param>
     /// <param name="matchup">Le matchup, ex. « Ahri vs Zed ».</param>
@@ -194,11 +190,6 @@ public class MatchupNoteSteps
         await _context.LoadLiveAsync();
         Assert.Null(_context.LastLive.NotePrompt);
     }
-
-    /// <summary>Écrit une note depuis la liste des dernières parties.</summary>
-    /// <param name="text">Le texte.</param>
-    [When("j'écris la note {string} sur cette partie depuis la liste de mes dernières parties")]
-    public async Task WhenIWriteNoteFromListAsync(string text) => await WriteAsync((await RecentGamesAsync())[0], text);
 
     /// <summary>Ouvre les notes d'un matchup.</summary>
     /// <param name="matchup">Le matchup.</param>
