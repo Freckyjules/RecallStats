@@ -72,11 +72,6 @@ public class MatchupPreparationSteps
     [Then("aucun point fort n'est affiché")]
     public void ThenNoStrength() => Assert.Empty(_overview.Strengths);
 
-    /// <summary>Vérifie qu'un matchup difficile n'a pas de note.</summary>
-    /// <param name="matchup">Le matchup.</param>
-    [Then("le matchup difficile {string} est signalé sans note")]
-    public void ThenDifficultHasNoNote(string matchup) => ThenDifficultHasNotes(matchup, 0);
-
     /// <summary>Vérifie le nombre de notes d'un matchup difficile.</summary>
     /// <param name="matchup">Le matchup.</param>
     /// <param name="count">Le nombre attendu.</param>
