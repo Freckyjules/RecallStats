@@ -49,13 +49,13 @@ Fonctionnalité: Préparer un matchup
       Et aucun point fort n'est affiché
 
     @US-3.4
-    Scénario: Signaler un matchup difficile sans note
+    Scénario: Voir le nombre de notes d'un matchup difficile
       Étant donné que "Zephyr#EUW" a joué 5 parties avec "Ahri" contre "Zed" en "Mid", dont 1 victoires, toutes files confondues
       Et que "Zephyr#EUW" a joué 5 parties avec "Ahri" contre "Lux" en "Mid", dont 0 victoires, toutes files confondues
       Et qu'une note libre "Jouer safe avant son niveau 6" existe pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid"
       Quand j'ouvre la page de préparation
-      Alors le matchup difficile "Ahri vs Lux" est signalé sans note
-      Et le matchup difficile "Ahri vs Zed" a 1 note
+      Alors le matchup difficile "Ahri vs Zed" a 1 note
+      Et le matchup difficile "Ahri vs Lux" a 0 note
 
   Règle: En cherchant un matchup, je vois mon résultat avant d'ouvrir sa page
 
