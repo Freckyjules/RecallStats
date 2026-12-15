@@ -145,10 +145,10 @@ Fonctionnalité: Statistiques du joueur
       Alors les rôles sont affichés dans l'ordre "Top, Jungle, Mid, ADC, Support"
 
     @US-1.3
-    Scénario: Afficher « Aucune partie » pour un rôle non joué sur la période
+    Scénario: Afficher « 0 partie » sans pourcentage pour un rôle non joué sur la période
       Étant donné que "Zephyr#EUW" n'a joué aucune partie en "Jungle" en "Solo/Duo" pendant la saison en cours
       Quand j'ouvre mes statistiques par rôle
-      Alors le rôle "Jungle" affiche "Aucune partie"
+      Alors le rôle "Jungle" affiche "0 partie" et "-- %"
 
   Règle: Une partie compte pour le rôle joué au lancement de la partie, après les échanges de rôle
 

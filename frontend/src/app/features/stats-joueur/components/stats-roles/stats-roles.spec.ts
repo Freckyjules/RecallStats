@@ -42,10 +42,13 @@ describe('StatsRoles', () => {
 
     const lignes = [...element().querySelectorAll('tbody tr')].map((l) => l.textContent ?? '');
     expect([...element().querySelectorAll('tbody th')].map((r) => r.textContent?.trim())).toEqual(['Top', 'Jungle', 'Mid', 'ADC', 'Support']);
-    expect(lignes[0]).toContain('Aucune partie');
+    expect(lignes[0]).toContain('0 partie');
+    expect(lignes[0]).toContain('-- %');
+    expect(element().querySelectorAll('.barre').length).toBe(5);
     expect(lignes[1]).toContain('1 partie');
     expect(lignes[2]).toContain('20 parties');
     expect(lignes[2]).toContain('60,0 %');
+    expect(lignes[1]).toContain('0,0 %');
   });
 
   it('recharge les rôles quand le type de partie change, sans filtre pour toutes', async () => {
