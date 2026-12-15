@@ -8,6 +8,7 @@ public class TopPlayerItemsDto
     private bool _isPaused;
     private int _playersTotal;
     private int _playersPending;
+    private int? _masterProgress;
 
     /// <summary>Objets calculés sur les parties trouvées.</summary>
     public MatchupItemsDto Items
@@ -44,6 +45,13 @@ public class TopPlayerItemsDto
         set { _playersPending = value; }
     }
 
+    /// <summary>Part des joueurs Master et plus dont les parties ont été lues au moins une fois, en pourcentage arrondi à l'inférieur ; <c>null</c> une fois toutes lues, ou pour les spécialistes.</summary>
+    public int? MasterProgress
+    {
+        get { return _masterProgress; }
+        set { _masterProgress = value; }
+    }
+
     /// <summary>Initialise un résultat vide.</summary>
     public TopPlayerItemsDto()
     {
@@ -52,5 +60,6 @@ public class TopPlayerItemsDto
         _isPaused = false;
         _playersTotal = 0;
         _playersPending = 0;
+        _masterProgress = null;
     }
 }

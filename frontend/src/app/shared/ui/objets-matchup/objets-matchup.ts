@@ -33,12 +33,17 @@ export interface ObjetsAffiches {
   boots: ChoixAffiche[];
 }
 
+/** Joueurs dont on montre les objets. */
+export type SourceAffichee = 'mes-objets' | 'specialistes' | 'master';
+
 /** Objets des meilleurs joueurs, et où en est la recherche de leurs parties. */
 export interface MeilleursAffiches {
   objets: ObjetsAffiches;
   /** Ex. « 5 parties trouvées, recherche en cours ». */
   compteur: string;
   avancement: string;
+  /** Part déjà lue, en %, quand une longue lecture est en cours (« Master + ») ; sinon `null`. */
+  progression?: number | null;
 }
 
 /** Objets les plus joués sur un matchup, par le joueur ou par les meilleurs : enchaînements des trois premiers, puis les trois meilleurs choix pour la suite et les chaussures. */
@@ -57,20 +62,27 @@ export class ObjetsMatchup {
   /** Les objets des meilleurs joueurs ; `null` pour montrer ceux du joueur. */
   readonly meilleurs = input<MeilleursAffiches | null>(null);
 
-  /** Le joueur choisit les objets à montrer : `true` pour ceux des meilleurs joueurs. */
-  readonly choisirMeilleurs = output<boolean>();
+  /** Le choix actif. */
+  readonly source = input<SourceAffichee>('mes-objets');
 
-  protected readonly choix: OptionFiltre<boolean>[] = [
-    { valeur: false, libelle: 'Mes objets' },
-    { valeur: true, libelle: 'Meilleurs joueurs' },
+  /** Le joueur choisit les objets à montrer. */
+  readonly choisirSource = output<SourceAffichee>();
+
+  protected readonly choix: OptionFiltre<SourceAffichee>[] = [
+    { valeur: 'mes-objets', libelle: 'Mes objets' },
+    { valeur: 'specialistes', libelle: 'Spécialistes' },
+    { valeur: 'master', libelle: 'Master +' },
   ];
+
+  protected readonly progression = computed(() => this.meilleurs()?.progression ?? null);
 
   protected readonly affiches = computed(() => this.meilleurs()?.objets ?? this.objets());
   protected readonly resume = computed(() => {
     const parties = this.objets().games;
     return this.meilleurs()?.compteur ?? (parties > 0 ? `Sur ${this.parties(parties)}` : '');
   });
-  protected readonly texteAvancement = computed(() => this.meilleurs()?.avancement ?? this.avancement());
+  // Avec une barre de lecture, l'avancement s'écrit sous elle, en haut du bloc.
+  protected readonly texteAvancement = computed(() => (this.progression() === null ? (this.meilleurs()?.avancement ?? this.avancement()) : ''));
 
   /** Explique les cartes mises en avant, ou prévient quand aucune ne repose sur assez de parties. */
   protected readonly legende = computed(() => {

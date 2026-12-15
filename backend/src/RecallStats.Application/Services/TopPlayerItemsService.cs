@@ -6,6 +6,7 @@ using RecallStats.Application.Items;
 using RecallStats.Application.MatchupNotes;
 using RecallStats.Application.TopPlayers;
 using RecallStats.Domain.Entities;
+using RecallStats.Domain.Enums;
 using RecallStats.Domain.Repositories;
 
 namespace RecallStats.Application.Services;
@@ -52,7 +53,7 @@ public class TopPlayerItemsService : ITopPlayerItemsService
     }
 
     /// <inheritdoc />
-    public async Task<Result<TopPlayerItemsDto>> SearchAsync(MatchupQueryDto query, CancellationToken ct)
+    public async Task<Result<TopPlayerItemsDto>> SearchAsync(MatchupQueryDto query, TopPlayerSource source, CancellationToken ct)
     {
         if (!await ChampionRules.ExistAsync(_champions, ct, query.ChampionId, query.OpponentId))
         {
@@ -69,17 +70,37 @@ public class TopPlayerItemsService : ITopPlayerItemsService
         }
 
         IReadOnlyList<string> patches = await _patches.GetRecentAsync(TopPlayerRules.PatchCount, ct);
-        IReadOnlyList<TopPlayerMatch> matches = await _matches.GetMatchupAsync(champion.Id, opponent.Id, query.Role, patches, ct);
+        List<TopPlayerMatch> matches = (await _matches.GetMatchupAsync(champion.Id, opponent.Id, query.Role, patches, ct))
+            .Where(m => source == TopPlayerSource.Master ? m.IsMasterGame : m.IsSpecialistGame)
+            .ToList();
         int playersTotal = await _players.CountAsync(false, ct);
         int playersPending = await _players.CountAsync(true, ct);
+        int? masterProgress = source == TopPlayerSource.Master ? await GetMasterProgressAsync(ct) : null;
+        bool isSearching = source == TopPlayerSource.Master
+            ? masterProgress is not null || !_searches.IsDone(search, now) || matches.Any(m => m.PurchasedItems is null)
+            : !_searches.IsDone(search, now) || playersTotal == 0 || playersPending > 0;
         return new TopPlayerItemsDto
         {
             Items = MatchupItems.Describe(matches, await _items.GetAllAsync(ct)),
-            IsSearching = !_searches.IsDone(search, now) || playersTotal == 0 || playersPending > 0,
+            IsSearching = isSearching,
             IsPaused = _searches.IsPaused,
             PlayersTotal = playersTotal,
-            PlayersPending = playersPending
+            PlayersPending = playersPending,
+            MasterProgress = masterProgress
         };
+    }
+
+    // Tant que le classement n'est pas lu, aucun joueur Master n'est connu : la lecture n'a pas commencé.
+    private async Task<int?> GetMasterProgressAsync(CancellationToken ct)
+    {
+        int total = await _players.CountMastersAsync(false, ct);
+        int read = await _players.CountMastersAsync(true, ct);
+        if (total > 0 && read == total)
+        {
+            return null;
+        }
+
+        return total == 0 ? 0 : read * 100 / total;
     }
 
     private static TopPlayerSearch ToEntity(SearchedMatchup search)

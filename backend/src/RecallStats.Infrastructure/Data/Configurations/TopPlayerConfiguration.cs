@@ -20,6 +20,8 @@ public class TopPlayerConfiguration : IEntityTypeConfiguration<TopPlayer>
         builder.Property(p => p.ListedAt).IsRequired().HasConversion(new DateTimeOffsetToBinaryConverter());
         builder.Property(p => p.SurveyedAt).HasConversion(new DateTimeOffsetToBinaryConverter());
         builder.HasIndex(p => new { p.Region, p.Puuid }).IsUnique();
+        builder.Property(p => p.MatchesReadAt).HasConversion(new DateTimeOffsetToBinaryConverter());
         builder.HasIndex(p => new { p.Region, p.SurveyedAt });
+        builder.HasIndex(p => new { p.Region, p.IsMaster, p.MatchesReadAt });
     }
 }

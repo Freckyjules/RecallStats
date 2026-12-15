@@ -224,16 +224,53 @@ namespace RecallStats.Infrastructure.Data.Migrations
                     b.ToTable("RankedQueueStats", (string)null);
                 });
 
+            modelBuilder.Entity("RecallStats.Domain.Entities.SweptMatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MatchId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Patch")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId")
+                        .IsUnique();
+
+                    b.HasIndex("Patch");
+
+                    b.ToTable("SweptMatches", (string)null);
+                });
+
             modelBuilder.Entity("RecallStats.Domain.Entities.TopPlayer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsMaster")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("LeaguePoints")
                         .HasColumnType("INTEGER");
 
                     b.Property<long>("ListedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("MatchesReadAt")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Puuid")
@@ -260,6 +297,8 @@ namespace RecallStats.Infrastructure.Data.Migrations
 
                     b.HasIndex("Region", "SurveyedAt");
 
+                    b.HasIndex("Region", "IsMaster", "MatchesReadAt");
+
                     b.ToTable("TopPlayers", (string)null);
                 });
 
@@ -275,7 +314,13 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasColumnType("TEXT")
                         .UseCollation("NOCASE");
 
+                    b.Property<bool>("IsMasterGame")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsRemake")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSpecialistGame")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("MatchId")

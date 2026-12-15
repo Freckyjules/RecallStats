@@ -32,7 +32,8 @@
             [objets]="objets"
             [avancement]="synchro.texteObjets()"
             [meilleurs]="meilleurs.affiche()"
-            (choisirMeilleurs)="meilleurs.choisir($event)"
+            [source]="meilleurs.source()"
+            (choisirSource)="meilleurs.choisir($event)"
           />
         }
         <app-notes-partie [matchup]="matchup" [recentes]="partie!.recentNotes" [total]="partie!.notesCount" />

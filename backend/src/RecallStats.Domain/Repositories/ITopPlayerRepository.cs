@@ -39,6 +39,32 @@ public interface ITopPlayerRepository
     /// <returns>Les joueurs, ceux dont c'est le champion le plus joué en premier, puis par LP.</returns>
     Task<IReadOnlyList<TopPlayer>> GetSpecialistsAsync(string region, int championKey, CancellationToken ct);
 
+    /// <summary>Joueurs Master et plus d'un serveur.</summary>
+    /// <param name="region">Le serveur.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Leurs identifiants Riot.</returns>
+    Task<IReadOnlyList<string>> GetMasterPuuidsAsync(string region, CancellationToken ct);
+
+    /// <summary>Prochain joueur Master et plus dont lire les parties : d'abord ceux jamais lus, les mieux classés en premier, puis les plus anciennement lus.</summary>
+    /// <param name="region">Le serveur.</param>
+    /// <param name="readBefore">Moment avant lequel une lecture est à refaire.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Le joueur, ou <c>null</c> s'il n'y a rien à lire.</returns>
+    Task<TopPlayer?> GetNextToReadAsync(string region, DateTimeOffset readBefore, CancellationToken ct);
+
+    /// <summary>Note que toutes les parties d'un joueur ont été lues.</summary>
+    /// <param name="id">Identifiant technique du joueur.</param>
+    /// <param name="readAt">Moment de la lecture.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Une tâche terminée quand le joueur est enregistré.</returns>
+    Task SetMatchesReadAsync(int id, DateTimeOffset readAt, CancellationToken ct);
+
+    /// <summary>Compte les joueurs Master et plus, tous serveurs confondus.</summary>
+    /// <param name="readOnly">Ne compter que ceux dont les parties ont déjà été lues une fois.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Le nombre de joueurs.</returns>
+    Task<int> CountMastersAsync(bool readOnly, CancellationToken ct);
+
     /// <summary>Compte les joueurs connus, tous serveurs confondus.</summary>
     /// <param name="neverSurveyedOnly">Ne compter que ceux dont les champions n'ont jamais été lus.</param>
     /// <param name="ct">Jeton d'annulation.</param>

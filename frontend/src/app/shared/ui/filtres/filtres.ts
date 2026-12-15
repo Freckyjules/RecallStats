@@ -20,6 +20,8 @@ export class Filtres<T> {
   readonly valeur = input.required<T | null>();
   /** Nom du groupe, lu par les lecteurs d'écran (ex. « Période »). */
   readonly nom = input.required<string>();
+  /** Garde toutes les pastilles sur une seule ligne, en les resserrant sur un écran étroit. */
+  readonly uneLigne = input(false);
 
   /** Le joueur choisit une option. */
   readonly choisir = output<T>();

@@ -124,7 +124,7 @@ public class TopPlayerSurveyService : ITopPlayerSurveyService
         }
 
         List<TopPlayer> players = ladder
-            .Select(p => new TopPlayer { Puuid = p.Puuid, Region = region, LeaguePoints = p.LeaguePoints, ListedAt = now })
+            .Select(p => new TopPlayer { Puuid = p.Puuid, Region = region, LeaguePoints = p.LeaguePoints, ListedAt = now, IsMaster = p.IsMaster })
             .ToList();
         await _players.ReplaceAsync(region, players, ct);
 

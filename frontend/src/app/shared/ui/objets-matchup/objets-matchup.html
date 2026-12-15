@@ -1,7 +1,15 @@
 <h2 class="libelle-section">Objets</h2>
-<app-filtres class="choix" nom="Objets à afficher" [options]="choix" [valeur]="meilleurs() !== null" (choisir)="choisirMeilleurs.emit($event)" />
+<app-filtres class="choix" nom="Objets à afficher" [options]="choix" [valeur]="source()" [uneLigne]="true" (choisir)="choisirSource.emit($event)" />
 @if (resume()) {
   <p class="texte-aide num" role="status">{{ resume() }}</p>
+}
+@if (progression() !== null) {
+  <div class="lecture">
+    <div class="barre" role="progressbar" aria-label="Lecture des parties Master +" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progression()">
+      <span [style.width.%]="progression()"></span>
+    </div>
+    <p class="texte-aide num">{{ meilleurs()?.avancement }}</p>
+  </div>
 }
 @if (affiches().games === 0) {
   <!-- Tant que la recherche n'est pas finie, son compteur suffit. -->

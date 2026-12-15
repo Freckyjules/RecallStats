@@ -10,6 +10,8 @@ public class TopPlayer
     private DateTimeOffset _listedAt;
     private DateTimeOffset? _surveyedAt;
     private List<int> _specialtyKeys;
+    private bool _isMaster;
+    private DateTimeOffset? _matchesReadAt;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -60,6 +62,20 @@ public class TopPlayer
         set { _specialtyKeys = value; }
     }
 
+    /// <summary>Indique que le joueur est Master, Grand Maître ou Challenger, et pas seulement Diamant I.</summary>
+    public bool IsMaster
+    {
+        get { return _isMaster; }
+        set { _isMaster = value; }
+    }
+
+    /// <summary>Dernière fois que toutes ses parties ont été lues pour « Master + » ; <c>null</c> si elles ne l'ont jamais été.</summary>
+    public DateTimeOffset? MatchesReadAt
+    {
+        get { return _matchesReadAt; }
+        set { _matchesReadAt = value; }
+    }
+
     /// <summary>Initialise un joueur vide, sans champion connu.</summary>
     public TopPlayer()
     {
@@ -70,5 +86,7 @@ public class TopPlayer
         _listedAt = DateTimeOffset.MinValue;
         _surveyedAt = null;
         _specialtyKeys = new List<int>();
+        _isMaster = false;
+        _matchesReadAt = null;
     }
 }
