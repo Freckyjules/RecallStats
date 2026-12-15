@@ -22,8 +22,6 @@ export class ListeMatchups {
   readonly compacte = input(false);
   /** Même adversaire partout : seul le champion du joueur est écrit. */
   readonly sansAdversaire = input(false);
-  /** Écrit « pas de note » sur les matchups qui n'en ont pas. */
-  readonly signalerSansNote = input(false);
 
   protected readonly pourcentage = formaterPourcentage;
   protected readonly parties = formaterParties;
@@ -37,7 +35,7 @@ export class ListeMatchups {
       this.sansAdversaire() ? '' : m.roleLabel,
       this.compacte() ? formaterParties(m.games) : '',
       m.games < PARTIES_POUR_JUGER ? 'peu de parties' : '',
-      m.notesCount > 0 ? `${m.notesCount} ${m.notesCount > 1 ? 'notes' : 'note'}` : this.signalerSansNote() ? 'pas de note' : '',
+      m.notesCount > 0 ? `${m.notesCount} ${m.notesCount > 1 ? 'notes' : 'note'}` : '',
     ]
       .filter((detail) => detail !== '')
       .join(' · ');
