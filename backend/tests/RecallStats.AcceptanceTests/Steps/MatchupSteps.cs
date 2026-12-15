@@ -134,8 +134,8 @@ public class MatchupSteps
             _context.Riot.AddMatch(queues[i % queues.Length], _context.Time.GetUtcNow().AddDays(-1 - i), i < wins, champion, opponent, RankParser.Role(role));
         }
 
-        // Les nouvelles parties ne sont redemandées à Riot qu'après quelques minutes.
-        _context.Time.Advance(TimeSpan.FromMinutes(3));
+        // L'API ne redemande que les parties récentes : relancée, elle relit toute la saison, y compris les parties ajoutées dans le passé.
+        _context.Restart();
         await _context.SyncMatchesAsync();
     }
 

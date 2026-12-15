@@ -2,33 +2,26 @@
   <div class="barre-outils">
     <app-filtres nom="Période" [options]="periodes" [valeur]="periode()" (choisir)="choisirPeriode($event)" />
 
-    <div class="actualisation">
-      @if (echecMiseAJour()) {
-        <span class="message-erreur" role="alert">La mise à jour a échoué</span>
-      }
-      @if (stats()) {
-        <span class="texte-aide">{{ derniereMiseAJour() }}</span>
+    <div class="actions">
+      @if (periode() === 'Custom') {
+        <label>Du <input class="champ" type="date" name="debut" [value]="debut()" (input)="saisirDebut($event)" /></label>
+        <label>Au <input class="champ" type="date" name="fin" [value]="fin()" (input)="saisirFin($event)" /></label>
       }
       <button type="button" class="bouton-secondaire" [disabled]="enCours()" (click)="charger()">
-        {{ enCours() ? 'Mise à jour…' : 'Actualiser' }}
+        {{ enCours() ? 'Mise à jour…' : datesAAppliquer() ? 'Appliquer' : 'Actualiser' }}
       </button>
     </div>
   </div>
 
-  @if (periode() === 'Custom') {
-    <div class="dates">
-      <label>
-        <span class="libelle-section">Du</span>
-        <input class="champ" type="date" name="debut" [value]="debut()" (input)="saisirDebut($event)" />
-      </label>
-      <label>
-        <span class="libelle-section">Au</span>
-        <input class="champ" type="date" name="fin" [value]="fin()" (input)="saisirFin($event)" />
-      </label>
-      <button type="button" class="bouton-secondaire" (click)="charger()">Appliquer</button>
-    </div>
-  }
-  <p class="message-erreur erreur-periode" role="alert">{{ erreurPeriode() }}</p>
+  <div class="etat">
+    <p class="message-erreur erreur-periode" role="alert">{{ erreurPeriode() }}</p>
+    @if (echecMiseAJour()) {
+      <span class="message-erreur" role="alert">La mise à jour a échoué</span>
+    }
+    @if (stats()) {
+      <span class="texte-aide">{{ derniereMiseAJour() }}</span>
+    }
+  </div>
 
   @if (stats(); as s) {
     <div class="cartes">
@@ -36,9 +29,8 @@
         <app-carte-rang [file]="file" />
       }
     </div>
-    <app-stats-roles [periode]="periodeAppliquee()" [version]="version()" />
     <app-evolution-rang [rangs]="s.queues" [periode]="periodeAppliquee()" [version]="version()" />
-    <app-liste-parties [version]="version()" />
+    <app-mes-parties [periode]="periodeAppliquee()" [version]="version()" />
   } @else if (erreur()) {
     <div class="carte">
       <p class="message-erreur erreur-chargement" role="alert">{{ erreur() }}</p>

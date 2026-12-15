@@ -67,17 +67,3 @@ svg {
     white-space: nowrap;
   }
 }
-
-// Plus de place à côté de la navigation : le résultat passe sous le bouton.
-@media (max-width: 720px) {
-  :host {
-    position: relative;
-  }
-
-  p {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    white-space: nowrap;
-  }
-}

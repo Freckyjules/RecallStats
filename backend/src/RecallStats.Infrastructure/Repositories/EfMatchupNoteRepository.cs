@@ -32,6 +32,12 @@ public class EfMatchupNoteRepository : IMatchupNoteRepository
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<MatchupNote>> GetAllAsync(string puuid, CancellationToken ct)
+    {
+        return await _context.MatchupNotes.AsNoTracking().Where(n => n.Puuid == puuid).ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<MatchupNote>> GetByMatchesAsync(string puuid, IReadOnlyCollection<string> matchIds, CancellationToken ct)
     {
         return await _context.MatchupNotes.AsNoTracking()

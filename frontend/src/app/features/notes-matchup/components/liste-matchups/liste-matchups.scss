@@ -1,0 +1,93 @@
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--color-surface-2);
+  color: inherit;
+  text-decoration: none;
+
+  // Charte : au survol, la surface s'éclaircit légèrement.
+  &:hover {
+    background: color-mix(in srgb, var(--color-surface-2), var(--color-text) 5%);
+  }
+}
+
+.portraits {
+  display: flex;
+  flex-shrink: 0;
+
+  app-portrait + app-portrait {
+    margin-left: -8px;
+    box-shadow: 0 0 0 2px var(--color-surface-2);
+  }
+}
+
+.description {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nom {
+  font-weight: 700;
+}
+
+.barre {
+  flex: 0 0 160px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-bg);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+}
+
+.parties {
+  flex: 0 0 76px;
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.pourcentage {
+  flex: 0 0 64px;
+  text-align: right;
+  font-weight: 700;
+}
+
+// Fenêtre étroite : le nombre de parties passe sous le nom, à la place de la barre et de sa colonne.
+.etroite {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .barre,
+  .parties {
+    display: none;
+  }
+
+  .etroite {
+    display: inline;
+  }
+}

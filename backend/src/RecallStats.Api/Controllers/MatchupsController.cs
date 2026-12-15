@@ -14,12 +14,15 @@ namespace RecallStats.Api.Controllers;
 public class MatchupsController : ControllerBase
 {
     private readonly IMatchupService _matchupService;
+    private readonly IMatchupPreparationService _preparationService;
 
-    /// <summary>Initialise le contrôleur avec le service des matchups.</summary>
+    /// <summary>Initialise le contrôleur avec les services des matchups.</summary>
     /// <param name="matchupService">Le service applicatif des matchups.</param>
-    public MatchupsController(IMatchupService matchupService)
+    /// <param name="preparationService">Le service applicatif de la préparation.</param>
+    public MatchupsController(IMatchupService matchupService, IMatchupPreparationService preparationService)
     {
         _matchupService = matchupService;
+        _preparationService = preparationService;
     }
 
     /// <summary>Décrit un matchup dans un rôle, avec l'historique du compte suivi.</summary>
@@ -40,6 +43,58 @@ public class MatchupsController : ControllerBase
         }
 
         Result<MatchupDto> result = await _matchupService.GetAsync(query, ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>Réunit les matchups les plus joués, les difficiles et les points forts.</summary>
+    /// <param name="query">Le nombre de matchups les plus joués voulu.</param>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec la vue d'ensemble, <c>404</c> si aucun compte n'est suivi.</returns>
+    [HttpGet("overview")]
+    [EndpointSummary("Vue d'ensemble des matchups")]
+    [EndpointDescription("Toutes files confondues, remakes exclus. Un matchup est difficile ou réussi à partir de 5 parties.")]
+    [ProducesResponseType<MatchupOverviewDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MatchupOverviewDto>> GetOverviewAsync([FromQuery] MatchupOverviewQueryDto query, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        Result<MatchupOverviewDto> result = await _preparationService.GetOverviewAsync(query, ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>Liste les champions du joueur déjà joués contre un adversaire.</summary>
+    /// <param name="query">L'adversaire et le rôle.</param>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec les résultats, <c>400</c> si le champion n'existe pas, <c>404</c> si aucun compte n'est suivi.</returns>
+    [HttpGet("against")]
+    [EndpointSummary("Mes champions contre un adversaire")]
+    [EndpointDescription("Les meilleurs pourcentages d'abord ; un champion joué moins de 3 fois passe après les autres.")]
+    [ProducesResponseType<IReadOnlyList<MatchupSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<MatchupSummaryDto>>> GetAgainstAsync([FromQuery] OpponentQueryDto query, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        Result<IReadOnlyList<MatchupSummaryDto>> result = await _preparationService.GetAgainstAsync(query, ct);
         if (result.IsFailure)
         {
             return this.ToProblem(result.Error);

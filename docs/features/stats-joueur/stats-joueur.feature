@@ -187,6 +187,14 @@ Fonctionnalité: Statistiques du joueur
         | Flex     | 4       | 1         | 25,0 %      |
         | Normale  | 8       | 5         | 62,5 %      |
 
+    @US-1.8
+    Scénario: Compter tous les types de partie ensemble
+      Étant donné que "Zephyr#EUW" a joué 10 parties en "Mid" dont 6 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 4 parties en "Mid" dont 1 victoires en "Flex" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 6 parties en "Mid" dont 5 victoires en "Normale" pendant la saison en cours
+      Quand je choisis le type de partie "Toutes"
+      Alors le rôle "Mid" affiche 20 parties et un pourcentage de victoires de "60,0 %"
+
   Règle: Les stats par rôle suivent la période choisie
 
     @US-1.3

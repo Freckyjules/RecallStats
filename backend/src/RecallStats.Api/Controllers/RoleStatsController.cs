@@ -23,7 +23,7 @@ public class RoleStatsController : ControllerBase
     }
 
     /// <summary>Renvoie le nombre de parties et le pourcentage de victoires de chaque rôle.</summary>
-    /// <param name="query">Le type de partie (<c>SoloDuo</c> par défaut, <c>Flex</c>, <c>Normal</c>) et la période, comme pour les statistiques.</param>
+    /// <param name="query">Le type de partie (<c>SoloDuo</c>, <c>Flex</c>, <c>Normal</c>, tous s'il est absent) et la période, comme pour les statistiques.</param>
     /// <param name="ct">Jeton d'annulation de la requête.</param>
     /// <returns><c>200</c> avec les cinq rôles, <c>400</c> si la période est invalide, <c>404</c> si aucun compte n'est suivi.</returns>
     [HttpGet]
