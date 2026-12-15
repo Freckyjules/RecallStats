@@ -356,3 +356,13 @@ Fonctionnalité: Statistiques du joueur
         | parties |
         | 0       |
         | 1       |
+
+    @US-1.4
+    Scénario: Voir mon rang actuel même sans courbe
+      Étant donné que "Zephyr#EUW" est classé "Or II" avec 45 LP en "Solo/Duo"
+      Et que "Zephyr#EUW" n'a pas de classement en "Flex"
+      Quand j'ouvre mes statistiques
+      Et que j'ouvre l'évolution de mon rang
+      Alors le message "Pas encore assez de parties pour tracer l'évolution" est affiché
+      Et la file "Solo/Duo" affiche "Or II 45 LP"
+      Et la file "Flex" affiche "Non classé"

@@ -34,7 +34,7 @@ export function palierDuScore(score: number): Palier {
   return PALIERS[Math.min(Math.max(Math.floor(score / TAILLE_PALIER), 0), PALIERS.length - 1)];
 }
 
-/** Palier d'un rang : Grandmaster et Challenger ne se lisent que dans son nom. */
-export function palierDuRang(rang: { rankLabel: string; score: number }): Palier {
-  return SOMMET.find((p) => p.libelle === rang.rankLabel) ?? palierDuScore(rang.score);
+/** Palier d'un rang écrit en toutes lettres (« Or II », « Challenger ») ; `null` pour « Non classé ». */
+export function palierDuRang(rankLabel: string): Palier | null {
+  return [...PALIERS, ...SOMMET].find(({ libelle }) => libelle === rankLabel.split(' ')[0]) ?? null;
 }

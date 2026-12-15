@@ -37,7 +37,7 @@
       }
     </div>
     <app-stats-roles [periode]="periodeAppliquee()" [version]="version()" />
-    <app-evolution-rang [periode]="periodeAppliquee()" [version]="version()" />
+    <app-evolution-rang [rangs]="s.queues" [periode]="periodeAppliquee()" [version]="version()" />
     <app-liste-parties [version]="version()" />
   } @else if (erreur()) {
     <div class="carte">
