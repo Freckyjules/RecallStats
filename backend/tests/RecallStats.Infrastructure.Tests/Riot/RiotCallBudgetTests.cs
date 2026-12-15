@@ -55,6 +55,20 @@ public class RiotCallBudgetTests
         Assert.True(_budget.CanReadItems("EUW"));
     }
 
+    /// <summary>La lecture « Master + » a la même part que la recherche des spécialistes : aucune des deux ne prive l'autre.</summary>
+    [Fact]
+    public void CanSweepMatches_ShouldShareTheSearchPart()
+    {
+        // 70 % des 95 appels d'une région sans joueur suivi : 66 passent encore, pas 67.
+        Record(66, false);
+        bool before = _budget.CanSweepMatches("EUW");
+        Record(1, false);
+
+        Assert.True(before && _budget.CanSearchMatches("KR"));
+        Assert.False(_budget.CanSweepMatches("EUW"));
+        Assert.False(_budget.CanSearchMatches("EUW"));
+    }
+
     private void Record(int count, bool isPriority)
     {
         for (int i = 0; i < count; i++)
