@@ -30,20 +30,22 @@ describe('ObjetsMatchup', () => {
     expect([...element.querySelectorAll('section')].map((e) => e.getAttribute('aria-label'))).toEqual(['Chaussures']);
   });
 
-  it('grise les victoires qui reposent sur trop peu de parties, et dit pourquoi', async () => {
+  it('met en avant les objets qui reposent sur assez de parties, et dit pourquoi', async () => {
     const choix = (id: number, games: number, isReliable: boolean) => ({ item: objet(id, `Objet ${id}`), pickRate: 50, winRate: 50, games, isReliable });
     const element = await afficher({ ...VIDE, games: 12, boots: [choix(1, 11, true), choix(2, 1, false)] });
 
     const lignes = [...element.querySelectorAll('section li')];
-    expect(lignes.map((l) => l.querySelector('.peu-fiable') !== null)).toEqual([false, true]);
+    expect(lignes.map((l) => l.classList.contains('fiable'))).toEqual([true, false]);
     expect(lignes[1].textContent).toContain('1 partie');
-    expect(element.textContent).toContain('En gris : moins de 10 parties');
+    expect(element.textContent).toContain('En violet : au moins 10 parties');
   });
 
-  it("n'explique pas le gris quand tout est fiable", async () => {
-    const element = await afficher({ ...VIDE, games: 12, boots: [{ item: objet(1, 'Bottes'), pickRate: 100, winRate: 50, games: 12, isReliable: true }] });
+  it('prévient quand aucun objet ne repose sur assez de parties', async () => {
+    const element = await afficher({ ...VIDE, games: 3, boots: [{ item: objet(1, 'Bottes'), pickRate: 100, winRate: 50, games: 3, isReliable: false }] });
 
-    expect(element.textContent).not.toContain('En gris');
+    expect(element.querySelector('li.fiable')).toBeNull();
+    expect(element.textContent).toContain('Moins de 10 parties pour chaque objet');
+    expect(element.textContent).not.toContain('En violet');
   });
 
   it("dit qu'aucun objet n'est connu, et où en est la lecture", async () => {
