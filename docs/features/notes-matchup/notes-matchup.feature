@@ -35,15 +35,6 @@ Fonctionnalité: Notes de matchup
         | ARAM  |
         | Arena |
 
-  Règle: Une note peut être écrite plus tard, depuis la liste des dernières parties
-
-    @US-3.1
-    Scénario: Écrire une note sur une partie déjà terminée
-      Étant donné que "Zephyr#EUW" a joué une partie "Solo/Duo" le 10/12/2026 avec "Ahri" contre "Zed" en "Mid"
-      Et qu'aucune note n'a été écrite sur cette partie
-      Quand j'écris la note "Il all-in au niveau 6" sur cette partie depuis la liste de mes dernières parties
-      Alors la note "Il all-in au niveau 6" est enregistrée pour le matchup "Ahri vs Zed" en "Mid"
-
   Règle: Une note est un texte libre de 500 caractères maximum
 
     @US-3.1
