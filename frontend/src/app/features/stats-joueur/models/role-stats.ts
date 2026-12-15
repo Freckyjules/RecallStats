@@ -6,7 +6,7 @@ export type MatchQueue = 'SoloDuo' | 'Flex' | 'Normal';
 /** Type de partie choisi pour « Mes parties » ; `null` pour toutes. */
 export type FiltreParties = MatchQueue | null;
 
-/** Bilan d'un rôle (`GET /api/role-stats`) ; `games` à 0 signifie « Aucune partie ». */
+/** Bilan d'un rôle (`GET /api/role-stats`) ; `games` à 0 : « 0 partie » et « -- % ». */
 export interface RoleStatsRow {
   role: 'Top' | 'Jungle' | 'Mid' | 'Adc' | 'Support';
   roleLabel: string;
