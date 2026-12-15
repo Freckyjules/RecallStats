@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
-import { formaterDuree, formaterLp, ilYA } from '../../../../shared/format/format';
+import { formaterDuree, formaterLp, ilYAPrecis } from '../../../../shared/format/format';
 import { Portrait } from '../../../../shared/ui/portrait/portrait';
 import { ListeParties as Liste, Partie } from '../../models/partie';
 import { FiltreParties } from '../../models/role-stats';
@@ -58,9 +58,9 @@ export class ListeParties {
     return partie.isRemake ? 'Remake' : partie.win ? 'Victoire' : 'Défaite';
   }
 
-  /** « il y a 8 h ». */
+  /** « il y a 8 h - 12 min ». */
   protected anciennete(partie: Partie): string {
-    return ilYA(new Date(partie.gameEndAt), new Date());
+    return ilYAPrecis(new Date(partie.gameEndAt), new Date());
   }
 
   /** Adresse du matchup ; `null` quand l'adversaire ou le rôle est inconnu : la partie n'est alors pas un lien. */
