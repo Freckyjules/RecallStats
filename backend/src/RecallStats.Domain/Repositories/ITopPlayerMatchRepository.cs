@@ -34,6 +34,25 @@ public interface ITopPlayerMatchRepository
     /// <returns>Une tâche terminée quand les objets sont enregistrés.</returns>
     Task SetPurchasedItemsAsync(int id, IReadOnlyList<int> itemIds, CancellationToken ct);
 
+    /// <summary>Note que toutes les parties déjà lues d'un joueur viennent de la liste d'un spécialiste.</summary>
+    /// <param name="puuid">Identifiant Riot du spécialiste.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Une tâche terminée quand les parties sont notées.</returns>
+    Task MarkSpecialistGamesAsync(string puuid, CancellationToken ct);
+
+    /// <summary>Garde, parmi des parties, celles qui n'ont pas encore été lues pour « Master + ».</summary>
+    /// <param name="matchIds">Identifiants Riot des parties.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties à lire, dans le même ordre.</returns>
+    Task<IReadOnlyList<string>> GetUnsweptAsync(IReadOnlyList<string> matchIds, CancellationToken ct);
+
+    /// <summary>Enregistre une partie lue pour « Master + », avec les joueurs Master et plus qui l'ont jouée.</summary>
+    /// <param name="match">La partie lue.</param>
+    /// <param name="games">La partie vue par chacun de ces joueurs ; celles déjà connues sont seulement notées « Master + ».</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Une tâche terminée quand la partie est enregistrée.</returns>
+    Task AddSweptAsync(SweptMatch match, IReadOnlyList<TopPlayerMatch> games, CancellationToken ct);
+
     /// <summary>Supprime les parties des patchs qui ne servent plus.</summary>
     /// <param name="patches">Les patchs à garder.</param>
     /// <param name="ct">Jeton d'annulation.</param>
