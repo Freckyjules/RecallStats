@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { QueueStats } from '../../models/player-stats';
 import { RankHistory, RankPoint } from '../../models/rank-history';
 import { EvolutionRang } from './evolution-rang';
 
@@ -10,6 +11,10 @@ function point(lp: number, score: number): RankPoint {
 
 function historique(points: RankPoint[]): RankHistory {
   return { queue: 'SoloDuo', view: 'PerGame', period: 'Season', historyStart: '2026-12-11', points, axis: [{ label: 'Or II', score: 1400 }] };
+}
+
+function rang(queue: 'SoloDuo' | 'Flex', rankLabel: string, leaguePoints: number): QueueStats {
+  return { queue, queueLabel: queue, isRanked: rankLabel !== 'Non classé', tier: '', rankLabel, leaguePoints, wins: 0, losses: 0, games: 0, winRate: 0 };
 }
 
 describe('EvolutionRang', () => {
@@ -27,6 +32,7 @@ describe('EvolutionRang', () => {
     fixture = TestBed.createComponent(EvolutionRang);
     fixture.componentRef.setInput('periode', { period: 'Last30Days' });
     fixture.componentRef.setInput('version', 1);
+    fixture.componentRef.setInput('rangs', [rang('SoloDuo', 'Or II', 47), rang('Flex', 'Non classé', 0)]);
     fixture.detectChanges();
   });
 
@@ -53,6 +59,24 @@ describe('EvolutionRang', () => {
     expect(element().querySelector('.rang')?.textContent).toBe('Or II 47 LP');
     expect(element().querySelector('.record')?.textContent).toContain('Or II 63 LP, le 12/12/2026');
     expect(element().querySelector('.resume image')?.getAttribute('href')).toContain('emblem-gold.png');
+  });
+
+  it('affiche le rang actuel sans record quand il n\'y a pas de courbe', async () => {
+    requete().flush(historique([point(47, 1447)]));
+    await fixture.whenStable();
+
+    expect(element().querySelector('.rang')?.textContent).toBe('Or II 47 LP');
+    expect(element().querySelector('.record')).toBeNull();
+  });
+
+  it('affiche « Non classé » sans LP ni emblème pour une file sans classement', async () => {
+    requete().flush(historique([]));
+    [...element().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Flex')!.click();
+    requete().flush(historique([]));
+    await fixture.whenStable();
+
+    expect(element().querySelector('.rang')?.textContent).toBe('Non classé');
+    expect(element().querySelector('.resume image')).toBeNull();
   });
 
   it('prévient quand il y a moins de deux points', async () => {

@@ -29,7 +29,7 @@
         <app-carte-rang [file]="file" />
       }
     </div>
-    <app-evolution-rang [periode]="periodeAppliquee()" [version]="version()" />
+    <app-evolution-rang [rangs]="s.queues" [periode]="periodeAppliquee()" [version]="version()" />
     <app-mes-parties [periode]="periodeAppliquee()" [version]="version()" />
   } @else if (erreur()) {
     <div class="carte">
