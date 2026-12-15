@@ -26,6 +26,19 @@ export function ilYA(moment: Date, maintenant: Date): string {
   return `il y a ${Math.floor(heures / 24)} j`;
 }
 
+/**
+ * Ancienneté d'une partie, à la minute près jusqu'à deux jours : « il y a 12 h - 05 min »,
+ * puis en jours au-delà, où la minute ne dit plus rien : « il y a 3 j ».
+ */
+export function ilYAPrecis(moment: Date, maintenant: Date): string {
+  const minutes = Math.floor((maintenant.getTime() - moment.getTime()) / 60_000);
+  if (minutes < 60 || minutes >= 48 * 60) {
+    return ilYA(moment, maintenant);
+  }
+  const reste = String(minutes % 60).padStart(2, '0');
+  return `il y a ${Math.floor(minutes / 60)} h - ${reste} min`;
+}
+
 /** Durée d'une partie : « 29 min 24 s ». */
 export function formaterDuree(secondes: number): string {
   return `${Math.floor(secondes / 60)} min ${secondes % 60} s`;

@@ -1,4 +1,4 @@
-import { formaterDuree, formaterLp, formaterPourcentage, ilYA } from './format';
+import { formaterDuree, formaterLp, formaterPourcentage, ilYA, ilYAPrecis } from './format';
 
 describe('formaterPourcentage', () => {
   it.each([
@@ -36,5 +36,18 @@ describe('ilYA', () => {
     ['2026-12-08T20:00:00Z', 'il y a 3 j'],
   ])('décrit %s comme « %s »', (moment, attendu) => {
     expect(ilYA(new Date(moment), maintenant)).toBe(attendu);
+  });
+});
+
+describe('ilYAPrecis', () => {
+  const maintenant = new Date('2026-12-11T20:00:00Z');
+
+  it.each([
+    ['2026-12-11T19:55:00Z', 'il y a 5 min'],
+    ['2026-12-11T07:55:00Z', 'il y a 12 h - 05 min'],
+    ['2026-12-10T17:30:00Z', 'il y a 26 h - 30 min'],
+    ['2026-12-08T20:00:00Z', 'il y a 3 j'],
+  ])('décrit %s comme « %s »', (moment, attendu) => {
+    expect(ilYAPrecis(new Date(moment), maintenant)).toBe(attendu);
   });
 });
