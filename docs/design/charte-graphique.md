@@ -75,7 +75,7 @@ Police unique : **Inter** (repli : `system-ui, sans-serif`). Chiffres en `font-v
 | **Note** | fond surface 2, pastille de couleur à gauche (défaite, victoire ou accent 2 pour une note libre), entête « 11/12/2026 · Défaite » en texte secondaire. |
 | **Champ texte** | fond surface 2, compteur « 120 / 500 » en texte secondaire sous le champ, contour accent au focus. |
 | **Message d'erreur** | texte défaite, 12 px, sous l'élément concerné ou à côté du bouton (ex. « La mise à jour a échoué »). |
-| **Bouton de mise à jour** | bouton secondaire de 36 px, tout à droite de l'en-tête, seulement dans l'application PC ; résultat à sa gauche, en texte secondaire de 12 px (défaite en cas d'échec), effacé après 10 s. Réduit à son icône sous 860 px. |
+| **Bouton de mise à jour** | bouton secondaire de 36 px, tout à droite de l'en-tête, seulement dans l'application PC ; résultat à sa gauche, en texte secondaire de 12 px (défaite en cas d'échec), effacé après 10 s. Quand une version est prête, il devient le bouton principal « Version X prête · Redémarrer » (pas de bandeau). Réduit à son icône sous 860 px, sauf « Redémarrer ». |
 | **Plan des écrans** (Paramètres) | un bouton par écran, à sa place et à ses proportions sur le bureau Windows ; choisi = fond accent, texte couleur fond. |
 | **Indicateur de partie** | pastille accent 2 suivie de « Partie en cours · Solo/Duo · Mid » en capitales. |
 
