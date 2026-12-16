@@ -131,9 +131,10 @@ public class PlayerStatsSteps
         StatsPeriod value = period == "30 derniers jours" ? StatsPeriod.Last30Days : StatsPeriod.Season;
         await _context.LoadStatsAsync($"period={value}");
 
-        // Le filtre de période est partagé : la courbe d'évolution et les stats par rôle suivent.
+        // Le filtre de période est partagé : la courbe d'évolution, les stats par rôle et par champion suivent.
         await _context.LoadHistoryAsync();
         await _context.LoadRoleStatsAsync();
+        await _context.LoadChampionStatsAsync();
     }
 
     /// <summary>Choisit une période entre deux dates.</summary>
