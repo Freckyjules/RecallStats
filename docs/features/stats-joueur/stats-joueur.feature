@@ -2,9 +2,9 @@
 Fonctionnalité: Statistiques du joueur
   Pour savoir où j'en suis,
   je consulte le rang, les LP, les victoires et les défaites de mon compte suivi,
-  ainsi que mes résultats par rôle.
+  ainsi que mes résultats par rôle et par champion.
   Le rang et les LP sont toujours ceux du moment ;
-  les victoires, les défaites et les stats par rôle dépendent de la période choisie.
+  les victoires, les défaites, les stats par rôle et par champion dépendent de la période choisie.
 
   Contexte:
     Étant donné que le compte suivi est "Zephyr#EUW" sur le serveur "EUW"
@@ -202,6 +202,61 @@ Fonctionnalité: Statistiques du joueur
       Étant donné que "Zephyr#EUW" a joué 6 parties en "Mid" dont 3 victoires en "Solo/Duo" pendant les 30 derniers jours
       Quand je choisis la période "30 derniers jours"
       Alors le rôle "Mid" affiche 6 parties et un pourcentage de victoires de "50,0 %"
+
+  Règle: Mes champions sont triés du plus joué au moins joué, avec leurs parties, victoires, défaites et pourcentage de victoires
+
+    @US-1.10 @smoke
+    Scénario: Voir mes champions les plus joués
+      Étant donné que "Zephyr#EUW" a joué 6 parties avec "Ahri" dont 4 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 10 parties avec "Zed" dont 5 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 3 parties avec "Lux" dont 3 victoires en "Solo/Duo" pendant la saison en cours
+      Quand j'ouvre mes champions
+      Alors mes champions sont, dans cet ordre :
+        | champion | parties | victoires | défaites | pourcentage |
+        | Zed      | 10      | 5         | 5        | 50,0 %      |
+        | Ahri     | 6       | 4         | 2        | 66,7 %      |
+        | Lux      | 3       | 3         | 0        | 100,0 %     |
+
+    @US-1.10
+    Scénario: Départager deux champions joués autant de fois
+      Étant donné que "Zephyr#EUW" a joué 4 parties avec "Ahri" dont 1 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 4 parties avec "Zed" dont 3 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 4 parties avec "Annie" dont 3 victoires en "Solo/Duo" pendant la saison en cours
+      Quand j'ouvre mes champions
+      Alors mes champions sont affichés dans l'ordre "Annie, Zed, Ahri"
+
+  Règle: Les remakes ne sont pas comptés dans mes champions
+
+    @US-1.10
+    Scénario: Ignorer un remake dans mes champions
+      Étant donné que "Zephyr#EUW" a joué 3 parties avec "Ahri" dont 2 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué une partie avec "Ahri" annulée en remake
+      Quand j'ouvre mes champions
+      Alors le champion "Ahri" affiche 3 parties et un pourcentage de victoires de "66,7 %"
+
+  Règle: Mes champions portent sur le type de partie choisi, Solo/Duo par défaut
+
+    @US-1.10
+    Scénario: Afficher mes champions en Solo/Duo par défaut
+      Étant donné que "Zephyr#EUW" a joué 5 parties avec "Ahri" dont 3 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 2 parties avec "Ahri" dont 2 victoires en "Flex" pendant la saison en cours
+      Quand j'ouvre mes champions
+      Alors le champion "Ahri" affiche 5 parties et un pourcentage de victoires de "60,0 %"
+
+    @US-1.10
+    Scénario: Compter tous les types de partie dans mes champions
+      Étant donné que "Zephyr#EUW" a joué 5 parties avec "Ahri" dont 3 victoires en "Solo/Duo" pendant la saison en cours
+      Et que "Zephyr#EUW" a joué 2 parties avec "Ahri" dont 2 victoires en "Flex" pendant la saison en cours
+      Quand j'ouvre mes champions en "Toutes"
+      Alors le champion "Ahri" affiche 7 parties et un pourcentage de victoires de "71,4 %"
+
+  Règle: Mes champions suivent la période choisie
+
+    @US-1.10
+    Scénario: Afficher mes champions des 30 derniers jours
+      Étant donné que "Zephyr#EUW" a joué 4 parties avec "Ahri" dont 3 victoires en "Solo/Duo" pendant les 30 derniers jours
+      Quand je choisis la période "30 derniers jours"
+      Alors le champion "Ahri" affiche 4 parties et un pourcentage de victoires de "75,0 %"
 
   Règle: L'évolution du rang est tracée pour une file à la fois, Solo/Duo par défaut
 
