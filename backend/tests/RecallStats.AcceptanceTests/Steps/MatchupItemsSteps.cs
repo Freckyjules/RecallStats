@@ -334,7 +334,9 @@ public class MatchupItemsSteps
         return game;
     }
 
-    private async Task PublishAsync()
+    /// <summary>Envoie à Riot les parties décrites par le scénario, puis les fait lire par l'API.</summary>
+    /// <returns>Une tâche terminée quand les parties sont enregistrées.</returns>
+    public async Task PublishAsync()
     {
         for (int i = 0; i < _games.Count; i++)
         {

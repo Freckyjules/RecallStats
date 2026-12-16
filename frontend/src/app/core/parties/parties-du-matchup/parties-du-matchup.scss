@@ -1,0 +1,148 @@
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li + li {
+  margin-top: 8px;
+}
+
+// Miroir : mon portrait, mes chiffres, le centre commun, ses chiffres, son portrait.
+.partie {
+  display: grid;
+  grid-template-columns: 44px 1fr auto 1fr 44px;
+  grid-template-areas: 'moi mien centre sien lui';
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-left: 4px solid var(--color-text-muted);
+  border-radius: 4px var(--radius) var(--radius) 4px;
+  background: var(--color-surface-2);
+}
+
+.moi {
+  grid-area: moi;
+}
+
+.lui {
+  grid-area: lui;
+}
+
+.cote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  strong {
+    font-size: 15px;
+  }
+}
+
+.mien {
+  grid-area: mien;
+}
+
+.sien {
+  grid-area: sien;
+  align-items: flex-end;
+  text-align: right;
+}
+
+// Sept objets de 24 px, relique comprise, tiennent sur une ligne ; sur une carte étroite, ils peuvent passer à la ligne.
+.objets {
+  display: flex;
+  gap: 3px;
+}
+
+.sien .objets {
+  justify-content: flex-end;
+}
+
+.centre {
+  grid-area: centre;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  text-align: center;
+}
+
+.equipes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.equipe {
+  display: flex;
+  gap: 3px;
+}
+
+.vs {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.victoire {
+  border-left-color: var(--color-win);
+
+  .resultat {
+    color: var(--color-win);
+  }
+}
+
+.defaite {
+  border-left-color: var(--color-loss);
+
+  .resultat {
+    color: var(--color-loss);
+  }
+}
+
+.sans-detail {
+  grid-column: mien / lui;
+}
+
+.vide {
+  color: var(--color-text-muted);
+}
+
+.texte-aide {
+  margin: 0;
+}
+
+:host > .texte-aide {
+  margin-top: 8px;
+}
+
+.plus {
+  display: block;
+  margin: 12px auto 0;
+}
+
+// Sur une carte étroite, le face-à-face passe au-dessus et les équipes en dessous, toujours centrées.
+@container (max-width: 620px) {
+  .partie {
+    grid-template-columns: 44px 1fr 1fr 44px;
+    grid-template-areas:
+      'moi mien sien lui'
+      'centre centre centre centre';
+  }
+
+  .sans-detail {
+    grid-column: 1 / -1;
+  }
+
+  .objets {
+    flex-wrap: wrap;
+  }
+}

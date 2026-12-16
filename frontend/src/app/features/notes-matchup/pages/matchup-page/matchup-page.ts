@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { ObjetsMeilleursJoueurs } from '../../../../core/objets/objets-meilleurs-joueurs';
+import { PartiesDuMatchup } from '../../../../core/parties/parties-du-matchup/parties-du-matchup';
 import { LaneRole, LiveMatchup } from '../../../../core/partie/live-game';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
 import { Matchup } from '../../../../shared/ui/matchup/matchup';
@@ -15,7 +16,7 @@ import { NotesApi } from '../../services/notes';
 /** Page d'un matchup hors partie : historique, objets les plus joués, toutes les notes, et ajout de notes libres. */
 @Component({
   selector: 'app-matchup-page',
-  imports: [EditeurNote, ListeNotes, Matchup, ObjetsMatchup],
+  imports: [EditeurNote, ListeNotes, Matchup, ObjetsMatchup, PartiesDuMatchup],
   templateUrl: './matchup-page.html',
   styleUrl: './matchup-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +35,7 @@ export class MatchupPage {
   /** Rôle, donné par l'adresse. */
   readonly role = input.required<LaneRole>();
 
-  private readonly ref = computed<MatchupRef>(() => ({ championId: this.championId(), opponentId: this.opponentId(), role: this.role() }));
+  protected readonly ref = computed<MatchupRef>(() => ({ championId: this.championId(), opponentId: this.opponentId(), role: this.role() }));
   protected readonly matchup = signal<LiveMatchup | null>(null);
   protected readonly notes = signal<MatchupNote[]>([]);
   protected readonly introuvable = signal(false);

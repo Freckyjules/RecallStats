@@ -35,6 +35,8 @@ public class ScenarioContextApi : IDisposable
     private RankPointDto? _hoveredPoint;
     private RoleStatsDto? _lastRoleStats;
     private string _roleQueue;
+    private ChampionStatsDto? _lastChampionStats;
+    private string _championQueue;
     private LiveGameDto? _lastLive;
     private string _lastLiveJson;
     private MatchupDto? _matchupPage;
@@ -167,6 +169,8 @@ public class ScenarioContextApi : IDisposable
         _hoveredPoint = null;
         _lastRoleStats = null;
         _roleQueue = "SoloDuo";
+        _lastChampionStats = null;
+        _championQueue = "SoloDuo";
         _lastLive = null;
         _lastLiveJson = string.Empty;
         _matchupPage = null;
@@ -289,6 +293,23 @@ public class ScenarioContextApi : IDisposable
     public RoleStatsDto LastRoleStats
     {
         get { return _lastRoleStats ?? throw new InvalidOperationException("Les stats par rôle n'ont pas été chargées."); }
+    }
+
+    /// <summary>Dernières stats par champion affichées.</summary>
+    /// <exception cref="InvalidOperationException">Les stats par champion n'ont pas été ouvertes.</exception>
+    public ChampionStatsDto LastChampionStats
+    {
+        get { return _lastChampionStats ?? throw new InvalidOperationException("Les stats par champion n'ont pas été chargées."); }
+    }
+
+    /// <summary>Demande les stats par champion, parties synchronisées ; garde le type de partie et la période choisis.</summary>
+    /// <param name="queue">Type de partie, vide pour tous, <c>null</c> pour garder le précédent (Solo/Duo à l'ouverture, comme l'écran).</param>
+    public async Task LoadChampionStatsAsync(string? queue = null)
+    {
+        _championQueue = queue ?? _championQueue;
+        await SyncMatchesAsync();
+        string period = _lastStatsQuery.Length == 0 ? string.Empty : $"&{_lastStatsQuery}";
+        _lastChampionStats = await _client.GetFromJsonAsync<ChampionStatsDto>($"/api/champion-stats?queue={_championQueue}{period}", JsonOptions);
     }
 
     /// <summary>Synchronise toutes les parties de la saison, comme l'application le fait en tâche de fond.</summary>

@@ -76,7 +76,7 @@ describe('Statistiques', () => {
 
   afterEach(() => {
     // La courbe d'évolution, les stats par rôle et la liste des parties ont leurs propres tests.
-    http.match((r) => ['/api/rank-history', '/api/role-stats', '/api/games'].includes(r.url));
+    http.match((r) => ['/api/rank-history', '/api/role-stats', '/api/champion-stats', '/api/games'].includes(r.url));
     http.verify();
   });
 

@@ -67,6 +67,54 @@ public class GameListServiceTests
         Assert.Equal("Saut éclair", Assert.Single(details.SummonerSpells).Name);
     }
 
+    /// <summary>Avec un matchup demandé, seules ses parties sont listées, toutes files confondues.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldListOnlyTheMatchup_WhenOneIsRequested()
+    {
+        AddGame("1", "Ahri", "Zed", LaneRole.Mid, MatchQueue.SoloDuo);
+        AddGame("2", "Ahri", "Zed", LaneRole.Mid, MatchQueue.Normal);
+        AddGame("3", "Ahri", "Garen", LaneRole.Mid, MatchQueue.Normal);
+        AddGame("4", "Ahri", "Zed", LaneRole.Top, MatchQueue.Normal);
+        AddGame("5", "Lux", "Zed", LaneRole.Mid, MatchQueue.Normal);
+
+        GameListDto list = await GetAsync(new GameListQueryDto { Count = 5, ChampionId = "Ahri", OpponentId = "Zed", Role = LaneRole.Mid });
+
+        Assert.Equal(new[] { "1", "2" }, list.Games.Select(g => g.MatchId));
+    }
+
+    /// <summary>Une partie gardée sans les chiffres de l'adversaire est relue chez Riot pour les avoir.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldReadAgain_WhenOpponentDetailsAreMissing()
+    {
+        AddGame("1", "Ahri", "Zed", LaneRole.Mid, MatchQueue.Normal);
+        _riot.Matches[0].Details = new MatchDetails { Opponent = new OpponentDetails { Kills = 9, ItemIds = new List<int> { 3118 } } };
+
+        GameListDto list = await GetAsync(new GameListQueryDto());
+
+        GameOpponentDto opponent = Assert.IsType<GameOpponentDto>(list.Games[0].Details?.Opponent);
+        Assert.Equal((1, 9, 3118), (_riot.MatchReadCount, opponent.Kills, Assert.Single(opponent.Items).Id));
+        Assert.False(list.HasMissingDetails);
+    }
+
+    /// <summary>Sans adversaire de lane connu, il n'y a rien à relire.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldNotReadAgain_WhenThereIsNoLaneOpponent()
+    {
+        AddGame("1", "Ahri", string.Empty, null, MatchQueue.Normal);
+
+        GameListDto list = await GetAsync(new GameListQueryDto());
+
+        Assert.Equal(0, _riot.MatchReadCount);
+        Assert.False(list.HasMissingDetails);
+    }
+
+    private void AddGame(string matchId, string champion, string opponent, LaneRole? role, MatchQueue queue)
+    {
+        DateTimeOffset end = _now.AddHours(-int.Parse(matchId));
+        _matches.Matches.Add(new PlayedMatch { MatchId = matchId, Puuid = "puuid", Queue = queue, GameEndAt = end, ChampionName = champion, OpponentChampionName = opponent, Role = role, Details = new MatchDetails() });
+        _riot.Matches.Add(new RiotMatchDto { MatchId = matchId, Queue = queue, GameEndAt = end, ChampionName = champion, OpponentChampionName = opponent, Role = role, Details = new MatchDetails() });
+    }
+
     private void AddGames(int count, bool withDetails)
     {
         for (int i = 0; i < count; i++)
@@ -77,9 +125,11 @@ public class GameListServiceTests
         }
     }
 
-    private async Task<GameListDto> GetAsync(int count)
+    private async Task<GameListDto> GetAsync(int count) => await GetAsync(new GameListQueryDto { Count = count });
+
+    private async Task<GameListDto> GetAsync(GameListQueryDto query)
     {
-        Result<GameListDto> result = await _service.GetAsync(new GameListQueryDto { Count = count }, CancellationToken.None);
+        Result<GameListDto> result = await _service.GetAsync(query, CancellationToken.None);
         Assert.True(result.IsSuccess);
         return result.Value;
     }

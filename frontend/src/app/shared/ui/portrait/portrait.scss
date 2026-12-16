@@ -10,6 +10,29 @@
   border-radius: 22%;
 }
 
+:host(.contour-moi),
+:host(.contour-adverse) {
+  position: relative;
+
+  // Au-dessus de l'image, à l'intérieur du cadre : rien ne dépasse sur les lignes voisines.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--contour);
+    pointer-events: none;
+  }
+}
+
+:host(.contour-moi) {
+  --contour: var(--color-accent);
+}
+
+:host(.contour-adverse) {
+  --contour: var(--color-loss);
+}
+
 :host(.adverse) {
   box-shadow: 0 0 0 2px var(--color-loss);
 }

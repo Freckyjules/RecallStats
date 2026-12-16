@@ -11,8 +11,9 @@ describe('formaterPourcentage', () => {
 });
 
 describe('formaterDuree', () => {
-  it('écrit les minutes et les secondes', () => {
-    expect(formaterDuree(1764)).toBe('29 min 24 s');
+  it('écrit les minutes et les secondes comme un chronomètre', () => {
+    expect(formaterDuree(1764)).toBe('29:24');
+    expect(formaterDuree(1744)).toBe('29:04');
   });
 });
 

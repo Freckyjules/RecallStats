@@ -58,6 +58,16 @@ public interface IPlayedMatchRepository
     /// <returns>Les parties, de la plus récente à la plus ancienne.</returns>
     Task<IReadOnlyList<PlayedMatch>> GetLatestAsync(string puuid, MatchQueue? queue, int count, CancellationToken ct);
 
+    /// <summary>Lit les dernières parties d'un joueur sur un matchup, toutes files confondues, remakes compris.</summary>
+    /// <param name="puuid">Identifiant Riot du joueur.</param>
+    /// <param name="championId">Son champion, au format Riot.</param>
+    /// <param name="opponentId">Le champion adverse de lane, au format Riot.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="count">Nombre maximal de parties.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties, de la plus récente à la plus ancienne.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetLatestOfMatchupAsync(string puuid, string championId, string opponentId, LaneRole role, int count, CancellationToken ct);
+
     /// <summary>Enregistre le détail d'une partie déjà connue.</summary>
     /// <param name="puuid">Le joueur.</param>
     /// <param name="matchId">L'identifiant Riot de la partie.</param>

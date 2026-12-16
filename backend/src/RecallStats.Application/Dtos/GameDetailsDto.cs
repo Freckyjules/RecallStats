@@ -14,6 +14,7 @@ public class GameDetailsDto
     private List<IconDto> _summonerSpells;
     private List<ChampionDto> _blueTeam;
     private List<ChampionDto> _redTeam;
+    private GameOpponentDto? _opponent;
 
     /// <summary>Champions ennemis tués.</summary>
     public int Kills
@@ -92,6 +93,13 @@ public class GameDetailsDto
         set { _redTeam = value; }
     }
 
+    /// <summary>Chiffres et objets de l'adversaire de lane ; <c>null</c> s'ils sont inconnus.</summary>
+    public GameOpponentDto? Opponent
+    {
+        get { return _opponent; }
+        set { _opponent = value; }
+    }
+
     /// <summary>Initialise un détail vide.</summary>
     public GameDetailsDto()
     {
@@ -106,5 +114,6 @@ public class GameDetailsDto
         _summonerSpells = new List<IconDto>();
         _blueTeam = new List<ChampionDto>();
         _redTeam = new List<ChampionDto>();
+        _opponent = null;
     }
 }
