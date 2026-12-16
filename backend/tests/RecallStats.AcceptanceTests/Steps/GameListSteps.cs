@@ -14,14 +14,22 @@ namespace RecallStats.AcceptanceTests.Steps;
 public class GameListSteps
 {
     private readonly ScenarioContextApi _context;
+    private readonly MatchupItemsSteps _matchupGames;
+    // Mes parties d'un matchup s'ouvrent 5 par 5, sous les notes.
+    private const int MatchupPage = 5;
+
     private GameListDto? _list;
+    private string _matchupQuery;
 
     /// <summary>Initialise les étapes avec l'état du scénario.</summary>
     /// <param name="context">L'état du scénario, injecté par Reqnroll.</param>
-    public GameListSteps(ScenarioContextApi context)
+    /// <param name="matchupGames">Les parties de matchup décrites par d'autres étapes, à envoyer à Riot.</param>
+    public GameListSteps(ScenarioContextApi context, MatchupItemsSteps matchupGames)
     {
         _context = context;
+        _matchupGames = matchupGames;
         _list = null;
+        _matchupQuery = string.Empty;
     }
 
     private GameListDto List => _list ?? throw new InvalidOperationException("La liste des parties n'a pas été ouverte.");
@@ -139,7 +147,7 @@ public class GameListSteps
     {
         string matchId = Play(MatchQueue.Normal, true, null);
         await _context.SyncMatchesAsync();
-        _context.Riot.SetDetails(matchId, new MatchDetails { Kills = 3, DurationSeconds = 1500 });
+        _context.Riot.SetDetails(matchId, new MatchDetails { Kills = 3, DurationSeconds = 1500, Opponent = new OpponentDetails() });
     }
 
     /// <summary>Ouvre la liste, tous types confondus.</summary>
@@ -160,6 +168,93 @@ public class GameListSteps
     }
 
     /// <summary>Demande 10 parties de plus.</summary>
+    /// <summary>Fait jouer une partie avec Ahri en Mid, dont mes chiffres et ceux de l'adversaire sont donnés ligne par ligne.</summary>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="opponent">Le champion d'en face.</param>
+    /// <param name="table">Une ligne « moi » et une ligne « adversaire » : score, CS et objets.</param>
+    [Given("{string} a joué cette partie contre {string} :")]
+    public void GivenFaceToFaceGame(string riotId, string opponent, DataTable table)
+    {
+        Dictionary<string, DataTableRow> rows = table.Rows.ToDictionary(r => r["côté"]);
+        int[] mine = Score(rows["moi"]);
+        int[] theirs = Score(rows["adversaire"]);
+        MatchDetails details = new MatchDetails
+        {
+            Kills = mine[0],
+            Deaths = mine[1],
+            Assists = mine[2],
+            CreepScore = int.Parse(rows["moi"]["CS"], CultureInfo.InvariantCulture),
+            ItemIds = Items(rows["moi"]),
+            Opponent = new OpponentDetails
+            {
+                Kills = theirs[0],
+                Deaths = theirs[1],
+                Assists = theirs[2],
+                CreepScore = int.Parse(rows["adversaire"]["CS"], CultureInfo.InvariantCulture),
+                ItemIds = Items(rows["adversaire"])
+            }
+        };
+        Play(MatchQueue.Normal, true, details, opponent: opponent);
+    }
+
+    /// <summary>Enregistre une partie avec mon détail mais sans les chiffres de l'adversaire, comme avant qu'on les garde ; Riot les donne si on relit la partie.</summary>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="opponent">Le champion d'en face.</param>
+    [Given("une partie de {string} contre {string} a été enregistrée sans les chiffres de l'adversaire")]
+    public async Task GivenGameWithoutOpponentAsync(string riotId, string opponent)
+    {
+        string matchId = Play(MatchQueue.Normal, true, new MatchDetails { Kills = 3 }, opponent: opponent);
+        await _context.SyncMatchesAsync();
+        _context.Riot.SetDetails(matchId, new MatchDetails { Kills = 3, Opponent = new OpponentDetails { Kills = 9, CreepScore = 230 } });
+    }
+
+    /// <summary>Ouvre mes parties d'un matchup, 5 d'abord, comme sous les notes.</summary>
+    /// <param name="matchup">Le matchup, « Ahri vs Zed ».</param>
+    /// <param name="role">Le rôle.</param>
+    [When("j'ouvre mes parties du matchup {string} en {string}")]
+    public async Task WhenIOpenMatchupGamesAsync(string matchup, string role)
+    {
+        string[] champions = matchup.Split(" vs ");
+        _matchupQuery = $"championId={champions[0]}&opponentId={champions[1]}&role={RankParser.Role(role)}";
+        if (!_context.Riot.IsUnavailable)
+        {
+            await _matchupGames.PublishAsync();
+        }
+
+        await LoadAsync($"?{_matchupQuery}&count={MatchupPage}");
+    }
+
+    /// <summary>Demande 5 parties de plus du matchup ouvert.</summary>
+    [When("je demande les parties suivantes du matchup")]
+    public async Task WhenIAskForMoreMatchupGamesAsync() => await LoadAsync($"?{_matchupQuery}&count={List.Games.Count + MatchupPage}");
+
+    /// <summary>Vérifie mes chiffres et ceux de l'adversaire, face à face.</summary>
+    /// <param name="number">Le rang de la partie dans la liste.</param>
+    /// <param name="table">Une ligne « moi » et une ligne « adversaire » : score, CS et objets.</param>
+    [Then("la partie n° {int} met face à face :")]
+    public void ThenGameFacesOpponent(int number, DataTable table)
+    {
+        GameDetailsDto details = Assert.IsType<GameDetailsDto>(List.Games[number - 1].Details);
+        GameOpponentDto opponent = Assert.IsType<GameOpponentDto>(details.Opponent);
+        Dictionary<string, DataTableRow> rows = table.Rows.ToDictionary(r => r["côté"]);
+
+        Assert.Equal(
+            (rows["moi"]["score"], rows["moi"]["CS"], rows["moi"]["objets"]),
+            ($"{details.Kills} / {details.Deaths} / {details.Assists}", $"{details.CreepScore}", string.Join(", ", details.Items.Select(i => i.Name))));
+        Assert.Equal(
+            (rows["adversaire"]["score"], rows["adversaire"]["CS"], rows["adversaire"]["objets"]),
+            ($"{opponent.Kills} / {opponent.Deaths} / {opponent.Assists}", $"{opponent.CreepScore}", string.Join(", ", opponent.Items.Select(i => i.Name))));
+    }
+
+    /// <summary>Vérifie que les chiffres de l'adversaire ont été relus chez Riot.</summary>
+    /// <param name="number">Le rang de la partie dans la liste.</param>
+    [Then("la partie n° {int} montre les chiffres de l'adversaire")]
+    public void ThenOpponentIsShown(int number)
+    {
+        Assert.Equal((9, 230), (List.Games[number - 1].Details?.Opponent?.Kills, List.Games[number - 1].Details?.Opponent?.CreepScore));
+        Assert.False(List.HasMissingDetails);
+    }
+
     [When("je demande les parties suivantes")]
     public async Task WhenIAskForMoreAsync() => await LoadAsync($"?count={List.Games.Count + GameListQueryDto.DefaultCount}");
 
@@ -273,10 +368,14 @@ public class GameListSteps
         _context.Riot.PlayGame(RankParser.Queue(queue), _context.Time.GetUtcNow(), win, "Ahri");
     }
 
-    private string Play(MatchQueue queue, bool win, MatchDetails? details, string champion = "Ahri", bool isRemake = false)
+    private static int[] Score(DataTableRow row) => row["score"].Split(" / ").Select(int.Parse).ToArray();
+
+    private static List<int> Items(DataTableRow row) => row["objets"].Split(", ").Select(FakeItemCatalog.IdOf).ToList();
+
+    private string Play(MatchQueue queue, bool win, MatchDetails? details, string champion = "Ahri", bool isRemake = false, string opponent = "Zed", LaneRole role = LaneRole.Mid)
     {
         _context.Time.Advance(TimeSpan.FromMinutes(30));
-        string matchId = _context.Riot.AddMatch(queue, _context.Time.GetUtcNow().AddMinutes(-1), win, champion, isRemake: isRemake);
+        string matchId = _context.Riot.AddMatch(queue, _context.Time.GetUtcNow().AddMinutes(-1), win, champion, opponent, role, isRemake);
         if (details is not null)
         {
             _context.Riot.SetDetails(matchId, details);

@@ -54,6 +54,25 @@ public class RiotStatsClientTests
         Assert.Equal(new[] { "Mordekaiser", "Kayn" }, details.RedTeam);
     }
 
+    /// <summary>Les chiffres et les objets de l'adversaire de lane sont gardés avec les miens.</summary>
+    [Fact]
+    public async Task GetMatchAsync_ShouldReadLaneOpponentDetails()
+    {
+        RiotStatsClient client = Client(_ => """
+            { "info": { "queueId": 420, "gameCreation": 1, "gameEndTimestamp": 1765400000000, "gameDuration": 1764, "participants": [
+              { "puuid": "e1", "teamId": 100, "teamPosition": "TOP", "championName": "Jax", "kills": 3, "deaths": 7, "assists": 2,
+                "totalMinionsKilled": 180, "neutralMinionsKilled": 5, "item0": 3078, "item1": 0, "item2": 3047, "item6": 3340 },
+              { "puuid": "e2", "teamId": 100, "teamPosition": "JUNGLE", "championName": "Kayn", "kills": 22 },
+              { "puuid": "moi", "teamId": 200, "teamPosition": "TOP", "championName": "Mordekaiser", "kills": 8 } ] } }
+            """);
+
+        OpponentDetails? opponent = (await client.GetMatchAsync("EUW1_1", "moi", "EUW", CancellationToken.None))?.Details?.Opponent;
+
+        Assert.NotNull(opponent);
+        Assert.Equal((3, 7, 2, 185), (opponent.Kills, opponent.Deaths, opponent.Assists, opponent.CreepScore));
+        Assert.Equal(new[] { 3078, 3047, 3340 }, opponent.ItemIds);
+    }
+
     /// <summary>Une partie d'un mode non pris en charge (ARAM) est écartée.</summary>
     [Fact]
     public async Task GetMatchAsync_ShouldReturnNull_WhenModeIsNotSupported()
