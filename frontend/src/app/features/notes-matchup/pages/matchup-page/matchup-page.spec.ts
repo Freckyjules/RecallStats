@@ -33,6 +33,9 @@ describe('MatchupPage', () => {
     await fixture.whenStable();
     expect(element().textContent).toContain('Mon historique : 5 parties, 60,0 %');
     expect(element().textContent).toContain('Aucune note sur ce matchup');
+    http.expectOne((r) => r.url === '/api/games' && r.params.get('opponentId') === 'Zed' && r.params.get('count') === '5').flush({ games: [], hasMore: false, hasMissingDetails: false });
+    await fixture.whenStable();
+    expect(element().textContent).toContain('Mes parties contre Zed');
 
     const zone = element().querySelector('textarea')!;
     zone.value = NOTE.text;

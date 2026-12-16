@@ -37,6 +37,9 @@
           />
         }
         <app-notes-partie [matchup]="matchup" [recentes]="partie!.recentNotes" [total]="partie!.notesCount" />
+        @if (matchupDesParties(); as cherche) {
+          <app-parties-du-matchup class="parties" [matchup]="cherche" [nomAdversaire]="matchup.opponent.name" />
+        }
       }
     }
     @case ('UnsupportedMode') {

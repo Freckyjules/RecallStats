@@ -35,4 +35,8 @@
       <p class="vide">Aucune note sur ce matchup</p>
     }
   </section>
+
+  <section class="carte" aria-label="Mes parties du matchup">
+    <app-parties-du-matchup [matchup]="ref()" [nomAdversaire]="m.opponent.name" />
+  </section>
 }

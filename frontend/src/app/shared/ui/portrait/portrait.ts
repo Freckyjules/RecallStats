@@ -12,7 +12,14 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
   `,
   styleUrl: './portrait.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style.width.px]': 'taille()', '[style.height.px]': 'taille()', '[class.adverse]': 'adverse()', '[class.carre]': 'carre()' },
+  host: {
+    '[style.width.px]': 'taille()',
+    '[style.height.px]': 'taille()',
+    '[class.adverse]': 'adverse()',
+    '[class.carre]': 'carre()',
+    '[class.contour-moi]': "contour() === 'moi'",
+    '[class.contour-adverse]': "contour() === 'adverse'",
+  },
 })
 export class Portrait {
   /** Nom du champion. */
@@ -23,8 +30,10 @@ export class Portrait {
   readonly taille = input(84);
   /** Cadre carré aux coins arrondis, pour les rangées d'icônes serrées. */
   readonly carre = input(false);
-  /** Champion ennemi : contour « défaite ». */
+  /** Champion ennemi : contour « défaite », autour du portrait. */
   readonly adverse = input(false);
+  /** Contour dessiné à l'intérieur du portrait, qui garde ainsi sa taille : accent pour le joueur, défaite pour l'adversaire. */
+  readonly contour = input<'moi' | 'adverse' | null>(null);
 
   protected readonly image = linkedSignal(() => this.source());
   protected readonly initiale = computed(() => this.nom().charAt(0));
