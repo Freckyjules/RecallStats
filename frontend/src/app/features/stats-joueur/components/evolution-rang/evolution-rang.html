@@ -29,9 +29,6 @@
     } @else {
       <p class="vide">{{ pasAssezDePoints }}</p>
     }
-    @if (debutHistorique()) {
-      <p class="texte-aide">{{ debutHistorique() }}</p>
-    }
   } @else if (erreur()) {
     <p class="message-erreur" role="alert">{{ erreur() }}</p>
   }

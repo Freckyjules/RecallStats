@@ -65,11 +65,6 @@ export class EvolutionRang {
     return points.length < 2 ? null : points.reduce((meilleur, point) => (point.score >= meilleur.score ? point : meilleur));
   });
 
-  protected readonly debutHistorique = computed(() => {
-    const debut = this.historique()?.historyStart;
-    return debut ? `Historique enregistré depuis le ${dateFrancaise(debut)}` : '';
-  });
-
   constructor() {
     effect(() => {
       this.periode();
