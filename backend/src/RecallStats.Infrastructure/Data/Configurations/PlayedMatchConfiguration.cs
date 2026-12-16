@@ -25,7 +25,11 @@ public class PlayedMatchConfiguration : IEntityTypeConfiguration<PlayedMatch>
         builder.Property(m => m.OpponentChampionName).IsRequired().HasMaxLength(32);
 
         // Le détail ne sert qu'à l'affichage : une seule colonne JSON suffit, rien n'y est cherché.
-        builder.OwnsOne(m => m.Details, details => details.ToJson());
+        builder.OwnsOne(m => m.Details, details =>
+        {
+            details.ToJson();
+            details.OwnsOne(d => d.Opponent);
+        });
         builder.HasIndex(m => new { m.Puuid, m.MatchId }).IsUnique();
         builder.HasIndex(m => new { m.Puuid, m.Queue, m.GameEndAt });
     }
