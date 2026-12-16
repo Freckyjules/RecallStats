@@ -16,6 +16,11 @@
   stroke-width: 1;
 }
 
+// Un jour joué sur deux est grisé, pour voir où commence et finit chaque journée.
+.bande {
+  fill: rgba(255, 255, 255, 0.045);
+}
+
 .texte-axe {
   fill: var(--color-text-muted);
   font-size: 12px;

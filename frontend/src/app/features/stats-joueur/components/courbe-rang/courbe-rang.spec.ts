@@ -29,6 +29,28 @@ describe('CourbeRang', () => {
   const hauteurs = () => element().querySelector('path.ligne')!.getAttribute('d')!.split(' ').map((p) => Number(p.split(',')[1]));
   const reperes = () => [...element().querySelectorAll('svg image')].map((i) => [i.parentElement!.nextElementSibling!.textContent, i.getAttribute('href')!.split('/').pop()]);
 
+  it('grise une bande par jour joué, à son nom, une sur deux', async () => {
+    fixture.componentRef.setInput('points', [
+      point(45, 1445, null, true),
+      point(63, 1463, 18, true),
+      { ...point(47, 1447, -16, false), date: '2026-12-03' },
+    ]);
+    await fixture.whenStable();
+
+    const noms = [...element().querySelectorAll('svg > text.texte-axe')].map((t) => t.textContent!.trim()).filter((t) => /^\D{3} \d/.test(t));
+    expect(noms).toEqual(['mar 1', 'jeu 3']);
+    expect(element().querySelectorAll('rect.bande').length).toBe(1);
+  });
+
+  it('passe aux mois quand les jours joués sont trop nombreux', async () => {
+    const jours = Array.from({ length: 40 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i * 5)).toISOString().slice(0, 10));
+    fixture.componentRef.setInput('points', jours.map((date, i) => ({ ...point(45, 1445 + i, null, true), date })));
+    await fixture.whenStable();
+
+    const noms = [...element().querySelectorAll('svg > text.texte-axe')].map((t) => t.textContent!.trim()).filter((t) => /^[a-zé]/.test(t));
+    expect(noms).toEqual(['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.']);
+  });
+
   it('passe par chaque relevé, avec un seul rond sur le dernier', () => {
     expect(hauteurs().length).toBe(3);
     expect(element().querySelectorAll('circle.point').length).toBe(1);

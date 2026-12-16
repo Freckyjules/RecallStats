@@ -44,12 +44,12 @@ describe('EvolutionRang', () => {
     expect([params.get('queue'), params.get('view'), params.get('period')]).toEqual(['SoloDuo', 'PerGame', 'Last30Days']);
   });
 
-  it('trace la courbe et indique le début de l\'historique', async () => {
+  it('trace la courbe, sans répéter le début de l\'historique', async () => {
     requete().flush(historique([point(45, 1445), point(63, 1463)]));
     await fixture.whenStable();
 
     expect(element().querySelector('app-courbe-rang')).not.toBeNull();
-    expect(element().textContent).toContain('Historique enregistré depuis le 11/12/2026');
+    expect(element().textContent).not.toContain('Historique enregistré');
   });
 
   it('affiche le rang actuel et le record de la période', async () => {

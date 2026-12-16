@@ -18,6 +18,15 @@
       </linearGradient>
     </defs>
 
+    @for (jour of jours(); track $index) {
+      @if (jour.grisee) {
+        <rect class="bande" [attr.x]="jour.debut" [attr.y]="marge.haut" [attr.width]="jour.fin - jour.debut" [attr.height]="hauteur - marge.haut - marge.bas" />
+      }
+      @if (jour.nom) {
+        <text class="texte-axe" [attr.x]="(jour.debut + jour.fin) / 2" [attr.y]="hauteur - 8" text-anchor="middle">{{ jour.nom }}</text>
+      }
+    }
+
     @for (y of lignes(); track $index) {
       <line class="grille" [attr.x1]="marge.gauche" [attr.x2]="largeur - marge.droite" [attr.y1]="y" [attr.y2]="y" />
     }
@@ -27,13 +36,6 @@
       </svg>
       <text class="texte-axe" x="38" [attr.y]="repere.y + 4">{{ repere.label }}</text>
     }
-
-    <text class="texte-axe" [attr.x]="places()[0].x" [attr.y]="hauteur - 8" text-anchor="start">
-      {{ dateFrancaise(places()[0].point.date) }}
-    </text>
-    <text class="texte-axe" [attr.x]="places()[places().length - 1].x" [attr.y]="hauteur - 8" text-anchor="end">
-      {{ dateFrancaise(places()[places().length - 1].point.date) }}
-    </text>
 
     <path class="aire" [attr.d]="aire()" [attr.fill]="'url(#' + idCouleurs + ')'" />
     <path class="ligne" [attr.d]="ligne()" [attr.stroke]="'url(#' + idCouleurs + ')'" />
