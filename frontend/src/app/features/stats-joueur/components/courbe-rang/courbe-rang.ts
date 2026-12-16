@@ -10,10 +10,52 @@ const MARGE = { haut: 16, droite: 16, bas: 28, gauche: 118 };
 const MAX_REPERES = 6;
 /** Hauteur sous laquelle un palier à peine entamé n'a pas la place pour son nom. */
 const HAUTEUR_NOM = 22;
+/** Largeur d'un caractère des noms de jour, pour savoir s'ils tiennent sous leur bande. */
+const LARGEUR_CARACTERE = 7;
+const JOURS_SEMAINE = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+/** Au-delà, les bandes seraient trop fines : on passe du jour à la semaine, puis au mois. */
+const MAX_BANDES = 16;
+
+/** Découpage des bandes : la clé regroupe les points, les noms vont du plus long au plus court. */
+interface Unite {
+  cle: (date: Date) => string;
+  noms: (date: Date) => string[];
+}
+
+const deuxChiffres = (n: number) => String(n).padStart(2, '0');
+
+const UNITES: Unite[] = [
+  { cle: (d) => d.toDateString(), noms: (d) => [`${JOURS_SEMAINE[d.getDay()]} ${d.getDate()}`, `${d.getDate()}`] },
+  {
+    // Une semaine commence le lundi ; elle porte le nom de ce lundi.
+    cle: (d) => lundi(d).toDateString(),
+    noms: (d) => {
+      const l = lundi(d);
+      return [`${deuxChiffres(l.getDate())}/${deuxChiffres(l.getMonth() + 1)}`];
+    },
+  },
+  { cle: (d) => `${d.getFullYear()}-${d.getMonth()}`, noms: (d) => [MOIS[d.getMonth()]] },
+];
+
+function lundi(date: Date): Date {
+  const l = new Date(date);
+  l.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return l;
+}
+
 /** Début de Master, où les LP s'ajoutent sans limite. */
 const SOMMET = (PALIERS.length - 1) * TAILLE_PALIER;
 
 let prochainId = 0;
+
+/** Bande d'un jour joué sous la courbe, avec son nom quand il a la place. */
+export interface BandeJour {
+  debut: number;
+  fin: number;
+  grisee: boolean;
+  nom: string;
+}
 
 interface PointPlace {
   point: RankPoint;
@@ -117,6 +159,41 @@ export class CourbeRang {
     return axe.filter((_, i) => i % saut === 0).map(({ label, score }) => ({ label, palier: palierDuScore(score), y: this.y(score) }));
   });
 
+  /**
+   * Une bande par jour joué (ou par semaine, par mois quand les jours sont trop nombreux) : la bande va de la moitié
+   * de l'écart avant son premier point à la moitié de l'écart après son dernier. Un nom qui chevaucherait le
+   * précédent est raccourci, ou retiré.
+   */
+  protected readonly jours = computed<BandeJour[]>(() => {
+    const places = this.places();
+    const dates = places.map((p) => new Date(`${p.point.date}T12:00:00`));
+    const unite = UNITES.find((u) => this.nombreDeGroupes(dates, u) <= MAX_BANDES) ?? UNITES[UNITES.length - 1];
+    const demiPas = places.length > 1 ? (places[1].x - places[0].x) / 2 : 0;
+
+    const bandes: BandeJour[] = [];
+    let premier = 0;
+    let finDernierNom = -Infinity;
+    places.forEach((place, i) => {
+      if (i < places.length - 1 && unite.cle(dates[i + 1]) === unite.cle(dates[i])) {
+        return;
+      }
+      const debut = Math.max(places[premier].x - demiPas, MARGE.gauche);
+      const fin = Math.min(place.x + demiPas, LARGEUR - MARGE.droite);
+      const milieu = (debut + fin) / 2;
+      const nom =
+        unite.noms(dates[premier]).find((n) => {
+          const demiLargeur = (n.length * LARGEUR_CARACTERE) / 2;
+          return milieu - demiLargeur >= finDernierNom + 6 && milieu + demiLargeur <= LARGEUR;
+        }) ?? '';
+      if (nom) {
+        finDernierNom = milieu + (nom.length * LARGEUR_CARACTERE) / 2;
+      }
+      bandes.push({ debut, fin, grisee: bandes.length % 2 === 0, nom });
+      premier = i + 1;
+    });
+    return bandes;
+  });
+
   protected readonly dernier = computed(() => this.places()[this.places().length - 1]);
 
   protected readonly couleurDuPoint = (point: RankPoint) => palierDuScore(point.score).couleur;
@@ -168,6 +245,10 @@ export class CourbeRang {
       this.survole.set(Math.min(actuel + 1, dernier));
       evenement.preventDefault();
     }
+  }
+
+  private nombreDeGroupes(dates: Date[], unite: Unite): number {
+    return dates.filter((d, i) => i === 0 || unite.cle(d) !== unite.cle(dates[i - 1])).length;
   }
 
   private y(score: number): number {

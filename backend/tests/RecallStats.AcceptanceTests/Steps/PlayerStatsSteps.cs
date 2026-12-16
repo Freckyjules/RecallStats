@@ -240,13 +240,6 @@ public class PlayerStatsSteps
     [Then("le texte {string} est affiché")]
     public async Task ThenTextIsDisplayedAsync(string text)
     {
-        if (text.StartsWith(RankHistorySteps.HistoryStartText, StringComparison.Ordinal))
-        {
-            RankHistoryDto history = await _context.CurrentHistoryAsync();
-            Assert.Equal(text, $"{RankHistorySteps.HistoryStartText}{history.HistoryStart:dd/MM/yyyy}");
-            return;
-        }
-
         MatchupDto? matchup = _context.MatchupPage ?? (_context.HasLive ? _context.LastLive.Matchup : null);
         if (text == TopPlayerItemsSteps.NoGamesText)
         {

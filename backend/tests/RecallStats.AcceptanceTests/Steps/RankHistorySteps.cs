@@ -19,9 +19,6 @@ public class RankHistorySteps
     /// <summary>Message affiché quand la courbe a moins de deux points.</summary>
     public const string NotEnoughPointsMessage = "Pas encore assez de parties pour tracer l'évolution";
 
-    /// <summary>Début du texte qui indique depuis quand le rang est relevé.</summary>
-    public const string HistoryStartText = "Historique enregistré depuis le ";
-
     private readonly ScenarioContextApi _context;
 
     /// <summary>Initialise les étapes avec l'état du scénario.</summary>
@@ -186,6 +183,22 @@ public class RankHistorySteps
         List<DateOnly> dates = (await _context.CurrentHistoryAsync()).Points.Select(p => p.Date).ToList();
 
         Assert.Equal(new[] { RankParser.Date(first), RankParser.Date(second) }, dates);
+    }
+
+    /// <summary>Vérifie les jours nommés sous la courbe : un par jour joué, comme à l'écran (« mar 1 »).</summary>
+    /// <param name="first">Nom du premier jour.</param>
+    /// <param name="second">Nom du second jour.</param>
+    [Then("sous la courbe, les jours sont {string} et {string}")]
+    public async Task ThenCurveDaysAreAsync(string first, string second)
+    {
+        string[] weekDays = new string[] { "dim", "lun", "mar", "mer", "jeu", "ven", "sam" };
+        List<string> days = (await _context.CurrentHistoryAsync()).Points
+            .Select(p => p.Date)
+            .Distinct()
+            .Select(d => $"{weekDays[(int)d.DayOfWeek]} {d.Day}")
+            .ToList();
+
+        Assert.Equal(new[] { first, second }, days);
     }
 
     /// <summary>Vérifie qu'un jour n'a pas de point.</summary>
