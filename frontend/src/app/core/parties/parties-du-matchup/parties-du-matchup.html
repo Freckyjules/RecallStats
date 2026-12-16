@@ -1,0 +1,76 @@
+<div class="entete-carte"><h2>Mes parties contre {{ nomAdversaire() }}</h2></div>
+
+@if (liste(); as l) {
+  <ol>
+    @for (partie of l.games; track partie.matchId) {
+      <li class="partie" [class.victoire]="partie.win && !partie.isRemake" [class.defaite]="!partie.win && !partie.isRemake">
+        <app-portrait class="moi" contour="moi" [nom]="partie.champion.name" [source]="partie.champion.imageUrl" [taille]="44" />
+
+        @if (partie.details; as d) {
+          <div class="cote mien num">
+            <span><strong>{{ d.kills }} / {{ d.deaths }} / {{ d.assists }}</strong>&ngsp;<span class="texte-aide">· {{ d.creepScore }} CS</span></span>
+            <div class="objets">
+              @for (objet of d.items; track $index) {
+                <app-portrait [carre]="true" [nom]="objet.name" [source]="objet.imageUrl" [taille]="24" />
+              }
+            </div>
+          </div>
+
+          <div class="centre">
+            <span class="num"><strong class="resultat">{{ resultat(partie) }}</strong>&ngsp;<span class="texte-aide">·</span>&ngsp;<strong>{{ duree(d.durationSeconds) }}</strong></span>
+            <div class="equipes">
+              @let deux = equipes(partie, d);
+              <div class="equipe" aria-label="Mon équipe">
+                @for (champion of deux[0]; track $index) {
+                  <app-portrait [carre]="true" [contour]="contour(partie, champion, true)" [nom]="champion.name" [source]="champion.imageUrl" [taille]="24" />
+                }
+              </div>
+              <span class="vs" aria-hidden="true">VS</span>
+              <div class="equipe" aria-label="Équipe adverse">
+                @for (champion of deux[1]; track $index) {
+                  <app-portrait [carre]="true" [contour]="contour(partie, champion, false)" [nom]="champion.name" [source]="champion.imageUrl" [taille]="24" />
+                }
+              </div>
+            </div>
+            <span class="texte-aide">{{ partie.queueLabel }} · {{ anciennete(partie) }}</span>
+          </div>
+
+          <div class="cote sien num">
+            @if (d.opponent; as o) {
+              <span><span class="texte-aide">{{ o.creepScore }} CS ·</span>&ngsp;<strong>{{ o.kills }} / {{ o.deaths }} / {{ o.assists }}</strong></span>
+              <div class="objets">
+                @for (objet of o.items; track $index) {
+                  <app-portrait [carre]="true" [nom]="objet.name" [source]="objet.imageUrl" [taille]="24" />
+                }
+              </div>
+            } @else {
+              <span class="texte-aide">Chiffres inconnus</span>
+            }
+          </div>
+        } @else {
+          <p class="centre sans-detail">
+            <strong class="resultat">{{ resultat(partie) }}</strong>
+            <span class="texte-aide">{{ partie.queueLabel }} · {{ anciennete(partie) }} · détail indisponible</span>
+          </p>
+        }
+
+        @if (partie.opponent; as adversaire) {
+          <app-portrait class="lui" contour="adverse" [nom]="adversaire.name" [source]="adversaire.imageUrl" [taille]="44" />
+        }
+      </li>
+    } @empty {
+      <li class="vide">Aucune partie sur ce matchup pour l'instant</li>
+    }
+  </ol>
+  @if (l.hasMissingDetails) {
+    <p class="texte-aide" role="status">Le détail de certaines parties n'a pas pu être lu chez Riot</p>
+  }
+  @if (l.hasMore) {
+    <button type="button" class="bouton-secondaire plus" [disabled]="enCours()" (click)="voirPlus()">{{ enCours() ? 'Chargement…' : 'Voir 5 de plus' }}</button>
+  }
+} @else if (!erreur()) {
+  <p class="texte-aide">Chargement des parties…</p>
+}
+@if (erreur()) {
+  <p class="message-erreur" role="alert">Les parties n'ont pas pu être chargées</p>
+}

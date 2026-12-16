@@ -39,9 +39,9 @@ export function ilYAPrecis(moment: Date, maintenant: Date): string {
   return `il y a ${Math.floor(minutes / 60)} h - ${reste} min`;
 }
 
-/** Durée d'une partie : « 29 min 24 s ». */
+/** Durée d'une partie, comme un chronomètre : « 29:04 ». */
 export function formaterDuree(secondes: number): string {
-  return `${Math.floor(secondes / 60)} min ${secondes % 60} s`;
+  return `${Math.floor(secondes / 60)}:${String(secondes % 60).padStart(2, '0')}`;
 }
 
 /** LP gagnés ou perdus, avec leur signe : « +20 LP », « −21 LP », « 0 LP ». */

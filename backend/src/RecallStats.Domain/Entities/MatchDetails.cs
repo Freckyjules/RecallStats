@@ -1,6 +1,6 @@
 namespace RecallStats.Domain.Entities;
 
-/// <summary>Détail d'une partie jouée : mes chiffres, mon équipement et les dix champions.</summary>
+/// <summary>Détail d'une partie jouée : mes chiffres, mon équipement, les dix champions et les chiffres de mon adversaire de lane.</summary>
 public class MatchDetails
 {
     private int _kills;
@@ -14,6 +14,7 @@ public class MatchDetails
     private List<int> _summonerSpellIds;
     private List<string> _blueTeam;
     private List<string> _redTeam;
+    private OpponentDetails? _opponent;
 
     /// <summary>Champions ennemis tués.</summary>
     public int Kills
@@ -92,6 +93,13 @@ public class MatchDetails
         set { _redTeam = value; }
     }
 
+    /// <summary>Chiffres et objets de l'adversaire de lane ; <c>null</c> s'il est inconnu, ou si la partie a été lue avant qu'on les garde.</summary>
+    public OpponentDetails? Opponent
+    {
+        get { return _opponent; }
+        set { _opponent = value; }
+    }
+
     /// <summary>Initialise un détail vide.</summary>
     public MatchDetails()
     {
@@ -106,5 +114,6 @@ public class MatchDetails
         _summonerSpellIds = new List<int>();
         _blueTeam = new List<string>();
         _redTeam = new List<string>();
+        _opponent = null;
     }
 }

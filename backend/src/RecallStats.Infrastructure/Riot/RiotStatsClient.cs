@@ -112,7 +112,7 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             ChampionName = player.ChampionName,
             OpponentChampionName = opponent?.ChampionName ?? string.Empty,
             Patch = string.Join('.', match.Info.GameVersion.Split('.').Take(2)),
-            Details = ToDetails(match.Info, player)
+            Details = ToDetails(match.Info, player, opponent)
         };
     }
 
@@ -141,7 +141,7 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             .ToList();
     }
 
-    private static MatchDetails ToDetails(RiotMatchInfoResponse info, RiotMatchParticipantResponse player)
+    private static MatchDetails ToDetails(RiotMatchInfoResponse info, RiotMatchParticipantResponse player, RiotMatchParticipantResponse? opponent)
     {
         int teamKills = info.Participants.Where(p => p.TeamId == player.TeamId).Sum(p => p.Kills);
         int[] items = new[] { player.Item0, player.Item1, player.Item2, player.Item3, player.Item4, player.Item5, player.Item6 };
@@ -158,7 +158,21 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             KeystoneId = player.Perks.Styles.FirstOrDefault()?.Selections.FirstOrDefault()?.Perk ?? 0,
             SummonerSpellIds = new List<int> { player.Summoner1Id, player.Summoner2Id },
             BlueTeam = info.Participants.Where(p => p.TeamId == BlueTeamId).Select(p => p.ChampionName).ToList(),
-            RedTeam = info.Participants.Where(p => p.TeamId != BlueTeamId).Select(p => p.ChampionName).ToList()
+            RedTeam = info.Participants.Where(p => p.TeamId != BlueTeamId).Select(p => p.ChampionName).ToList(),
+            Opponent = opponent is null ? null : ToOpponent(opponent)
+        };
+    }
+
+    private static OpponentDetails ToOpponent(RiotMatchParticipantResponse opponent)
+    {
+        int[] items = new[] { opponent.Item0, opponent.Item1, opponent.Item2, opponent.Item3, opponent.Item4, opponent.Item5, opponent.Item6 };
+        return new OpponentDetails
+        {
+            Kills = opponent.Kills,
+            Deaths = opponent.Deaths,
+            Assists = opponent.Assists,
+            CreepScore = opponent.TotalMinionsKilled + opponent.NeutralMinionsKilled,
+            ItemIds = items.Where(id => id != 0).ToList()
         };
     }
 

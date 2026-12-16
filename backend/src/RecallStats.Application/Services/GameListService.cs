@@ -60,12 +60,14 @@ public class GameListService : IGameListService
         }
 
         // Une de plus que demandé, pour savoir s'il en reste.
-        IReadOnlyList<PlayedMatch> latest = await _matches.GetLatestAsync(account.Puuid, query.Queue, query.Count + 1, ct);
+        IReadOnlyList<PlayedMatch> latest = query.IsMatchup && query is { ChampionId: string championId, OpponentId: string opponentId, Role: LaneRole role }
+            ? await _matches.GetLatestOfMatchupAsync(account.Puuid, championId, opponentId, role, query.Count + 1, ct)
+            : await _matches.GetLatestAsync(account.Puuid, query.Queue, query.Count + 1, ct);
         List<PlayedMatch> shown = latest.Take(query.Count).ToList();
         await ReadMissingDetailsAsync(account, shown, ct);
 
         Dictionary<string, int> changes = await GetLeaguePointsAsync(account.Puuid, shown, ct);
-        GameListDto list = new GameListDto { HasMore = latest.Count > query.Count, HasMissingDetails = shown.Any(m => m.Details is null) };
+        GameListDto list = new GameListDto { HasMore = latest.Count > query.Count, HasMissingDetails = shown.Any(IsIncomplete) };
         foreach (PlayedMatch match in shown)
         {
             list.Games.Add(await DescribeAsync(match, changes, ct));
@@ -78,7 +80,7 @@ public class GameListService : IGameListService
     {
         try
         {
-            foreach (PlayedMatch match in shown.Where(m => m.Details is null).Take(MaxDetailReads))
+            foreach (PlayedMatch match in shown.Where(IsIncomplete).Take(MaxDetailReads))
             {
                 RiotMatchDto? read = await _riot.GetMatchAsync(match.MatchId, account.Puuid, account.Region, ct);
                 if (read?.Details is null)
@@ -95,6 +97,9 @@ public class GameListService : IGameListService
             // Le résultat, le champion et les LP sont déjà connus : la liste s'affiche quand même, et dit ce qui manque.
         }
     }
+
+    // Une partie lue avant qu'on garde les chiffres de l'adversaire est relue, s'il y en avait un.
+    private static bool IsIncomplete(PlayedMatch match) => match.Details is null || (match.Details.Opponent is null && match.OpponentChampionName.Length > 0);
 
     private async Task<Dictionary<string, int>> GetLeaguePointsAsync(string puuid, List<PlayedMatch> shown, CancellationToken ct)
     {
@@ -144,15 +149,25 @@ public class GameListService : IGameListService
             CreepScore = details.CreepScore,
             KillParticipation = details.KillParticipation,
             DurationSeconds = details.DurationSeconds,
-            Items = details.ItemIds
-                .Where(items.ContainsKey)
-                .Select(id => new ItemDto { Id = id, Name = items[id].Name, ImageUrl = items[id].ImageUrl })
-                .ToList(),
+            Items = ToItems(details.ItemIds, items),
             Keystone = runes.GetValueOrDefault(details.KeystoneId),
             SummonerSpells = details.SummonerSpellIds.Where(spells.ContainsKey).Select(id => spells[id]).ToList(),
             BlueTeam = await GetChampionsAsync(details.BlueTeam, ct),
-            RedTeam = await GetChampionsAsync(details.RedTeam, ct)
+            RedTeam = await GetChampionsAsync(details.RedTeam, ct),
+            Opponent = details.Opponent is null ? null : new GameOpponentDto
+            {
+                Kills = details.Opponent.Kills,
+                Deaths = details.Opponent.Deaths,
+                Assists = details.Opponent.Assists,
+                CreepScore = details.Opponent.CreepScore,
+                Items = ToItems(details.Opponent.ItemIds, items)
+            }
         };
+    }
+
+    private static List<ItemDto> ToItems(List<int> itemIds, IReadOnlyDictionary<int, CatalogItem> items)
+    {
+        return itemIds.Where(items.ContainsKey).Select(id => new ItemDto { Id = id, Name = items[id].Name, ImageUrl = items[id].ImageUrl }).ToList();
     }
 
     private async Task<List<ChampionDto>> GetChampionsAsync(List<string> championIds, CancellationToken ct)

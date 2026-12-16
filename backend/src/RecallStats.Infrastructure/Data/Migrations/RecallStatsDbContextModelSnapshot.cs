@@ -483,6 +483,31 @@ namespace RecallStats.Infrastructure.Data.Migrations
 
                             b1.WithOwner()
                                 .HasForeignKey("PlayedMatchId");
+
+                            b1.OwnsOne("RecallStats.Domain.Entities.OpponentDetails", "Opponent", b2 =>
+                                {
+                                    b2.Property<int>("MatchDetailsPlayedMatchId");
+
+                                    b2.Property<int>("Assists");
+
+                                    b2.Property<int>("CreepScore");
+
+                                    b2.Property<int>("Deaths");
+
+                                    b2.PrimitiveCollection<string>("ItemIds")
+                                        .IsRequired();
+
+                                    b2.Property<int>("Kills");
+
+                                    b2.HasKey("MatchDetailsPlayedMatchId");
+
+                                    b2.ToTable("PlayedMatches");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MatchDetailsPlayedMatchId");
+                                });
+
+                            b1.Navigation("Opponent");
                         });
 
                     b.Navigation("Details");
