@@ -11,7 +11,7 @@ const MAX_REPERES = 6;
 /** Hauteur sous laquelle un palier à peine entamé n'a pas la place pour son nom. */
 const HAUTEUR_NOM = 22;
 /** Largeur d'un caractère des noms de jour, pour savoir s'ils tiennent sous leur bande. */
-const LARGEUR_CARACTERE = 7;
+const LARGEUR_CARACTERE = 6;
 const JOURS_SEMAINE = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 /** Au-delà, les bandes seraient trop fines : on passe du jour à la semaine, puis au mois. */
@@ -22,6 +22,11 @@ interface Unite {
   cle: (date: Date) => string;
   noms: (date: Date) => string[];
 }
+
+const UN_JOUR_MS = 86_400_000;
+
+/** Date d'un point, à midi, pour que le jour ne bascule pas selon le fuseau. */
+const dateDuJour = (jour: string) => new Date(`${jour}T12:00:00`);
 
 const deuxChiffres = (n: number) => String(n).padStart(2, '0');
 
@@ -75,6 +80,8 @@ export class CourbeRang {
   readonly points = input.required<RankPoint[]>();
   /** Repères de l'axe vertical. */
   readonly axe = input.required<RankAxisMark[]>();
+  /** Un point par jour : l'axe devient un calendrier, chaque jour a la même largeur, joué ou non. */
+  readonly parJour = input(false);
 
   protected readonly largeur = LARGEUR;
   protected readonly hauteur = HAUTEUR;
@@ -103,8 +110,35 @@ export class CourbeRang {
 
   protected readonly places = computed<PointPlace[]>(() => {
     const points = this.points();
+    if (this.parJour()) {
+      const premier = dateDuJour(points[0].date).getTime();
+      return points.map((point) => ({ point, x: this.xDuJour((dateDuJour(point.date).getTime() - premier) / UN_JOUR_MS), y: this.y(point.score) }));
+    }
     const pas = (LARGEUR - MARGE.gauche - MARGE.droite) / Math.max(points.length - 1, 1);
     return points.map((point, i) => ({ point, x: MARGE.gauche + i * pas, y: this.y(point.score) }));
+  });
+
+  /** Nombre de jours du calendrier, du premier point au dernier. */
+  private readonly nombreDeJours = computed(() => {
+    const points = this.points();
+    return Math.round((dateDuJour(points[points.length - 1].date).getTime() - dateDuJour(points[0].date).getTime()) / UN_JOUR_MS);
+  });
+
+  /**
+   * Créneaux de l'axe du temps : un par partie, ou un par jour du calendrier en affichage par jour, joué ou non.
+   * Chacun a la même largeur.
+   */
+  private readonly creneaux = computed(() => {
+    const places = this.places();
+    if (!this.parJour()) {
+      return places.map((p) => ({ date: dateDuJour(p.point.date), x: p.x }));
+    }
+    const premier = dateDuJour(places[0].point.date);
+    return Array.from({ length: this.nombreDeJours() + 1 }, (_, i) => {
+      const date = new Date(premier);
+      date.setDate(premier.getDate() + i);
+      return { date, x: this.xDuJour(i) };
+    });
   });
 
   protected readonly ligne = computed(() =>
@@ -160,13 +194,13 @@ export class CourbeRang {
   });
 
   /**
-   * Une bande par jour joué (ou par semaine, par mois quand les jours sont trop nombreux) : la bande va de la moitié
-   * de l'écart avant son premier point à la moitié de l'écart après son dernier. Un nom qui chevaucherait le
+   * Une bande par jour (ou par semaine, par mois quand les jours sont trop nombreux) : la bande va de la moitié
+   * de l'écart avant son premier créneau à la moitié de l'écart après son dernier. Un nom qui chevaucherait le
    * précédent est raccourci, ou retiré.
    */
   protected readonly jours = computed<BandeJour[]>(() => {
-    const places = this.places();
-    const dates = places.map((p) => new Date(`${p.point.date}T12:00:00`));
+    const places = this.creneaux();
+    const dates = places.map((p) => p.date);
     const unite = UNITES.find((u) => this.nombreDeGroupes(dates, u) <= MAX_BANDES) ?? UNITES[UNITES.length - 1];
     const demiPas = places.length > 1 ? (places[1].x - places[0].x) / 2 : 0;
 
@@ -183,7 +217,7 @@ export class CourbeRang {
       const nom =
         unite.noms(dates[premier]).find((n) => {
           const demiLargeur = (n.length * LARGEUR_CARACTERE) / 2;
-          return milieu - demiLargeur >= finDernierNom + 6 && milieu + demiLargeur <= LARGEUR;
+          return milieu - demiLargeur >= finDernierNom + 4 && milieu + demiLargeur <= LARGEUR;
         }) ?? '';
       if (nom) {
         finDernierNom = milieu + (nom.length * LARGEUR_CARACTERE) / 2;
@@ -245,6 +279,10 @@ export class CourbeRang {
       this.survole.set(Math.min(actuel + 1, dernier));
       evenement.preventDefault();
     }
+  }
+
+  private xDuJour(jour: number): number {
+    return MARGE.gauche + (jour / Math.max(this.nombreDeJours(), 1)) * (LARGEUR - MARGE.gauche - MARGE.droite);
   }
 
   private nombreDeGroupes(dates: Date[], unite: Unite): number {

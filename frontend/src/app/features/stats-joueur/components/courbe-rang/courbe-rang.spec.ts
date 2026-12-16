@@ -51,6 +51,21 @@ describe('CourbeRang', () => {
     expect(noms).toEqual(['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.']);
   });
 
+  it('donne à chaque jour la même largeur en affichage par jour, joué ou non', async () => {
+    fixture.componentRef.setInput('points', [
+      point(45, 1445, null, true),
+      { ...point(63, 1463, 18, true), date: '2026-12-02' },
+      { ...point(47, 1447, -16, false), date: '2026-12-05' },
+    ]);
+    fixture.componentRef.setInput('parJour', true);
+    await fixture.whenStable();
+
+    const abscisses = element().querySelector('path.ligne')!.getAttribute('d')!.split(' ').map((p) => Number(p.slice(1).split(',')[0]));
+    const jour = (abscisses[2] - abscisses[0]) / 4;
+    expect(abscisses[1] - abscisses[0]).toBeCloseTo(jour, 0);
+    expect(element().querySelectorAll('rect.bande').length).toBe(3);
+  });
+
   it('passe par chaque relevé, avec un seul rond sur le dernier', () => {
     expect(hauteurs().length).toBe(3);
     expect(element().querySelectorAll('circle.point').length).toBe(1);
