@@ -1,0 +1,47 @@
+<section class="carte" aria-label="Mes champions">
+  <div class="entete-carte">
+    <h2>Mes champions</h2>
+    <app-filtres nom="Type de partie" [options]="types" [valeur]="type()" (choisir)="choisir($event)" />
+  </div>
+
+  @if (stats(); as s) {
+    @if (s.champions.length > 0) {
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Champion</th>
+            <th scope="col">Parties</th>
+            <th scope="col" class="victoires-defaites">V / D</th>
+            <th scope="col">% victoires</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ligne of affiches(); track ligne.champion.id) {
+            <tr>
+              <th scope="row">
+                <span class="champion">
+                  <app-portrait [nom]="ligne.champion.name" [source]="ligne.champion.imageUrl" [taille]="32" />
+                  {{ ligne.champion.name }}
+                </span>
+              </th>
+              <td class="num">{{ ligne.games }}</td>
+              <td class="num victoires-defaites">
+                <span class="victoires">{{ ligne.wins }}</span> / <span class="defaites">{{ ligne.losses }}</span>
+              </td>
+              <td class="num pourcentage">{{ pourcentage(ligne.winRate) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (reste()) {
+        <button type="button" class="bouton-secondaire" (click)="voirPlus()">Voir plus</button>
+      }
+    } @else {
+      <p class="texte-aide">Aucune partie sur cette période</p>
+    }
+  } @else if (erreur()) {
+    <p class="message-erreur" role="alert">{{ erreur() }}</p>
+  } @else {
+    <p class="texte-aide">Chargement des champions…</p>
+  }
+</section>

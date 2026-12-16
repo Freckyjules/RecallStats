@@ -1,0 +1,69 @@
+// Charte : tableau sur la carte, nom en gras, V en victoire et D en défaite, pourcentage aligné à droite.
+:host {
+  display: block;
+  margin-top: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 0 8px 8px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: right;
+  color: var(--color-text-muted);
+
+  &:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+}
+
+tbody th,
+td {
+  height: 48px;
+  padding: 0 8px;
+  border-top: 1px solid var(--color-surface-2);
+}
+
+tbody th {
+  padding-left: 0;
+  text-align: left;
+  font-weight: 600;
+}
+
+td {
+  text-align: right;
+}
+
+.champion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.victoires {
+  color: var(--color-win);
+}
+
+.defaites {
+  color: var(--color-loss);
+}
+
+.pourcentage {
+  padding-right: 0;
+  font-weight: 700;
+}
+
+button {
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .victoires-defaites {
+    display: none;
+  }
+}
