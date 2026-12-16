@@ -276,13 +276,18 @@ Fonctionnalité: Statistiques du joueur
       Alors la courbe affiche des points le 01/12/2026 et le 03/12/2026
       Et la courbe n'affiche pas de point le 02/12/2026
 
-  Règle: L'historique commence au premier enregistrement par l'application, et c'est indiqué
+  Règle: Sous la courbe, chaque jour joué a sa bande, à son nom
 
     @US-1.4
-    Scénario: Indiquer la date de début de l'historique
-      Étant donné que l'application enregistre le rang de "Zephyr#EUW" depuis le 11/12/2026
+    Scénario: Regrouper sous une bande les parties d'un même jour
+      Étant donné que l'historique de "Zephyr#EUW" en "Solo/Duo" contient les parties suivantes :
+        | date       | résultat | champion | rang  | lp |
+        | 01/12/2026 | Victoire | Ahri     | Or II | 45 |
+        | 01/12/2026 | Victoire | Ahri     | Or II | 63 |
+        | 03/12/2026 | Défaite  | Viktor   | Or II | 47 |
       Quand j'ouvre l'évolution de mon rang
-      Alors le texte "Historique enregistré depuis le 11/12/2026" est affiché
+      Alors la courbe affiche 3 points
+      Et sous la courbe, les jours sont "mar 1" et "jeu 3"
 
   Règle: Le rang de chaque joueur suivi est relevé toutes les 5 minutes, même application fermée
 
