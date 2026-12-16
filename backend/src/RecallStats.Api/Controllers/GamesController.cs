@@ -27,7 +27,7 @@ public class GamesController : ControllerBase
     /// <returns><c>200</c> avec les parties, <c>400</c> si la demande est invalide, <c>404</c> si aucun compte n'est suivi.</returns>
     [HttpGet]
     [EndpointSummary("Liste des parties")]
-    [EndpointDescription("Les parties enregistrées sans leur détail sont complétées chez Riot, 10 au plus par demande ; si Riot ne répond pas, elles sont renvoyées sans.")]
+    [EndpointDescription("Toutes, ou celles d'un matchup avec `championId`, `opponentId` et `role` (toutes files confondues). Les parties enregistrées sans leur détail, ou sans les chiffres de l'adversaire, sont complétées chez Riot, 10 au plus par demande ; si Riot ne répond pas, elles sont renvoyées sans.")]
     [ProducesResponseType<GameListDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
