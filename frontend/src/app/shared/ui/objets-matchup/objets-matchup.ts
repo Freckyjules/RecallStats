@@ -27,6 +27,8 @@ export interface ChoixAffiche extends Frequence {
 /** Objets les plus joués sur un matchup. */
 export interface ObjetsAffiches {
   games: number;
+  /** Objets de départ ; absents d'une API plus ancienne. */
+  starters?: ChoixAffiche[];
   builds: (Frequence & { items: ObjetAffiche[] })[];
   fourth: ChoixAffiche[];
   fifth: ChoixAffiche[];
@@ -86,8 +88,8 @@ export class ObjetsMatchup {
 
   /** Explique les cartes mises en avant, ou prévient quand aucune ne repose sur assez de parties. */
   protected readonly legende = computed(() => {
-    const { builds, fourth, fifth, boots } = this.affiches();
-    const tous = [...builds, ...fourth, ...fifth, ...boots];
+    const { starters, builds, fourth, fifth, boots } = this.affiches();
+    const tous = [...(starters ?? []), ...builds, ...fourth, ...fifth, ...boots];
     if (tous.length === 0) {
       return '';
     }
@@ -95,6 +97,8 @@ export class ObjetsMatchup {
       ? 'En violet : au moins 10 parties, des chiffres fiables'
       : 'Moins de 10 parties pour chaque objet : chiffres à prendre avec prudence';
   });
+
+  protected readonly departs = computed(() => this.affiches().starters ?? []);
 
   protected readonly places = computed(() =>
     [

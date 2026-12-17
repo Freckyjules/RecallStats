@@ -67,6 +67,8 @@ export interface ItemPick extends ItemStats {
 export interface MatchupItems {
   /** Parties du matchup dont les objets sont connus. */
   games: number;
+  /** Premier achat de la partie, hors potions et balises ; absent si l'API est plus ancienne que l'application. */
+  starters?: ItemPick[];
   builds: ItemBuild[];
   fourth: ItemPick[];
   fifth: ItemPick[];

@@ -31,6 +31,21 @@ describe('ObjetsMatchup', () => {
     expect([...element.querySelectorAll('section')].map((e) => e.getAttribute('aria-label'))).toEqual(['Chaussures']);
   });
 
+  it("montre l'objet de départ en premier, avec sa part et ses victoires", async () => {
+    const element = await afficher({
+      ...VIDE,
+      games: 10,
+      starters: [
+        { item: objet(1056, 'Anneau de Doran'), pickRate: 60, winRate: 66.7, games: 6, isReliable: false },
+        { item: objet(3802, 'Chapitre perdu'), pickRate: 40, winRate: 25, games: 4, isReliable: false },
+      ],
+    });
+
+    const depart = element.querySelector('[aria-label="Objet de départ"]')!;
+    expect(element.querySelector('h3')?.textContent).toBe('Objet de départ');
+    expect([...depart.querySelectorAll('.nom')].map((n) => n.textContent)).toEqual(['Anneau de Doran', 'Chapitre perdu']);
+  });
+
   it('met en avant les objets qui reposent sur assez de parties, et dit pourquoi', async () => {
     const choix = (id: number, games: number, isReliable: boolean) => ({ item: objet(id, `Objet ${id}`), pickRate: 50, winRate: 50, games, isReliable });
     const element = await afficher({ ...VIDE, games: 12, boots: [choix(1, 11, true), choix(2, 1, false)] });

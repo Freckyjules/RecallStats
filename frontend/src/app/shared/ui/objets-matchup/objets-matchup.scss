@@ -122,3 +122,10 @@ li {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 0 16px;
 }
+
+// L'objet de départ : ses trois choix côte à côte, comme une rangée de places.
+.depart ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
