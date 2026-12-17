@@ -35,7 +35,7 @@ public class MatchupNoteServiceTests
             GameEndAt = new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero)
         });
         FakeTimeProvider time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 12, 20, 0, 0, TimeSpan.Zero));
-        _service = new MatchupNoteService(_accounts, _notes, _matches, new FakeChampionCatalog(), new LiveGameTracker(), time);
+        _service = new MatchupNoteService(_accounts, _notes, _matches, new FakeGameDebriefRepository(), new FakeChampionCatalog(), new LiveGameTracker(), time);
     }
 
     /// <summary>La note est datée de la partie, porte son résultat et son matchup.</summary>

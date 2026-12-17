@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Json;
 using RecallStats.AcceptanceTests.Support;
 using RecallStats.Application.Dtos;
 using RecallStats.Domain.Entities;
@@ -117,6 +118,20 @@ public class MatchupSummarySteps
     {
         MatchupDto matchup = _context.LastLive.Matchup ?? throw new InvalidOperationException("Aucun matchup pendant la partie.");
         Assert.Equal(new[] { games, rate, record }, Record(matchup));
+    }
+
+    /// <summary>Vérifie les notes de la page du matchup : entête avec le score, texte et plaisir de jeu.</summary>
+    /// <param name="table">Colonnes entête, note et plaisir de jeu.</param>
+    [Then("les notes du matchup sont, dans cet ordre :")]
+    public async Task ThenMatchupNotesAreAsync(Table table)
+    {
+        MatchupDto matchup = Page();
+        string url = $"/api/matchup-notes?championId={matchup.Champion.Id}&opponentId={matchup.Opponent.Id}&role={matchup.Role}";
+        List<MatchupNoteDto> notes = await _context.Client.GetFromJsonAsync<List<MatchupNoteDto>>(url, ScenarioContextApi.JsonOptions) ?? new List<MatchupNoteDto>();
+
+        Assert.Equal(table.Rows.Select(r => r["entête"]), notes.Select(n => n.Score is null ? n.Heading : $"{n.Heading} · {n.Score}"));
+        Assert.Equal(table.Rows.Select(r => r["note"]), notes.Select(n => n.Text));
+        Assert.Equal(table.Rows.Select(r => r["plaisir de jeu"]), notes.Select(n => n.Enjoyment is int e ? $"Plaisir de jeu {e} / 5" : string.Empty));
     }
 
     private MatchupDto Page() => _context.MatchupPage ?? throw new InvalidOperationException("La page du matchup n'est pas ouverte.");
