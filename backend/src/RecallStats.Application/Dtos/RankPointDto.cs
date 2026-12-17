@@ -11,6 +11,7 @@ public class RankPointDto
     private int? _leaguePointsChange;
     private bool? _win;
     private string? _championName;
+    private bool _played;
 
     /// <summary>Moment du relevé.</summary>
     public DateTimeOffset RecordedAt
@@ -68,6 +69,13 @@ public class RankPointDto
         set { _championName = value; }
     }
 
+    /// <summary>Indique si le joueur a joué ce jour-là ; un jour sans partie, en affichage par jour, reprend le rang de la veille.</summary>
+    public bool Played
+    {
+        get { return _played; }
+        set { _played = value; }
+    }
+
     /// <summary>Initialise un point vide.</summary>
     public RankPointDto()
     {
@@ -79,5 +87,6 @@ public class RankPointDto
         _leaguePointsChange = null;
         _win = null;
         _championName = null;
+        _played = true;
     }
 }
