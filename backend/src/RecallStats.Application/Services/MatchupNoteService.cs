@@ -19,6 +19,7 @@ public class MatchupNoteService : IMatchupNoteService
     private readonly IRequestedPlayer _requestedPlayer;
     private readonly IMatchupNoteRepository _notes;
     private readonly IPlayedMatchRepository _matches;
+    private readonly IGameDebriefRepository _debriefs;
     private readonly IChampionCatalog _champions;
     private readonly LiveGameTracker _tracker;
     private readonly TimeProvider _timeProvider;
@@ -27,6 +28,7 @@ public class MatchupNoteService : IMatchupNoteService
     /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="notes">Les notes.</param>
     /// <param name="matches">Les parties déjà lues.</param>
+    /// <param name="debriefs">Les débriefs, pour le plaisir de jeu d'une note de partie.</param>
     /// <param name="champions">La liste des champions.</param>
     /// <param name="tracker">La mémoire de la partie terminée, dont la proposition disparaît une fois la note écrite.</param>
     /// <param name="timeProvider">L'horloge et le fuseau du joueur.</param>
@@ -34,6 +36,7 @@ public class MatchupNoteService : IMatchupNoteService
         IRequestedPlayer requestedPlayer,
         IMatchupNoteRepository notes,
         IPlayedMatchRepository matches,
+        IGameDebriefRepository debriefs,
         IChampionCatalog champions,
         LiveGameTracker tracker,
         TimeProvider timeProvider)
@@ -41,6 +44,7 @@ public class MatchupNoteService : IMatchupNoteService
         _requestedPlayer = requestedPlayer;
         _notes = notes;
         _matches = matches;
+        _debriefs = debriefs;
         _champions = champions;
         _tracker = tracker;
         _timeProvider = timeProvider;
@@ -56,7 +60,23 @@ public class MatchupNoteService : IMatchupNoteService
         }
 
         IReadOnlyList<MatchupNote> notes = await _notes.GetMatchupAsync(account.Puuid, query.ChampionId, query.OpponentId, query.Role, ct);
-        return notes.Select(n => NoteTexts.ToDto(n, _timeProvider)).ToList();
+        List<MatchupNoteDto> shown = new List<MatchupNoteDto>();
+        foreach (MatchupNote note in notes)
+        {
+            MatchupNoteDto dto = NoteTexts.ToDto(note, _timeProvider);
+
+            // Une note écrite sur une partie reprend son score et le plaisir de jeu de son débrief.
+            if (note.MatchId is string matchId)
+            {
+                MatchDetails? details = (await _matches.FindAsync(account.Puuid, matchId, ct))?.Details;
+                dto.Score = details is null ? null : $"{details.Kills} / {details.Deaths} / {details.Assists}";
+                dto.Enjoyment = (await _debriefs.FindAsync(account.Puuid, matchId, ct))?.Ratings.Enjoyment;
+            }
+
+            shown.Add(dto);
+        }
+
+        return shown;
     }
 
     /// <inheritdoc />
