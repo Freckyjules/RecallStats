@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
+import { FicheMatchup } from '../../../../core/matchup/fiche-matchup/fiche-matchup';
 import { ObjetsMeilleursJoueurs } from '../../../../core/objets/objets-meilleurs-joueurs';
-import { PartiesDuMatchup } from '../../../../core/parties/parties-du-matchup/parties-du-matchup';
 import { LaneRole, LiveMatchup } from '../../../../core/partie/live-game';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
-import { Matchup } from '../../../../shared/ui/matchup/matchup';
-import { ObjetsMatchup } from '../../../../shared/ui/objets-matchup/objets-matchup';
 import { EditeurNote } from '../../components/editeur-note/editeur-note';
 import { ListeNotes } from '../../components/liste-notes/liste-notes';
 import { MatchupNote, MatchupRef } from '../../models/note';
@@ -16,7 +14,7 @@ import { NotesApi } from '../../services/notes';
 /** Page d'un matchup hors partie : historique, objets les plus joués, toutes les notes, et ajout de notes libres. */
 @Component({
   selector: 'app-matchup-page',
-  imports: [EditeurNote, ListeNotes, Matchup, ObjetsMatchup, PartiesDuMatchup],
+  imports: [EditeurNote, FicheMatchup, ListeNotes],
   templateUrl: './matchup-page.html',
   styleUrl: './matchup-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

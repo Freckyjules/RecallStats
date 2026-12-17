@@ -57,8 +57,8 @@ describe('PartiePage', () => {
     const matchup = { champion: ahri, opponent: zed, role: 'Mid' as const, roleLabel: 'Mid', games: 5, wins: 3, winRate: 60 };
     const partie: LiveGame = { ...ATTENTE, status: 'InGame', champion: ahri, matchup, enemies: [zed, garen] };
     await afficher(partie);
-    expect(element().textContent).toContain('Ahri vs Zed');
-    expect(element().textContent).toContain('Mon historique : 5 parties, 60,0 %');
+    expect(element().querySelector('h1')?.textContent).toBe('Ahri contre Zed');
+    expect(element().textContent).toContain('5 parties');
 
     const bouton = (texte: string) => [...element().querySelectorAll('button')].find((b) => b.textContent?.includes(texte))!;
     bouton("Changer d'adversaire").click();
@@ -69,8 +69,8 @@ describe('PartiePage', () => {
     envoi.flush({ ...partie, matchup: { ...matchup, opponent: garen, games: 0 } });
     await fixture.whenStable();
 
-    expect(element().textContent).toContain('Ahri vs Garen');
-    expect(element().textContent).toContain('Premier matchup contre Garen');
+    expect(element().querySelector('h1')?.textContent).toBe('Ahri contre Garen');
+    expect(element().textContent).toContain('0 partie');
   });
 
   it('cherche les objets des meilleurs joueurs sur le matchup de la partie, une seule fois par matchup', async () => {

@@ -307,3 +307,34 @@ Fonctionnalité: Notes de matchup
       Et que le compte suivi devient "Nova#EUW" sur le serveur "EUW"
       Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page de préparation
       Alors la note "Jouer safe avant son niveau 6" n'est pas affichée
+
+  Règle: La page d'un matchup fait le bilan de mes parties contre ce champion
+
+    @US-3.6 @smoke
+    Scénario: Faire le bilan de mes parties sur le matchup
+      Étant donné que "Zephyr#EUW" a joué les parties suivantes sur le matchup "Ahri vs Zed" en "Mid" :
+        | date       | résultat | score      | CS  | CS adversaire |
+        | 01/12/2026 | Victoire | 8 / 2 / 6  | 210 | 200           |
+        | 02/12/2026 | Défaite  | 3 / 6 / 4  | 180 | 195           |
+        | 03/12/2026 | Victoire | 7 / 2 / 11 | 220 | 200           |
+      Quand j'ouvre la page du matchup "Ahri vs Zed" en "Mid"
+      Alors le bilan affiche "3 parties", "67 %", "2 V · 1 D", "6,0 / 3,3 / 7,0" et "+5"
+
+    @US-3.6
+    Plan du scénario: Colorer le taux de victoires
+      Étant donné que "Zephyr#EUW" a gagné <victoires> parties sur <parties> sur le matchup "Ahri vs Zed" en "Mid"
+      Quand j'ouvre la page du matchup "Ahri vs Zed" en "Mid"
+      Alors le taux de victoires "<taux>" est en <couleur>
+
+      Exemples:
+        | victoires | parties | taux | couleur |
+        | 2         | 4       | 50 % | orange  |
+        | 3         | 5       | 60 % | vert    |
+        | 2         | 5       | 40 % | rouge   |
+
+    @US-3.6
+    Scénario: Retrouver le même bilan pendant la partie
+      Étant donné que "Zephyr#EUW" a gagné 2 parties sur 3 sur le matchup "Ahri vs Zed" en "Mid"
+      Quand "Zephyr#EUW" lance une partie "Solo/Duo" avec "Ahri" en "Mid"
+      Et que l'équipe ennemie joue "Zed" en "Mid"
+      Alors l'écran "Partie en cours" affiche le bilan "3 parties", "67 %" et "2 V · 1 D"

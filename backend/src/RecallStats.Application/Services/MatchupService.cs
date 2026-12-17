@@ -62,6 +62,8 @@ public class MatchupService : IMatchupService
         IReadOnlyList<PlayedMatch> matches = await _matches.GetMatchupAsync(puuid, championId, opponentId, role, ct);
         List<PlayedMatch> counted = matches.Where(m => !m.IsRemake).ToList();
         int wins = counted.Count(m => m.Win);
+        List<MatchDetails> details = counted.Select(m => m.Details).OfType<MatchDetails>().ToList();
+        List<int> gaps = details.Where(d => d.Opponent is not null).Select(d => d.CreepScore - d.Opponent!.CreepScore).ToList();
         return new MatchupDto
         {
             Champion = await _champions.GetAsync(championId, ct),
@@ -71,6 +73,10 @@ public class MatchupService : IMatchupService
             Games = counted.Count,
             Wins = wins,
             WinRate = PlayedMatches.WinRate(wins, counted.Count),
+            AverageKills = details.Count == 0 ? null : details.Average(d => d.Kills),
+            AverageDeaths = details.Count == 0 ? null : details.Average(d => d.Deaths),
+            AverageAssists = details.Count == 0 ? null : details.Average(d => d.Assists),
+            AverageCreepScoreGap = gaps.Count == 0 ? null : gaps.Average(),
             Items = MatchupItems.Describe(counted, await _items.GetAllAsync(ct))
         };
     }
