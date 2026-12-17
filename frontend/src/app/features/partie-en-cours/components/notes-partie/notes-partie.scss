@@ -1,13 +1,18 @@
 :host {
+  display: block;
+}
+
+// Mêmes notes que la page du matchup, sans saisie.
+section {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 560px;
-  margin: 28px auto 0;
 }
 
-h2 {
-  margin-bottom: 4px;
+.entete-notes {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
 }
 
 .vide {
@@ -17,5 +22,5 @@ h2 {
 
 .bouton-secondaire {
   align-self: center;
-  margin-top: 8px;
+  margin-top: 4px;
 }

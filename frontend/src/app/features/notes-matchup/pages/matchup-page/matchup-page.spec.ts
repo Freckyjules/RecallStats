@@ -52,6 +52,25 @@ describe('MatchupPage', () => {
     expect(element().querySelector('textarea')!.value).toBe('');
   });
 
+  it('montre 5 notes, avec le score et le plaisir de jeu, puis 5 de plus', async () => {
+    http.expectOne((r) => r.url === '/api/matchups').flush(MATCHUP);
+    const sept = [7, 6, 5, 4, 3, 2, 1].map((i) => ({ ...NOTE, id: i, text: `note ${i}`, score: '7 / 3 / 9', enjoyment: 4 }));
+    notes().flush(sept);
+    await fixture.whenStable();
+    http.match((r) => r.url === '/api/games');
+
+    const carte = element().querySelector('[aria-label="Notes et débriefs"]')!;
+    expect(carte.textContent).toContain('7 notes');
+    expect(carte.querySelectorAll('app-note').length).toBe(5);
+    expect(carte.querySelector('app-note header')?.textContent).toContain('7 / 3 / 9');
+    expect(carte.querySelector('.plaisir')?.textContent).toContain('4 / 5');
+
+    [...carte.querySelectorAll('button')].find((b) => b.textContent?.includes('Voir 5 de plus'))!.click();
+    await fixture.whenStable();
+
+    expect(carte.querySelectorAll('app-note').length).toBe(7);
+  });
+
   it('signale un matchup introuvable', async () => {
     http.expectOne((r) => r.url === '/api/matchups').flush({ code: 'Matchup.UnknownChampion' }, { status: 400, statusText: 'Bad Request' });
     notes().flush([]);

@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { DebriefHistory } from '../../models/debrief';
+/** Historique des débriefs d'un matchup, tel qu'affiché. */
+export interface HistoriqueAffiche {
+  count: number;
+  wins: number;
+  losses: number;
+  /** Moyenne de chaque critère ; `null` s'il n'a jamais été noté. */
+  averages: { key: string; label: string; average: number | null }[];
+}
 
 const MOYENNE = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -11,9 +18,7 @@ const MOYENNE = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maxim
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistoriqueMatchup {
-  readonly historique = input.required<DebriefHistory>();
-  /** « Mordekaiser contre Teemo ». */
-  readonly matchup = input.required<string>();
+  readonly historique = input.required<HistoriqueAffiche>();
 
   protected readonly resume = computed(() => {
     const { count, wins, losses } = this.historique();

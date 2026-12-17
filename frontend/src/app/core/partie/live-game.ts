@@ -8,6 +8,14 @@ export interface Champion {
 /** Rôle joué. */
 export type LaneRole = 'Top' | 'Jungle' | 'Mid' | 'Adc' | 'Support';
 
+/** Historique des débriefs d'un matchup : nombre, résultats et moyenne de chaque critère. */
+export interface MatchupHistory {
+  count: number;
+  wins: number;
+  losses: number;
+  averages: { key: string; label: string; average: number | null }[];
+}
+
 /** Matchup dans un rôle, avec l'historique du compte suivi. */
 export interface LiveMatchup {
   champion: Champion;
@@ -23,6 +31,8 @@ export interface LiveMatchup {
   averageAssists?: number | null;
   /** Écart moyen de CS avec l'adversaire en fin de partie ; `null` sans ses chiffres. */
   averageCreepScoreGap?: number | null;
+  /** Historique des débriefs du matchup ; absent si l'API est plus ancienne que l'application. */
+  history?: MatchupHistory;
   /** Absent si l'API est plus ancienne que l'application. */
   items?: MatchupItems;
 }

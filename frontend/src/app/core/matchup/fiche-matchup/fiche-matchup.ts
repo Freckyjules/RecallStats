@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { BandeauMatchup } from '../../../shared/ui/bandeau-matchup/bandeau-matchup';
+import { HistoriqueMatchup } from '../../../shared/ui/historique-matchup/historique-matchup';
 import { ObjetsMatchup } from '../../../shared/ui/objets-matchup/objets-matchup';
 import { ObjetsMeilleursJoueurs } from '../../objets/objets-meilleurs-joueurs';
 import { MatchupDesParties } from '../../parties/partie-matchup';
@@ -13,7 +14,7 @@ import { SynchroParties } from '../../synchro/synchro-parties';
  */
 @Component({
   selector: 'app-fiche-matchup',
-  imports: [BandeauMatchup, ObjetsMatchup, PartiesDuMatchup],
+  imports: [BandeauMatchup, HistoriqueMatchup, ObjetsMatchup, PartiesDuMatchup],
   templateUrl: './fiche-matchup.html',
   styleUrl: './fiche-matchup.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
