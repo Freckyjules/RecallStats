@@ -27,9 +27,9 @@ const DEBRIEF: Debrief = {
   isSaved: false,
   savedRatings: null,
   criteria: [
-    { key: 'earlyLane', group: 'Phase de lane', label: 'Début de lane', hint: 'Niveaux 1 à 3' },
-    { key: 'allIn', group: 'Combat', label: 'Engagements', hint: null },
-    { key: 'enjoyment', group: 'Ressenti', label: 'Plaisir de jeu', hint: null },
+    { key: 'earlyLane', group: 'Phase de lane', label: 'Début de lane', hint: 'Niveaux 1 à 3', suggestion: null, reason: null },
+    { key: 'allIn', group: 'Combat', label: 'Engagements', hint: null, suggestion: null, reason: null },
+    { key: 'enjoyment', group: 'Ressenti', label: 'Plaisir de jeu', hint: null, suggestion: null, reason: null },
   ],
   previous: [],
 };
@@ -117,6 +117,33 @@ describe('DebriefPage', () => {
     const envoi = http.expectOne('/api/debriefs');
     expect(envoi.request.body.ratings).toEqual({ ...notesVides(), earlyLane: 0, allIn: 4 });
     envoi.flush(null);
+  });
+
+  it('part des notes proposées, en barres claires avec leur raison, et les garde à l\'enregistrement', async () => {
+    const criteria = DEBRIEF.criteria.map((c) => (c.key === 'allIn' ? { ...c, suggestion: 4, reason: '2 kills et 1 mort en un contre un' } : c));
+    await ouvrir({ ...DEBRIEF, criteria });
+
+    const engagements = element().querySelectorAll('.critere')[1];
+    expect(engagements.querySelector('.valeur')?.textContent?.replace('×', '').trim()).toBe('4 / 5');
+    expect(engagements.querySelector('.barres')?.classList).toContain('suggeree');
+    expect(engagements.querySelector('.raison')?.textContent).toBe('2 kills et 1 mort en un contre un');
+
+    bouton('Enregistrer le débrief').click();
+    const envoi = http.expectOne('/api/debriefs');
+    expect(envoi.request.body.ratings.allIn).toBe(4);
+    envoi.flush(null);
+  });
+
+  it('remplace une note proposée au clic : la barre devient pleine', async () => {
+    const criteria = DEBRIEF.criteria.map((c) => (c.key === 'allIn' ? { ...c, suggestion: 4, reason: 'raison' } : c));
+    await ouvrir({ ...DEBRIEF, criteria });
+
+    element().querySelector<HTMLButtonElement>('[aria-label="Engagements : 2 sur 5"]')!.click();
+    await fixture.whenStable();
+
+    const engagements = element().querySelectorAll('.critere')[1];
+    expect(engagements.querySelector('.barres')?.classList).not.toContain('suggeree');
+    expect(engagements.querySelector('.valeur')?.textContent?.replace('×', '').trim()).toBe('2 / 5');
   });
 
   it('ignore le débrief et revient aux statistiques', async () => {

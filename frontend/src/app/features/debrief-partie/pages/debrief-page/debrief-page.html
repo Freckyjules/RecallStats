@@ -10,7 +10,7 @@
         <p class="libelle-section">Évaluation · facultative</p>
         <h2>Notez chaque phase de 0 à 5</h2>
         <p class="texte-aide">Un critère vide reste « Non noté » et ne compte pas dans les moyennes. « 0 » est une vraie note. Le × efface.</p>
-        <app-evaluation [criteres]="d.criteria" [notes]="notes()" (changer)="noter($event)" />
+        <app-evaluation [criteres]="d.criteria" [notes]="notes()" [touches]="touches()" (changer)="noter($event)" />
 
         <p class="libelle-section point-cle">Point clé à retenir · facultatif</p>
         <textarea

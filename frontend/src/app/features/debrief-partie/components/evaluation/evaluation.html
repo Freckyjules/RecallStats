@@ -12,9 +12,10 @@
         [libelle]="critere.label"
         [valeur]="notes()[critere.key]"
         [ressenti]="critere.key === 'enjoyment'"
+        [suggeree]="suggeree(critere)"
         (changer)="changer.emit({ cle: critere.key, valeur: $event })"
       />
-      <span class="raison"></span>
+      <span class="raison" [title]="critere.reason ?? ''">{{ critere.reason }}</span>
     </div>
   }
 }
