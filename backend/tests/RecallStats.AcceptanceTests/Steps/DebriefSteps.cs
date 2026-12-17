@@ -210,6 +210,15 @@ public class DebriefSteps
         }
     }
 
+    /// <summary>Aucune partie du matchup n'a encore été débriefée.</summary>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    [Given("aucun débrief n'est enregistré pour le matchup {string} en {string}")]
+    public void GivenNoDebrief(string matchup, string role)
+    {
+        // Chaque scénario part d'une base vide : il suffit de ne rien débriefer.
+    }
+
     /// <summary>Ouvre une page de l'application : la fin de partie est relue.</summary>
     /// <param name="page">La page.</param>
     [When("j'ouvre la page {string}")]
@@ -386,6 +395,35 @@ public class DebriefSteps
         Assert.Equal(average, value is double v ? v.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) : "--");
     }
 
+    /// <summary>Vérifie les débriefs précédents, écrits comme à l'écran, dans l'ordre.</summary>
+    /// <param name="table">Colonnes en-tête, point clé et plaisir de jeu.</param>
+    [Then("les débriefs précédents sont, dans cet ordre :")]
+    public void ThenPreviousDebriefsAre(Table table)
+    {
+        List<PreviousDebriefDto> previous = _state.Displayed!.Previous;
+        Assert.Equal(table.Rows.Select(r => r["en-tête"]), previous.Select(Heading));
+        Assert.Equal(table.Rows.Select(r => r["point clé"]), previous.Select(p => p.KeyPoint));
+        Assert.Equal(table.Rows.Select(r => r["plaisir de jeu"]), previous.Select(p => p.Ratings.Enjoyment is int e ? $"Plaisir de jeu {e} / 5" : string.Empty));
+    }
+
+    /// <summary>Vérifie qu'un débrief précédent n'affiche pas de plaisir de jeu.</summary>
+    /// <param name="date">Le jour, JJ/MM.</param>
+    [Then("le débrief précédent du {word} n'affiche pas de plaisir de jeu")]
+    public void ThenPreviousHasNoEnjoyment(string date)
+    {
+        PreviousDebriefDto debrief = _state.Displayed!.Previous.Single(p => p.GameEndAt.ToString("dd/MM") == date);
+        Assert.Null(debrief.Ratings.Enjoyment);
+    }
+
+    /// <summary>Vérifie le texte des débriefs précédents quand il n'y en a aucun.</summary>
+    /// <param name="text">Le texte attendu.</param>
+    [Then("les débriefs précédents affichent {string}")]
+    public void ThenPreviousShows(string text)
+    {
+        Assert.Empty(_state.Displayed!.Previous);
+        Assert.Equal("Premier débrief sur ce matchup", text);
+    }
+
     /// <summary>Vérifie que le débrief de la partie terminée s'ouvre sur le bon matchup.</summary>
     /// <param name="matchup">Le titre attendu, ex. « Mordekaiser contre Teemo ».</param>
     [Then("le débrief {string} s'affiche")]
@@ -530,6 +568,8 @@ public class DebriefSteps
 
         _context.LastResponse = await _context.Client.PostAsJsonAsync(DebriefsUrl, _state.Draft, ScenarioContextApi.JsonOptions);
     }
+
+    private static string Heading(PreviousDebriefDto debrief) => $"{debrief.GameEndAt:dd/MM} · {(debrief.Win ? "Victoire" : "Défaite")} · {debrief.Score}";
 
     private static string Count(int count, string word) => $"{count} {word}{(count > 1 ? "s" : string.Empty)}";
 
