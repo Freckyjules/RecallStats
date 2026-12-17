@@ -16,7 +16,7 @@ public class MatchupServiceTests
     public MatchupServiceTests()
     {
         _matches = new FakePlayedMatchRepository();
-        _service = new MatchupService(new FakeRequestedPlayer(), _matches, new FakeChampionCatalog(), new FakeItemCatalog());
+        _service = new MatchupService(new FakeRequestedPlayer(), _matches, new FakeGameDebriefRepository(), new FakeChampionCatalog(), new FakeItemCatalog());
     }
 
     /// <summary>Le score et l'écart de CS sont des moyennes sur les seules parties qui ont leur détail.</summary>

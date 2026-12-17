@@ -5,8 +5,22 @@
   </section>
 } @else if (matchup(); as m) {
   <app-fiche-matchup [matchup]="m">
-    <section class="carte" aria-label="Mes notes">
-      <div class="entete-carte"><h2>Mes notes</h2></div>
+    <section class="carte" aria-label="Notes et débriefs">
+      <div class="entete-notes">
+        <p class="libelle-section">Notes et débriefs</p>
+        @if (notes().length > 0) {
+          <span class="texte-aide num">{{ notes().length }} note{{ notes().length > 1 ? 's' : '' }}</span>
+        }
+      </div>
+      @if (notes().length > 0) {
+        <app-liste-notes class="notes" [notes]="notesAffichees()" (change)="chargerNotes()" />
+        @if (notes().length > notesAffichees().length) {
+          <button type="button" class="bouton-secondaire plus" (click)="voirPlus()">Voir 5 de plus</button>
+        }
+      } @else {
+        <p class="vide">Aucune note sur ce matchup</p>
+      }
+      <p class="libelle-section ajout">Ajouter une note libre</p>
       <app-editeur-note
         libelleAnnuler="Effacer"
         [enCours]="enCours()"
@@ -14,11 +28,6 @@
         (valider)="ajouter($event)"
         (annuler)="editeur()?.vider()"
       />
-      @if (notes().length > 0) {
-        <app-liste-notes class="notes" [notes]="notes()" (change)="chargerNotes()" />
-      } @else {
-        <p class="vide">Aucune note sur ce matchup</p>
-      }
     </section>
   </app-fiche-matchup>
 }

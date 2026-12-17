@@ -13,7 +13,7 @@ namespace RecallStats.Application.Services;
 /// <summary>Cas d'usage de la partie en cours : détection au lancement, changement de compte, fin de partie.</summary>
 public class LiveGameService : ILiveGameService
 {
-    private const int RecentNotesCount = 3;
+    private const int RecentNotesCount = 5;
 
     private readonly IRequestedPlayer _requestedPlayer;
     private readonly IChampionCatalog _champions;

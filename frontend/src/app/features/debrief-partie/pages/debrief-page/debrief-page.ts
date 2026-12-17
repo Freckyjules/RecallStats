@@ -4,7 +4,7 @@ import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { DebriefsPrecedents } from '../../components/debriefs-precedents/debriefs-precedents';
 import { ChangementNote, Evaluation } from '../../components/evaluation/evaluation';
-import { HistoriqueMatchup } from '../../components/historique-matchup/historique-matchup';
+import { HistoriqueMatchup } from '../../../../shared/ui/historique-matchup/historique-matchup';
 import { ResumePartie } from '../../components/resume-partie/resume-partie';
 import { CleCritere, Debrief, DebriefRatings, notesProposees, notesVides } from '../../models/debrief';
 import { Debriefs } from '../../services/debriefs';

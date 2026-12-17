@@ -13,6 +13,9 @@
     }
   </section>
   <div class="droite">
+    @if (matchup().history; as historique) {
+      <app-historique-matchup [historique]="historique" />
+    }
     <ng-content />
   </div>
 </div>

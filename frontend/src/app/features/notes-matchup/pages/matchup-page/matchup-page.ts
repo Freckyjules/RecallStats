@@ -11,6 +11,9 @@ import { MatchupsApi } from '../../services/matchups';
 import { messageNote } from '../../services/messages-notes';
 import { NotesApi } from '../../services/notes';
 
+/** Notes montrées d'un coup. */
+const PAR_PAGE = 5;
+
 /** Page d'un matchup hors partie : historique, objets les plus joués, toutes les notes, et ajout de notes libres. */
 @Component({
   selector: 'app-matchup-page',
@@ -36,6 +39,9 @@ export class MatchupPage {
   protected readonly ref = computed<MatchupRef>(() => ({ championId: this.championId(), opponentId: this.opponentId(), role: this.role() }));
   protected readonly matchup = signal<LiveMatchup | null>(null);
   protected readonly notes = signal<MatchupNote[]>([]);
+  /** Nombre de notes montrées : 5, puis 5 de plus à chaque demande. */
+  protected readonly nombreAffiche = signal(PAR_PAGE);
+  protected readonly notesAffichees = computed(() => this.notes().slice(0, this.nombreAffiche()));
   protected readonly introuvable = signal(false);
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
@@ -51,6 +57,10 @@ export class MatchupPage {
       untracked(() => this.meilleurs.suivre(ref));
     });
     inject(DestroyRef).onDestroy(() => this.meilleurs.suivre(null));
+  }
+
+  protected voirPlus(): void {
+    this.nombreAffiche.update((n) => n + PAR_PAGE);
   }
 
   protected chargerNotes(): void {
@@ -74,6 +84,7 @@ export class MatchupPage {
   }
 
   private charger(): void {
+    this.nombreAffiche.set(PAR_PAGE);
     this.matchups.lire(this.ref()).subscribe({
       next: (matchup) => {
         this.matchup.set(matchup);

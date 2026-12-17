@@ -16,6 +16,7 @@ public class MatchupDto
     private double? _averageDeaths;
     private double? _averageAssists;
     private double? _averageCreepScoreGap;
+    private DebriefHistoryDto _history;
     private MatchupItemsDto _items;
 
     /// <summary>Champion du joueur.</summary>
@@ -102,6 +103,13 @@ public class MatchupDto
         set { _averageCreepScoreGap = value; }
     }
 
+    /// <summary>Historique des débriefs du matchup : nombre, résultats et moyenne de chaque critère.</summary>
+    public DebriefHistoryDto History
+    {
+        get { return _history; }
+        set { _history = value; }
+    }
+
     /// <summary>Initialise un matchup vide.</summary>
     public MatchupDto()
     {
@@ -116,6 +124,7 @@ public class MatchupDto
         _averageDeaths = null;
         _averageAssists = null;
         _averageCreepScoreGap = null;
+        _history = new DebriefHistoryDto();
         _items = new MatchupItemsDto();
     }
 }

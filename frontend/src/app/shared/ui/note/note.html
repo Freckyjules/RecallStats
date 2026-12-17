@@ -1,8 +1,24 @@
 <article>
   <header>
     <span class="point" [class.victoire]="note().win === true" [class.defaite]="note().win === false" aria-hidden="true"></span>
-    <span class="texte-aide num">{{ note().heading }}</span>
+    <span class="texte-aide num">
+      {{ note().heading }}
+      @if (note().score) {
+        · <span class="score">{{ note().score }}</span>
+      }
+    </span>
     <ng-content />
   </header>
   <p>{{ note().text }}</p>
+  @if (note().enjoyment != null) {
+    <p class="plaisir texte-aide">
+      Plaisir de jeu
+      <span class="mini" aria-hidden="true">
+        @for (segment of segments; track segment) {
+          <span [class.pleine]="segment <= note().enjoyment!"></span>
+        }
+      </span>
+      <span class="num">{{ note().enjoyment }} / 5</span>
+    </p>
+  }
 </article>

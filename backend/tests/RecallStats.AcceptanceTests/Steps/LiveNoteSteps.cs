@@ -60,7 +60,7 @@ public class LiveNoteSteps
     }
 
     /// <summary>Vérifie que d'autres notes restent accessibles.</summary>
-    [Then("le bouton \"Voir toutes les notes\" est proposé")]
+    [Then("le bouton \"Voir 5 de plus\" est proposé")]
     public void ThenAllNotesButtonIsOffered() => Assert.True(_context.LastLive.NotesCount > _context.LastLive.RecentNotes.Count);
 
     /// <summary>Vérifie que toutes les notes du matchup sont à l'écran.</summary>

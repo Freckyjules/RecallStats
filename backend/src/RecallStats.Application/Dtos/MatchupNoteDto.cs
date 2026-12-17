@@ -6,6 +6,8 @@ public class MatchupNoteDto
     private int _id;
     private string _heading;
     private bool? _win;
+    private string? _score;
+    private int? _enjoyment;
     private string _text;
 
     /// <summary>Identifiant, pour modifier ou supprimer la note.</summary>
@@ -36,12 +38,28 @@ public class MatchupNoteDto
         set { _text = value; }
     }
 
+    /// <summary>Score « tués / morts / assistances » de la partie notée ; <c>null</c> pour une note libre ou sans détail.</summary>
+    public string? Score
+    {
+        get { return _score; }
+        set { _score = value; }
+    }
+
+    /// <summary>Plaisir de jeu noté au débrief de la partie, de 0 à 5 ; <c>null</c> s'il n'est pas noté.</summary>
+    public int? Enjoyment
+    {
+        get { return _enjoyment; }
+        set { _enjoyment = value; }
+    }
+
     /// <summary>Initialise une note vide.</summary>
     public MatchupNoteDto()
     {
         _id = 0;
         _heading = string.Empty;
         _win = null;
+        _score = null;
+        _enjoyment = null;
         _text = string.Empty;
     }
 }
