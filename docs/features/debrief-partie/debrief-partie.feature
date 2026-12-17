@@ -207,17 +207,17 @@ Fonctionnalité: Débrief de partie
     @US-6.4
     Scénario: Ne pas compter les critères non notés dans la moyenne
       Étant donné que les débriefs suivants sont enregistrés pour le matchup "Mordekaiser vs Teemo" en "Top" :
-        | date       | résultat | Scaling  |
-        | 28/11/2026 | Victoire | 4        |
-        | 04/12/2026 | Défaite  | Non noté |
+        | date       | résultat | Engagements | Scaling  |
+        | 28/11/2026 | Victoire | 3           | 4        |
+        | 04/12/2026 | Défaite  | 2           | Non noté |
       Quand le débrief de la partie "Mordekaiser contre Teemo" en "Top" s'affiche
       Alors l'historique du matchup affiche "Scaling" à "4,0"
 
     @US-6.4
     Scénario: Afficher un critère jamais noté
       Étant donné que les débriefs suivants sont enregistrés pour le matchup "Mordekaiser vs Teemo" en "Top" :
-        | date       | résultat | Scaling  |
-        | 04/12/2026 | Défaite  | Non noté |
+        | date       | résultat | Engagements | Scaling  |
+        | 04/12/2026 | Défaite  | 3           | Non noté |
       Quand le débrief de la partie "Mordekaiser contre Teemo" en "Top" s'affiche
       Alors l'historique du matchup affiche "Scaling" à "--"
 
