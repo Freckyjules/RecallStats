@@ -133,14 +133,16 @@ Fonctionnalité: Notes de matchup
       Alors l'écran "Partie en cours" affiche la note "Garder le flash pour son ult"
       Et la note est précédée de "11/12/2026 · Défaite"
 
-  Règle: Seules les 3 notes les plus récentes sont affichées, les autres restent accessibles
+  Règle: Seules les 5 notes les plus récentes sont affichées, les suivantes 5 par 5
 
-    @US-3.2
-    Scénario: Afficher les 3 notes les plus récentes
+    @US-3.7
+    Scénario: Afficher les 5 notes les plus récentes
       Étant donné que les notes suivantes existent pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid" :
         | date       | résultat | note                         |
         | 01/12/2026 | Défaite  | Ne pas push sans vision      |
+        | 03/12/2026 | Victoire | Garder une balise au bush    |
         | 05/12/2026 | Victoire | Le punir quand il rate son W |
+        | 07/12/2026 | Défaite  | Prendre Sandales de Mercure  |
         | 08/12/2026 | Victoire | Prendre Zhonya en 2e objet   |
         | 11/12/2026 | Défaite  | Garder le flash pour son ult |
       Quand "Zephyr#EUW" lance une partie "Solo/Duo" avec "Ahri" en "Mid"
@@ -149,16 +151,18 @@ Fonctionnalité: Notes de matchup
         | note                         |
         | Garder le flash pour son ult |
         | Prendre Zhonya en 2e objet   |
+        | Prendre Sandales de Mercure  |
         | Le punir quand il rate son W |
+        | Garder une balise au bush    |
       Et la note "Ne pas push sans vision" n'est pas affichée
-      Et le bouton "Voir toutes les notes" est proposé
+      Et le bouton "Voir 5 de plus" est proposé
 
-    @US-3.2
-    Scénario: Voir toutes les notes du matchup pendant la partie
-      Étant donné que 4 notes existent pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid"
+    @US-3.7
+    Scénario: Voir les notes suivantes du matchup pendant la partie
+      Étant donné que 7 notes existent pour "Zephyr#EUW" sur le matchup "Ahri vs Zed" en "Mid"
       Et que "Zephyr#EUW" joue une partie "Solo/Duo" avec "Ahri" contre "Zed" en "Mid"
-      Quand j'appuie sur "Voir toutes les notes"
-      Alors les 4 notes du matchup sont affichées
+      Quand j'appuie sur "Voir 5 de plus"
+      Alors les 7 notes du matchup sont affichées
 
   Règle: Sans note sur le matchup, un message l'indique
 
@@ -307,3 +311,58 @@ Fonctionnalité: Notes de matchup
       Et que le compte suivi devient "Nova#EUW" sur le serveur "EUW"
       Quand je choisis le matchup "Ahri" contre "Zed" en "Mid" depuis la page de préparation
       Alors la note "Jouer safe avant son niveau 6" n'est pas affichée
+
+  Règle: La page d'un matchup fait le bilan de mes parties contre ce champion
+
+    @US-3.6 @smoke
+    Scénario: Faire le bilan de mes parties sur le matchup
+      Étant donné que "Zephyr#EUW" a joué les parties suivantes sur le matchup "Ahri vs Zed" en "Mid" :
+        | date       | résultat | score      | CS  | CS adversaire |
+        | 01/12/2026 | Victoire | 8 / 2 / 6  | 210 | 200           |
+        | 02/12/2026 | Défaite  | 3 / 6 / 4  | 180 | 195           |
+        | 03/12/2026 | Victoire | 7 / 2 / 11 | 220 | 200           |
+      Quand j'ouvre la page du matchup "Ahri vs Zed" en "Mid"
+      Alors le bilan affiche "3 parties", "67 %", "2 V · 1 D", "6,0 / 3,3 / 7,0" et "+5"
+
+    @US-3.6
+    Plan du scénario: Colorer le taux de victoires
+      Étant donné que "Zephyr#EUW" a gagné <victoires> parties sur <parties> sur le matchup "Ahri vs Zed" en "Mid"
+      Quand j'ouvre la page du matchup "Ahri vs Zed" en "Mid"
+      Alors le taux de victoires "<taux>" est en <couleur>
+
+      Exemples:
+        | victoires | parties | taux | couleur |
+        | 2         | 4       | 50 % | orange  |
+        | 3         | 5       | 60 % | vert    |
+        | 2         | 5       | 40 % | rouge   |
+
+    @US-3.6
+    Scénario: Retrouver le même bilan pendant la partie
+      Étant donné que "Zephyr#EUW" a gagné 2 parties sur 3 sur le matchup "Ahri vs Zed" en "Mid"
+      Quand "Zephyr#EUW" lance une partie "Solo/Duo" avec "Ahri" en "Mid"
+      Et que l'équipe ennemie joue "Zed" en "Mid"
+      Alors l'écran "Partie en cours" affiche le bilan "3 parties", "67 %" et "2 V · 1 D"
+
+  Règle: La page d'un matchup reprend mes moyennes de débrief et mes notes, points clés compris
+
+    @US-3.7
+    Scénario: Voir mes moyennes de débrief sur la page du matchup
+      Étant donné que les débriefs suivants sont enregistrés pour le matchup "Mordekaiser vs Teemo" en "Top" :
+        | date       | résultat | Engagements |
+        | 28/11/2026 | Victoire | 4           |
+        | 04/12/2026 | Défaite  | 2           |
+      Quand j'ouvre la page du matchup "Mordekaiser vs Teemo" en "Top"
+      Alors l'historique du matchup affiche "2 débriefs · 1 victoire · 1 défaite"
+      Et l'historique du matchup affiche "Engagements" à "3,0"
+
+    @US-3.7
+    Scénario: Lire le point clé d'un débrief avec le score de la partie et le plaisir de jeu
+      Étant donné que les débriefs suivants sont enregistrés pour le matchup "Mordekaiser vs Teemo" en "Top" :
+        | date       | résultat | score     | point clé                   | Plaisir de jeu |
+        | 04/12/2026 | Défaite  | 2 / 8 / 4 | Acheter des balises         | Non noté       |
+        | 12/12/2026 | Victoire | 7 / 3 / 9 | Attendre la 6 pour l'all-in | 4              |
+      Quand j'ouvre la page du matchup "Mordekaiser vs Teemo" en "Top"
+      Alors les notes du matchup sont, dans cet ordre :
+        | entête                            | note                        | plaisir de jeu       |
+        | 12/12/2026 · Victoire · 7 / 3 / 9 | Attendre la 6 pour l'all-in | Plaisir de jeu 4 / 5 |
+        | 04/12/2026 · Défaite · 2 / 8 / 4  | Acheter des balises         |                      |

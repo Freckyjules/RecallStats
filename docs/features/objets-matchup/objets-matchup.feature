@@ -98,6 +98,27 @@ Fonctionnalité: Objets par matchup
       Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
       Alors l'enchaînement affiché est "Malfaisance > Flamme-ombre > Coiffe de Rabadon"
 
+  Règle: L'objet de départ est le premier achat de la partie, sans compter les potions
+
+    @US-5.4 @smoke
+    Scénario: Voir mes objets de départ les plus joués
+      Étant donné que "Zephyr#EUW" a joué "Ahri" contre "Zed" en "Mid" avec ces objets de départ :
+        | parties | victoires | objet de départ |
+        | 6       | 4         | Anneau de Doran |
+        | 4       | 1         | Chapitre perdu  |
+      Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
+      Alors les objets de départ affichés sont :
+        | objet           | parties | victoires |
+        | Anneau de Doran | 60,0 %  | 66,7 %    |
+        | Chapitre perdu  | 40,0 %  | 25,0 %    |
+
+    @US-5.4
+    Scénario: Ne pas prendre une potion pour l'objet de départ
+      Étant donné que "Zephyr#EUW" a joué une partie avec "Ahri" contre "Zed" en "Mid"
+      Et que ses achats ont été, dans l'ordre, "Élixir de sorcellerie", "Anneau de Doran", "Malfaisance", "Flamme-ombre" et "Coiffe de Rabadon"
+      Quand j'ouvre le matchup "Ahri vs Zed" en "Mid"
+      Alors l'objet de départ affiché est "Anneau de Doran"
+
   Règle: Seuls les objets terminés et vraiment achetés comptent
 
     @US-5.1
