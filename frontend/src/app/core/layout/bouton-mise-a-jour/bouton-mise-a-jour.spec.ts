@@ -21,7 +21,7 @@ describe('BoutonMiseAJour', () => {
     bouton.click();
 
     expect(chercher).toHaveBeenCalledOnce();
-    expect(bouton.textContent).toContain('Vérifier les mises à jour');
+    expect(bouton.getAttribute('aria-label')).toBe('Vérifier les mises à jour');
     expect(message).toBe('');
   });
 
