@@ -1,0 +1,46 @@
+@if (debrief(); as d) {
+  <app-resume-partie [partie]="d.game" />
+
+  <div class="colonnes">
+    <section class="carte evaluation" aria-label="Évaluation de la partie">
+      @if (d.isSaved) {
+        <p class="libelle-section">Débrief enregistré</p>
+        <p class="texte-aide">Ce débrief est déjà enregistré ; il apparaît parmi tes notes du matchup.</p>
+      } @else {
+        <p class="libelle-section">Évaluation · facultative</p>
+        <h2>Notez chaque phase de 0 à 5</h2>
+        <p class="texte-aide">Un critère vide reste « Non noté » et ne compte pas dans les moyennes. « 0 » est une vraie note. Le × efface.</p>
+        <app-evaluation [criteres]="d.criteria" [notes]="notes()" [touches]="touches()" (changer)="noter($event)" />
+
+        <p class="libelle-section point-cle">Point clé à retenir · facultatif</p>
+        <textarea
+          class="champ"
+          name="pointCle"
+          rows="3"
+          aria-label="Point clé à retenir"
+          [placeholder]="'Ce que tu feras différemment la prochaine fois contre ' + adversaire() + '…'"
+          [attr.maxlength]="max"
+          [value]="pointCle()"
+          (input)="saisir($event)"
+        ></textarea>
+        <div class="pied">
+          <span class="texte-aide num">{{ pointCle().length }} / {{ max }}</span>
+          <span class="message-erreur" role="alert">{{ erreur() }}</span>
+          <button type="button" class="bouton-secondaire" (click)="ignorer()">Ignorer</button>
+          <button type="button" class="bouton-principal" [disabled]="enCours()" (click)="enregistrer()">Enregistrer le débrief</button>
+        </div>
+      }
+    </section>
+
+    <div class="cote">
+      <app-historique-matchup [historique]="d.history" [matchup]="d.game.champion.name + ' contre ' + d.game.opponent.name" />
+      <app-debriefs-precedents [debriefs]="d.previous" />
+    </div>
+  </div>
+} @else if (erreurChargement()) {
+  <section class="carte">
+    <p class="message-erreur" role="alert">{{ erreurChargement() }}</p>
+  </section>
+} @else {
+  <p class="texte-aide">Chargement du débrief…</p>
+}

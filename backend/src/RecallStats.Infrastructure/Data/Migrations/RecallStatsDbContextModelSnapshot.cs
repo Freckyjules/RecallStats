@@ -17,6 +17,53 @@ namespace RecallStats.Infrastructure.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("RecallStats.Domain.Entities.GameDebrief", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChampionId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MatchId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OccurredAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OpponentId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Puuid")
+                        .IsRequired()
+                        .HasMaxLength(78)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Win")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Puuid", "MatchId")
+                        .IsUnique();
+
+                    b.HasIndex("Puuid", "ChampionId", "OpponentId", "Role");
+
+                    b.ToTable("GameDebriefs", (string)null);
+                });
+
             modelBuilder.Entity("RecallStats.Domain.Entities.MatchupNote", b =>
                 {
                     b.Property<int>("Id")
@@ -439,6 +486,57 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("TrackedAccounts", (string)null);
+                });
+
+            modelBuilder.Entity("RecallStats.Domain.Entities.GameDebrief", b =>
+                {
+                    b.OwnsOne("RecallStats.Domain.Entities.DebriefRatings", "Ratings", b1 =>
+                        {
+                            b1.Property<int>("GameDebriefId")
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<int?>("AllIn")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("AllIn");
+
+                            b1.Property<int?>("EarlyLane")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("EarlyLane");
+
+                            b1.Property<int?>("Enjoyment")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("Enjoyment");
+
+                            b1.Property<int?>("PostSix")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("PostSix");
+
+                            b1.Property<int?>("PreSix")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("PreSix");
+
+                            b1.Property<int?>("Scaling")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("Scaling");
+
+                            b1.Property<int?>("Teamfights")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("Teamfights");
+
+                            b1.Property<int?>("WaveManagement")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("WaveManagement");
+
+                            b1.HasKey("GameDebriefId");
+
+                            b1.ToTable("GameDebriefs");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GameDebriefId");
+                        });
+
+                    b.Navigation("Ratings")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RecallStats.Domain.Entities.PlayedMatch", b =>

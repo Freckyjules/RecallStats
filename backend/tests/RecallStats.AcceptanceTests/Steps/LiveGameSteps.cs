@@ -124,7 +124,18 @@ public class LiveGameSteps
         _context.Time.Advance(TimeSpan.FromMinutes(1));
         if (LiveGameModes.IsSupported(game.GameMode))
         {
-            _context.Riot.PlayGame(RankedQueue.SoloDuo, _context.Time.GetUtcNow().AddSeconds(-50), true, game.Players[0].ChampionId);
+            // Riot publie la partie avec l'adversaire réellement rencontré dans la lane, quand le jeu le donnait.
+            LiveClientPlayerDto player = game.Players[0];
+            LiveClientPlayerDto? opponent = game.Players.FirstOrDefault(p => p.Team != player.Team && p.Role is not null && p.Role == player.Role);
+            DateTimeOffset end = _context.Time.GetUtcNow().AddSeconds(-50);
+            if (player.Role is LaneRole role && opponent is not null)
+            {
+                _context.Riot.PlayGame(RankedQueue.SoloDuo, end, true, player.ChampionId, opponent.ChampionId, role);
+            }
+            else
+            {
+                _context.Riot.PlayGame(RankedQueue.SoloDuo, end, true, player.ChampionId);
+            }
         }
 
         await _context.LoadLiveAsync();

@@ -68,6 +68,7 @@ builder.Services.AddScoped<IRankedQueueStatsRepository, EfRankedQueueStatsReposi
 builder.Services.AddScoped<IPlayedMatchRepository, EfPlayedMatchRepository>();
 builder.Services.AddScoped<IRankSnapshotRepository, EfRankSnapshotRepository>();
 builder.Services.AddScoped<IMatchupNoteRepository, EfMatchupNoteRepository>();
+builder.Services.AddScoped<IGameDebriefRepository, EfGameDebriefRepository>();
 builder.Services.AddScoped<ITopPlayerRepository, EfTopPlayerRepository>();
 builder.Services.AddScoped<ITopPlayerMatchRepository, EfTopPlayerMatchRepository>();
 builder.Services.AddScoped<ITopPlayerSearchRepository, EfTopPlayerSearchRepository>();
@@ -83,6 +84,7 @@ builder.Services.AddScoped<IMatchupService, MatchupService>();
 builder.Services.AddScoped<IMatchupPreparationService, MatchupPreparationService>();
 builder.Services.AddScoped<ILiveGameService, LiveGameService>();
 builder.Services.AddScoped<IMatchupNoteService, MatchupNoteService>();
+builder.Services.AddScoped<IDebriefService, DebriefService>();
 builder.Services.AddScoped<ITopPlayerSurveyService, TopPlayerSurveyService>();
 builder.Services.AddScoped<ITopPlayerSearchService, TopPlayerSearchService>();
 builder.Services.AddScoped<ITopPlayerItemsService, TopPlayerItemsService>();

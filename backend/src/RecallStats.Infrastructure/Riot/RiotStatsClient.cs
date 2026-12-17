@@ -119,18 +119,10 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
     /// <inheritdoc />
     public async Task<IReadOnlyList<RiotItemEventDto>> GetItemEventsAsync(string matchId, string puuid, string region, CancellationToken ct)
     {
-        Uri uri = new Uri(RiotRouting.MatchHost(region), $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}/timeline");
-        using HttpResponseMessage response = await SendAsync(uri, ct);
-        if (response.StatusCode == HttpStatusCode.NotFound)
-        {
-            return new List<RiotItemEventDto>();
-        }
-
-        EnsureAvailable(response);
-        RiotTimelineResponse? timeline = await response.Content.ReadFromJsonAsync<RiotTimelineResponse>(ct);
+        RiotTimelineResponse? timeline = await GetTimelineAsync(matchId, region, ct);
         if (timeline is null)
         {
-            throw new ExternalServiceUnavailableException(ServiceName, "Chronologie Match-v5 vide ou illisible.");
+            return new List<RiotItemEventDto>();
         }
 
         int? player = timeline.Info.Participants.FirstOrDefault(p => p.Puuid == puuid)?.ParticipantId;
@@ -139,6 +131,52 @@ public class RiotStatsClient : RiotApiClient, IRiotStatsClient
             .Where(e => e.ParticipantId == player && (e.Type == ItemPurchased || (e.Type == ItemUndo && e.BeforeId != 0)))
             .Select(e => new RiotItemEventDto { ItemId = e.Type == ItemUndo ? e.BeforeId : e.ItemId, IsUndo = e.Type == ItemUndo })
             .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<LaneDuelDto?> GetLaneDuelAsync(string matchId, string puuid, string opponentChampionName, string region, CancellationToken ct)
+    {
+        Uri uri = new Uri(RiotRouting.MatchHost(region), $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}");
+        using HttpResponseMessage response = await SendAsync(uri, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        EnsureAvailable(response);
+        RiotMatchResponse? match = await response.Content.ReadFromJsonAsync<RiotMatchResponse>(ct);
+        RiotMatchParticipantResponse? player = match?.Info.Participants.FirstOrDefault(p => p.Puuid == puuid);
+        RiotMatchParticipantResponse? opponent = match?.Info.Participants.FirstOrDefault(p =>
+            p.TeamId != player?.TeamId && string.Equals(p.ChampionName, opponentChampionName, StringComparison.OrdinalIgnoreCase));
+        if (player is null || opponent is null)
+        {
+            return null;
+        }
+
+        RiotTimelineResponse? timeline = await GetTimelineAsync(matchId, region, ct);
+        int? playerId = timeline?.Info.Participants.FirstOrDefault(p => p.Puuid == player.Puuid)?.ParticipantId;
+        int? opponentId = timeline?.Info.Participants.FirstOrDefault(p => p.Puuid == opponent.Puuid)?.ParticipantId;
+        if (timeline is null || playerId is not int me || opponentId is not int him)
+        {
+            return null;
+        }
+
+        return LaneDuels.Read(timeline, me, him);
+    }
+
+    // La chronologie : null si Riot ne la connaît pas, une panne s'il ne répond pas.
+    private async Task<RiotTimelineResponse?> GetTimelineAsync(string matchId, string region, CancellationToken ct)
+    {
+        Uri uri = new Uri(RiotRouting.MatchHost(region), $"/lol/match/v5/matches/{Uri.EscapeDataString(matchId)}/timeline");
+        using HttpResponseMessage response = await SendAsync(uri, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        EnsureAvailable(response);
+        RiotTimelineResponse? timeline = await response.Content.ReadFromJsonAsync<RiotTimelineResponse>(ct);
+        return timeline ?? throw new ExternalServiceUnavailableException(ServiceName, "Chronologie Match-v5 vide ou illisible.");
     }
 
     private static MatchDetails ToDetails(RiotMatchInfoResponse info, RiotMatchParticipantResponse player, RiotMatchParticipantResponse? opponent)

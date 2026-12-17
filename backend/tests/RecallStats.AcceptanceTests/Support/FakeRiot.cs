@@ -16,12 +16,28 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     private readonly HashSet<string> _refusedPuuids;
     private readonly Dictionary<string, List<RiotItemEventDto>> _itemEvents;
     private bool _isUnavailable;
+    private LaneDuelDto? _laneDuel;
+    private MatchDetails? _nextDetails;
 
     /// <summary>Simule une panne de Riot : tout appel lève une exception.</summary>
     public bool IsUnavailable
     {
         get { return _isUnavailable; }
         set { _isUnavailable = value; }
+    }
+
+    /// <summary>Déroulé du duel de lane publié pour chaque partie ; <c>null</c> tant qu'aucun scénario n'en donne.</summary>
+    public LaneDuelDto? LaneDuel
+    {
+        get { return _laneDuel; }
+        set { _laneDuel = value; }
+    }
+
+    /// <summary>Détail donné à la prochaine partie publiée.</summary>
+    public MatchDetails? NextDetails
+    {
+        get { return _nextDetails; }
+        set { _nextDetails = value; }
     }
 
     /// <summary>Initialise un Riot sans joueur, sans classement ni partie.</summary>
@@ -122,8 +138,10 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
             IsRemake = isRemake,
             Role = role,
             ChampionName = championName,
-            OpponentChampionName = opponentName
+            OpponentChampionName = opponentName,
+            Details = _nextDetails
         });
+        _nextDetails = null;
         return matchId;
     }
 
@@ -132,12 +150,15 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     /// <param name="gameEndAt">Fin de la partie.</param>
     /// <param name="win">Résultat.</param>
     /// <param name="championName">Champion joué.</param>
-    public void PlayGame(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName)
+    /// <param name="opponentName">Champion ennemi du même rôle.</param>
+    /// <param name="role">Rôle réellement joué.</param>
+    /// <returns>L'identifiant de la partie.</returns>
+    public string PlayGame(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName, string opponentName = "Zed", LaneRole role = LaneRole.Mid)
     {
         RiotLeagueEntryDto entry = GetOrCreateEntry(queue);
         entry.Wins += win ? 1 : 0;
         entry.Losses += win ? 0 : 1;
-        AddMatch(queue == RankedQueue.SoloDuo ? MatchQueue.SoloDuo : MatchQueue.Flex, gameEndAt, win, championName);
+        return AddMatch(queue == RankedQueue.SoloDuo ? MatchQueue.SoloDuo : MatchQueue.Flex, gameEndAt, win, championName, opponentName, role);
     }
 
     /// <inheritdoc />
@@ -219,6 +240,13 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         ThrowIfUnavailable();
         IReadOnlyList<RiotItemEventDto> events = _itemEvents.TryGetValue(matchId, out List<RiotItemEventDto>? known) ? known : new List<RiotItemEventDto>();
         return Task.FromResult(events);
+    }
+
+    /// <inheritdoc />
+    public Task<LaneDuelDto?> GetLaneDuelAsync(string matchId, string puuid, string opponentChampionName, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable();
+        return Task.FromResult(_laneDuel);
     }
 
     private RiotLeagueEntryDto GetOrCreateEntry(RankedQueue queue)

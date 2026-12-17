@@ -1,0 +1,19 @@
+<section class="carte" aria-label="Historique du matchup">
+  <p class="libelle-section">Historique du matchup</p>
+  <h2>{{ matchup() }}</h2>
+  @if (historique().count === 0) {
+    <p class="texte-aide">Premier débrief sur ce matchup</p>
+  } @else {
+    <p class="texte-aide">{{ resume() }}</p>
+    <ul>
+      @for (critere of historique().averages; track critere.key) {
+        <li [class.ressenti]="critere.key === 'enjoyment'">
+          <span class="nom">{{ critere.label }}</span>
+          <span class="barre" aria-hidden="true"><span [style.width.%]="largeur(critere.average)"></span></span>
+          <span class="valeur num">{{ moyenne(critere.average) }}</span>
+        </li>
+      }
+    </ul>
+    <p class="note">Moyennes sur les critères notés uniquement.</p>
+  }
+</section>

@@ -1,4 +1,4 @@
-<app-en-tete [enJeu]="suivi.enJeu()" [parametres]="maj.disponible">
+<app-en-tete [enJeu]="suivi.enJeu()" [debrief]="suivi.debriefEnAttente()" [parametres]="maj.disponible">
   @if (maj.disponible) {
     <app-bouton-mise-a-jour
       [recherche]="maj.recherche()"
@@ -9,9 +9,6 @@
     />
   }
 </app-en-tete>
-<main class="page">
-  @if (suivi.partie()?.notePrompt; as partie) {
-    <app-proposition-note [partie]="partie" (ignorer)="suivi.ignorerNote()" (ecrite)="suivi.noteEcrite()" />
-  }
+<main class="page" [class.pleine-largeur]="pleineLargeur()">
   <router-outlet />
 </main>
