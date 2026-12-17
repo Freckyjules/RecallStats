@@ -11,6 +11,7 @@ const POINT: RankPoint = {
   leaguePointsChange: 18,
   win: true,
   championName: 'Ahri',
+  played: true,
 };
 
 describe('détail d\'un point', () => {

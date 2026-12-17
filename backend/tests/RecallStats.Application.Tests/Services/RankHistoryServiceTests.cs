@@ -56,20 +56,47 @@ public class RankHistoryServiceTests
         Assert.Equal("Ahri", history.Points[2].ChampionName);
     }
 
-    /// <summary>Par jour, on garde le rang de fin de journée, et un jour sans partie n'a pas de point.</summary>
+    /// <summary>Par jour, on garde le rang de fin de journée.</summary>
     [Fact]
     public async Task GetAsync_ShouldKeepLastSnapshotOfEachDay_WhenViewIsPerDay()
     {
         Add(1, 10, "II", 45, win: true);
-        Add(3, 10, "II", 63, win: true);
-        Add(3, 18, "II", 47, win: false);
+        Add(2, 10, "II", 63, win: true);
+        Add(2, 18, "II", 47, win: false);
 
         RankHistoryDto history = await GetValueAsync(new RankHistoryQueryDto { View = RankHistoryView.PerDay });
 
-        Assert.Equal(new[] { new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 3) }, history.Points.Select(p => p.Date));
+        Assert.Equal(new[] { new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2) }, history.Points.Select(p => p.Date));
         Assert.Equal(47, history.Points[1].LeaguePoints);
         Assert.Equal(2, history.Points[1].LeaguePointsChange);
         Assert.Null(history.Points[1].Win);
+    }
+
+    /// <summary>Par jour, un jour sans partie reprend le rang de la veille : la montée n'apparaît que le jour joué.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldRepeatPreviousRank_WhenDayHasNoGameInPerDayView()
+    {
+        Add(1, 10, "II", 45, win: true);
+        Add(4, 10, "II", 63, win: true);
+
+        RankHistoryDto history = await GetValueAsync(new RankHistoryQueryDto { View = RankHistoryView.PerDay });
+
+        Assert.Equal(new[] { 1, 2, 3, 4 }, history.Points.Select(p => p.Date.Day));
+        Assert.Equal(new[] { true, false, false, true }, history.Points.Select(p => p.Played));
+        Assert.Equal(new[] { 45, 45, 45, 63 }, history.Points.Select(p => p.LeaguePoints));
+        Assert.Equal(18, history.Points[3].LeaguePointsChange);
+    }
+
+    /// <summary>Par partie, aucun point n'est ajouté entre deux jours joués.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldNotAddDaysWithoutGame_WhenViewIsPerGame()
+    {
+        Add(1, 10, "II", 45, win: true);
+        Add(4, 10, "II", 63, win: true);
+
+        RankHistoryDto history = await GetValueAsync(new RankHistoryQueryDto());
+
+        Assert.Equal(2, history.Points.Count);
     }
 
     /// <summary>La période filtre les points, mais le début de l'historique reste le tout premier relevé.</summary>

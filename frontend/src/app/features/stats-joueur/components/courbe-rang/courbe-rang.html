@@ -53,6 +53,9 @@
     <div class="infobulle" role="status" [class.dessous]="positionInfobulle()?.dessous" [style.left.%]="positionInfobulle()?.gauche" [style.top.%]="positionInfobulle()?.haut">
       <span class="texte-aide">{{ dateFrancaise(p.point.date) }}</span>
       <strong class="num">{{ rangDuPoint(p.point) }}</strong>
+      @if (!p.point.played) {
+        <span class="texte-aide">Pas de partie</span>
+      }
       @if (ecartDuPoint(p.point)) {
         <span class="num">{{ ecartDuPoint(p.point) }}</span>
       }
@@ -75,7 +78,7 @@
         <tr>
           <td>{{ dateFrancaise(point.date) }}</td>
           <td>{{ rangDuPoint(point) }}</td>
-          <td>{{ ecartDuPoint(point) }}</td>
+          <td>{{ point.played ? ecartDuPoint(point) : 'Pas de partie' }}</td>
           <td>{{ resultatDuPoint(point) }}</td>
           <td>{{ point.championName }}</td>
         </tr>

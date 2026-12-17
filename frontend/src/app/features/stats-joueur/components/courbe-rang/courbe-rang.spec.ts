@@ -12,6 +12,7 @@ function point(lp: number, score: number, changement: number | null, victoire: b
     leaguePointsChange: changement,
     win: victoire,
     championName: 'Ahri',
+    played: true,
   };
 }
 
@@ -105,5 +106,24 @@ describe('CourbeRang', () => {
     expect(infobulle).toContain('+18 LP');
     expect(infobulle).toContain('Victoire');
     expect(infobulle).toContain('Ahri');
+  });
+
+  it('signale un jour sans partie, resté au rang de la veille', async () => {
+    fixture.componentRef.setInput('points', [
+      point(45, 1445, null, true),
+      { ...point(45, 1445, null, true), date: '2026-12-02', win: null, championName: null, played: false },
+      { ...point(63, 1463, 18, true), date: '2026-12-03' },
+    ]);
+    fixture.componentRef.setInput('parJour', true);
+    await fixture.whenStable();
+    const svg = element().querySelector('svg')!;
+    svg.dispatchEvent(new FocusEvent('focus'));
+    svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    await fixture.whenStable();
+
+    const infobulle = element().querySelector('.infobulle')?.textContent ?? '';
+    expect(infobulle).toContain('Or II 45 LP');
+    expect(infobulle).toContain('Pas de partie');
+    expect(hauteurs()[0]).toBe(hauteurs()[1]);
   });
 });

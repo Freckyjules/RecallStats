@@ -61,6 +61,11 @@ public class RankHistoryService : IRankHistoryService
         foreach (RankSnapshot snapshot in kept)
         {
             RankPointDto point = ToPoint(snapshot, query.View, previous);
+            if (previous is not null && query.View == RankHistoryView.PerDay)
+            {
+                AddDaysWithoutGame(history.Points, previous, point.Date);
+            }
+
             history.Points.Add(point);
             previous = point;
         }
@@ -88,6 +93,25 @@ public class RankHistoryService : IRankHistoryService
             Win = perGame ? snapshot.Win : null,
             ChampionName = perGame ? snapshot.ChampionName : null
         };
+    }
+
+    // Le rang ne bouge pas sans partie : chaque jour creux reprend celui de la veille, pour que l'axe suive le calendrier
+    // et qu'une montée apparaisse le jour où elle a eu lieu, pas en pente sur toute la pause.
+    private static void AddDaysWithoutGame(List<RankPointDto> points, RankPointDto previous, DateOnly nextPlayedDay)
+    {
+        for (DateOnly day = previous.Date.AddDays(1); day < nextPlayedDay; day = day.AddDays(1))
+        {
+            points.Add(new RankPointDto
+            {
+                RecordedAt = previous.RecordedAt,
+                Date = day,
+                RankLabel = previous.RankLabel,
+                LeaguePoints = previous.LeaguePoints,
+                Score = previous.Score,
+                LeaguePointsChange = null,
+                Played = false
+            });
+        }
     }
 
     private DateOnly LocalDate(DateTimeOffset moment) => StatsPeriodRange.LocalDate(moment, _timeProvider);
