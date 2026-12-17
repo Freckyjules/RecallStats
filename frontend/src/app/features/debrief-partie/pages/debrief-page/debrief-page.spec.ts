@@ -25,6 +25,12 @@ const DEBRIEF: Debrief = {
     leaguePointsChange: 21,
   },
   isSaved: false,
+  savedRatings: null,
+  criteria: [
+    { key: 'earlyLane', group: 'Phase de lane', label: 'Début de lane', hint: 'Niveaux 1 à 3' },
+    { key: 'allIn', group: 'Combat', label: 'Engagements', hint: null },
+    { key: 'enjoyment', group: 'Ressenti', label: 'Plaisir de jeu', hint: null },
+  ],
   previous: [],
 };
 
@@ -91,6 +97,26 @@ describe('DebriefPage', () => {
 
     expect(element().querySelector('.message-erreur')?.textContent).toBe('Note au moins un critère ou écris un point clé à retenir');
     expect(naviguer).not.toHaveBeenCalled();
+  });
+
+  it('envoie les critères notés, 0 compris, et laisse les autres non notés', async () => {
+    await ouvrir();
+    const groupes = [...element().querySelectorAll('.groupe')].map((g) => g.textContent?.trim());
+    expect(groupes).toEqual(['Phase de lane', 'Combat', 'Ressenti']);
+
+    element().querySelector<HTMLButtonElement>('[aria-label="Début de lane : 0 sur 5"]')!.click();
+    element().querySelector<HTMLButtonElement>('[aria-label="Engagements : 4 sur 5"]')!.click();
+    element().querySelector<HTMLButtonElement>('[aria-label="Plaisir de jeu : 2 sur 5"]')!.click();
+    await fixture.whenStable();
+    element().querySelector<HTMLButtonElement>('[aria-label="Effacer la note de Plaisir de jeu"]')!.click();
+    await fixture.whenStable();
+
+    const valeurs = [...element().querySelectorAll('.valeur')].map((v) => v.textContent?.replace('×', '').trim());
+    expect(valeurs).toEqual(['0 / 5', '4 / 5', 'Non noté']);
+    bouton('Enregistrer le débrief').click();
+    const envoi = http.expectOne('/api/debriefs');
+    expect(envoi.request.body.ratings).toEqual({ ...notesVides(), earlyLane: 0, allIn: 4 });
+    envoi.flush(null);
   });
 
   it('ignore le débrief et revient aux statistiques', async () => {

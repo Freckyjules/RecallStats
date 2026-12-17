@@ -1,0 +1,21 @@
+<div class="barres" role="group" [attr.aria-label]="libelle()" [class.suggeree]="suggeree()" [class.ressenti]="ressenti()">
+  <button type="button" class="zero" [class.pleine]="valeur() === 0" [attr.aria-pressed]="valeur() === 0" [attr.aria-label]="libelle() + ' : 0 sur 5'" (click)="changer.emit(0)">0</button>
+  @for (segment of segments; track segment) {
+    <button
+      type="button"
+      class="segment"
+      [class.pleine]="valeur() !== null && segment <= valeur()!"
+      [attr.aria-pressed]="valeur() === segment"
+      [attr.aria-label]="libelle() + ' : ' + segment + ' sur 5'"
+      (click)="changer.emit(segment)"
+    ></button>
+  }
+</div>
+<span class="valeur">
+  @if (valeur() === null) {
+    <span class="non-note">Non noté</span>
+  } @else {
+    <span class="num">{{ valeur() }} / 5</span>
+    <button type="button" class="effacer" [attr.aria-label]="'Effacer la note de ' + libelle()" title="Effacer" (click)="changer.emit(null)">×</button>
+  }
+</span>

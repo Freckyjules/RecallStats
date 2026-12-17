@@ -1,0 +1,75 @@
+// Charte : segments de 12 px de haut, accent plein pour une note choisie, accent clair pour une note proposée,
+// accent 2 pour le ressenti ; « Non noté » en texte secondaire italique.
+:host {
+  display: contents;
+}
+
+.barres {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+button {
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.zero {
+  flex: none;
+  width: 26px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.segment {
+  flex: 1;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--color-surface-2);
+
+  &:hover {
+    outline: 1px solid var(--color-text-muted);
+  }
+}
+
+.pleine {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.suggeree .pleine {
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.ressenti .pleine {
+  background: var(--color-accent-2);
+}
+
+.valeur {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.non-note {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.effacer {
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 15px;
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
