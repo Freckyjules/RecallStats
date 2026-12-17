@@ -9,6 +9,10 @@ export interface MatchupNote {
   heading: string;
   win: boolean | null;
   text: string;
+  /** Score de la partie notée ; `null` pour une note libre. */
+  score?: string | null;
+  /** Plaisir de jeu du débrief de la partie, s'il est noté. */
+  enjoyment?: number | null;
 }
 
 /** Matchup dans un rôle. */

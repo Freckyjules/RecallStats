@@ -33,3 +33,33 @@ p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.score {
+  color: var(--color-text);
+}
+
+// Plaisir de jeu du débrief : cinq mini-barres accent 2.
+.plaisir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  white-space: normal;
+}
+
+.mini {
+  display: flex;
+  gap: 3px;
+
+  span {
+    width: 14px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--color-bg);
+  }
+
+  .pleine {
+    background: var(--color-accent-2);
+  }
+}

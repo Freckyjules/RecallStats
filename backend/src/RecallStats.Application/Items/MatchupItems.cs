@@ -13,7 +13,7 @@ public static class MatchupItems
     // Sous ce nombre, une seule partie change le résultat de plus de 10 points.
     private const int ReliableGames = 10;
 
-    /// <summary>Calcule les enchaînements, les objets de fin et les chaussures les plus joués.</summary>
+    /// <summary>Calcule les objets de départ, les enchaînements, les objets de fin et les chaussures les plus joués.</summary>
     /// <param name="matches">Les parties du matchup, remakes exclus.</param>
     /// <param name="catalog">Les objets du jeu.</param>
     /// <returns>Les trois plus joués à chaque place ; chaque part se calcule sur les parties qui ont atteint cette place.</returns>
@@ -24,8 +24,19 @@ public static class MatchupItems
         List<(bool Win, CatalogItem Item)> fourth = new List<(bool Win, CatalogItem Item)>();
         List<(bool Win, CatalogItem Item)> fifth = new List<(bool Win, CatalogItem Item)>();
         List<(bool Win, CatalogItem Item)> boots = new List<(bool Win, CatalogItem Item)>();
+        List<(bool Win, CatalogItem Item)> starters = new List<(bool Win, CatalogItem Item)>();
         foreach (IItemGame match in matches)
         {
+            // L'objet de départ est le premier achat de la partie, sans compter potions et balises.
+            CatalogItem? starter = (match.PurchasedItems ?? new List<int>())
+                .Where(catalog.ContainsKey)
+                .Select(id => catalog[id])
+                .FirstOrDefault(i => i.Category != ItemCategory.Consumable);
+            if (starter is not null)
+            {
+                starters.Add((match.Win, starter));
+            }
+
             // Un objet racheté après une vente garde sa première place.
             List<CatalogItem> items = (match.PurchasedItems ?? new List<int>()).Distinct().Where(catalog.ContainsKey).Select(id => catalog[id]).ToList();
             List<CatalogItem> finished = items.Where(i => i.Category == ItemCategory.Finished).ToList();
@@ -54,7 +65,15 @@ public static class MatchupItems
             }
         }
 
-        return new MatchupItemsDto { Games = games, Builds = TopBuilds(builds), Fourth = TopPicks(fourth), Fifth = TopPicks(fifth), Boots = TopPicks(boots) };
+        return new MatchupItemsDto
+        {
+            Games = games,
+            Starters = TopPicks(starters),
+            Builds = TopBuilds(builds),
+            Fourth = TopPicks(fourth),
+            Fifth = TopPicks(fifth),
+            Boots = TopPicks(boots)
+        };
     }
 
     private static List<ItemBuildDto> TopBuilds(List<(bool Win, List<CatalogItem> Items)> games)

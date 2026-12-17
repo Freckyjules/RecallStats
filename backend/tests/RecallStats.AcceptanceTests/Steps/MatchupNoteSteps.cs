@@ -197,12 +197,13 @@ public class MatchupNoteSteps
     [When("j'ouvre les notes du matchup {string} en {string}")]
     public async Task WhenIOpenNotesAsync(string matchup, string role) => _state.Displayed = await NotesAsync(matchup, role);
 
-    /// <summary>Affiche toutes les notes du matchup de la partie en cours.</summary>
-    [When("j'appuie sur \"Voir toutes les notes\"")]
-    public async Task WhenIShowAllNotesAsync()
+    /// <summary>Affiche 5 notes de plus du matchup de la partie en cours.</summary>
+    [When("j'appuie sur \"Voir 5 de plus\"")]
+    public async Task WhenIShowMoreNotesAsync()
     {
         MatchupDto matchup = _context.LastLive.Matchup ?? throw new InvalidOperationException("Aucun matchup en cours.");
-        _state.Displayed = await NotesAsync($"{matchup.Champion.Id} vs {matchup.Opponent.Id}", matchup.RoleLabel);
+        List<MatchupNoteDto> all = await NotesAsync($"{matchup.Champion.Id} vs {matchup.Opponent.Id}", matchup.RoleLabel);
+        _state.Displayed = all.Take(_context.LastLive.RecentNotes.Count + 5).ToList();
     }
 
     /// <summary>Remplace le texte de la dernière note écrite.</summary>

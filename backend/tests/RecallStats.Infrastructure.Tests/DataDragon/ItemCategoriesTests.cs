@@ -31,7 +31,7 @@ public class ItemCategoriesTests
     [InlineData("1056", ItemCategory.Other)]
     [InlineData("3802", ItemCategory.Other)]
     [InlineData("3870", ItemCategory.Other)]
-    [InlineData("2139", ItemCategory.Other)]
+    [InlineData("2139", ItemCategory.Consumable)]
     [InlineData("3118", ItemCategory.Finished)]
     [InlineData("2526", ItemCategory.Finished)]
     [InlineData("3020", ItemCategory.Boots)]

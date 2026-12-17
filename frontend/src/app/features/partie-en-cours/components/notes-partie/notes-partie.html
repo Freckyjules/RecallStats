@@ -1,9 +1,16 @@
-<h2 class="libelle-section">Mes notes</h2>
-@for (note of affichees(); track $index) {
-  <app-note [note]="note" />
-} @empty {
-  <p class="vide">Aucune note sur ce matchup</p>
-}
-@if (total() > affichees().length) {
-  <button type="button" class="bouton-secondaire" (click)="voirToutes()">Voir toutes les notes ({{ total() }})</button>
-}
+<section class="carte" aria-label="Notes et débriefs">
+  <div class="entete-notes">
+    <p class="libelle-section">Notes et débriefs</p>
+    @if (total() > 0) {
+      <span class="texte-aide num">{{ total() }} note{{ total() > 1 ? 's' : '' }}</span>
+    }
+  </div>
+  @for (note of affichees(); track $index) {
+    <app-note [note]="note" />
+  } @empty {
+    <p class="vide">Aucune note sur ce matchup</p>
+  }
+  @if (total() > affichees().length) {
+    <button type="button" class="bouton-secondaire" (click)="voirPlus()">Voir 5 de plus</button>
+  }
+</section>

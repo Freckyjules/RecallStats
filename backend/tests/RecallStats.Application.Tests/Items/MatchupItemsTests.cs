@@ -9,6 +9,7 @@ namespace RecallStats.Application.Tests.Items;
 public class MatchupItemsTests
 {
     private const int Doran = 1056;
+    private const int Elixir = 2139;
     private const int Sorcerer = 3020;
     private const int SpellslingerUpgrade = 3175;
     private const int Rabadon = 3089;
@@ -95,6 +96,19 @@ public class MatchupItemsTests
 
         Assert.Equal(new[] { Malignance, Shadowflame, Rabadon }, Assert.Single(items.Builds).Items.Select(i => i.Id));
         Assert.Empty(items.Fourth);
+    }
+
+    /// <summary>L'objet de départ est le premier achat de la partie, potions et élixirs exclus.</summary>
+    [Fact]
+    public async Task Describe_ShouldTakeFirstNonConsumablePurchase_AsStarter()
+    {
+        Add(true, Elixir, Doran, Malignance, Shadowflame, Rabadon);
+        Add(false, Doran, Malignance);
+
+        MatchupItemsDto items = await DescribeAsync();
+
+        ItemPickDto starter = Assert.Single(items.Starters);
+        Assert.Equal((Doran, 2), (starter.Item.Id, starter.Games));
     }
 
     /// <summary>Une partie dont la chronologie n'est pas encore lue n'est pas comptée.</summary>

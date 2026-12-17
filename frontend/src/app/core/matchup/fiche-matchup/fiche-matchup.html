@@ -1,0 +1,25 @@
+<app-bandeau-matchup [matchup]="matchup()" [surtitre]="surtitre()" />
+
+<div class="colonnes">
+  <section class="carte objets" aria-label="Objets">
+    @if (matchup().items; as objets) {
+      <app-objets-matchup
+        [objets]="objets"
+        [avancement]="synchro.texteObjets()"
+        [meilleurs]="meilleurs.affiche()"
+        [source]="meilleurs.source()"
+        (choisirSource)="meilleurs.choisir($event)"
+      />
+    }
+  </section>
+  <div class="droite">
+    @if (matchup().history; as historique) {
+      <app-historique-matchup [historique]="historique" />
+    }
+    <ng-content />
+  </div>
+</div>
+
+<section class="carte parties" aria-label="Mes parties du matchup">
+  <app-parties-du-matchup [matchup]="parties()" [nomAdversaire]="matchup().opponent.name" />
+</section>

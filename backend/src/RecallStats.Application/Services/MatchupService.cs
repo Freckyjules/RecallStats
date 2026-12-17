@@ -1,5 +1,6 @@
 using RecallStats.Application.Champions;
 using RecallStats.Application.Common;
+using RecallStats.Application.Debriefs;
 using RecallStats.Application.Dtos;
 using RecallStats.Application.Interfaces;
 using RecallStats.Application.Items;
@@ -17,18 +18,21 @@ public class MatchupService : IMatchupService
 {
     private readonly IRequestedPlayer _requestedPlayer;
     private readonly IPlayedMatchRepository _matches;
+    private readonly IGameDebriefRepository _debriefs;
     private readonly IChampionCatalog _champions;
     private readonly IItemCatalog _items;
 
     /// <summary>Initialise le service avec le compte suivi, les parties locales et les champions.</summary>
     /// <param name="requestedPlayer">Le joueur affiché par l'appareil.</param>
     /// <param name="matches">Les parties déjà lues.</param>
+    /// <param name="debriefs">Les débriefs, pour l'historique du matchup.</param>
     /// <param name="champions">La liste des champions.</param>
     /// <param name="items">Les objets du jeu.</param>
-    public MatchupService(IRequestedPlayer requestedPlayer, IPlayedMatchRepository matches, IChampionCatalog champions, IItemCatalog items)
+    public MatchupService(IRequestedPlayer requestedPlayer, IPlayedMatchRepository matches, IGameDebriefRepository debriefs, IChampionCatalog champions, IItemCatalog items)
     {
         _requestedPlayer = requestedPlayer;
         _matches = matches;
+        _debriefs = debriefs;
         _champions = champions;
         _items = items;
     }
@@ -62,6 +66,8 @@ public class MatchupService : IMatchupService
         IReadOnlyList<PlayedMatch> matches = await _matches.GetMatchupAsync(puuid, championId, opponentId, role, ct);
         List<PlayedMatch> counted = matches.Where(m => !m.IsRemake).ToList();
         int wins = counted.Count(m => m.Win);
+        List<MatchDetails> details = counted.Select(m => m.Details).OfType<MatchDetails>().ToList();
+        List<int> gaps = details.Where(d => d.Opponent is not null).Select(d => d.CreepScore - d.Opponent!.CreepScore).ToList();
         return new MatchupDto
         {
             Champion = await _champions.GetAsync(championId, ct),
@@ -71,7 +77,12 @@ public class MatchupService : IMatchupService
             Games = counted.Count,
             Wins = wins,
             WinRate = PlayedMatches.WinRate(wins, counted.Count),
-            Items = MatchupItems.Describe(counted, await _items.GetAllAsync(ct))
+            AverageKills = details.Count == 0 ? null : details.Average(d => d.Kills),
+            AverageDeaths = details.Count == 0 ? null : details.Average(d => d.Deaths),
+            AverageAssists = details.Count == 0 ? null : details.Average(d => d.Assists),
+            AverageCreepScoreGap = gaps.Count == 0 ? null : gaps.Average(),
+            Items = MatchupItems.Describe(counted, await _items.GetAllAsync(ct)),
+            History = DebriefHistory.Of(await _debriefs.GetMatchupAsync(puuid, championId, opponentId, role, ct))
         };
     }
 }

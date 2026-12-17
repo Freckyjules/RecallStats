@@ -1,0 +1,70 @@
+// Même bandeau que le débrief : champions à gauche, cases surface 2 poussées à droite.
+.bandeau {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+.identite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+h1 {
+  margin: 2px 0;
+  font-size: 20px;
+}
+
+p {
+  margin: 0;
+}
+
+.chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 0 auto;
+
+  div {
+    min-width: 120px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    background: var(--color-surface-2);
+  }
+
+  dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  small {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+}
+
+.victoire {
+  color: var(--color-win);
+}
+
+.defaite {
+  color: var(--color-loss);
+}
+
+// Entre 49 et 51 % de victoires, le matchup est équilibré.
+.egalite {
+  color: #fb923c;
+}

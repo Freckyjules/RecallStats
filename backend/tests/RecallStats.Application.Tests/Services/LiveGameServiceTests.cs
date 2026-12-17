@@ -28,7 +28,7 @@ public class LiveGameServiceTests
         _notes = new FakeMatchupNoteRepository();
         FakeChampionCatalog champions = new FakeChampionCatalog();
         _time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 20, 0, 0, TimeSpan.Zero));
-        _service = new LiveGameService(_device, champions, new MatchupService(_device, _matches, champions, new FakeItemCatalog()), _matches, _notes, new LiveGameTracker(), _time);
+        _service = new LiveGameService(_device, champions, new MatchupService(_device, _matches, new FakeGameDebriefRepository(), champions, new FakeItemCatalog()), _matches, _notes, new LiveGameTracker(), _time);
     }
 
     /// <summary>Le mode et le joueur décident de la situation annoncée.</summary>
@@ -160,12 +160,12 @@ public class LiveGameServiceTests
         Assert.Equal(50.0, game.Matchup?.WinRate);
     }
 
-    /// <summary>Seules les trois notes les plus récentes du matchup sont affichées, avec le nombre total.</summary>
+    /// <summary>Seules les cinq notes les plus récentes du matchup sont affichées, avec le nombre total.</summary>
     [Fact]
-    public async Task ObserveAsync_ShouldShowThreeMostRecentNotes_OfTheMatchup()
+    public async Task ObserveAsync_ShouldShowFiveMostRecentNotes_OfTheMatchup()
     {
         _game = LaneGame(LaneRole.Mid);
-        for (int day = 1; day <= 4; day++)
+        for (int day = 1; day <= 6; day++)
         {
             AddNote("Zed", $"note {day}", day);
         }
@@ -174,8 +174,8 @@ public class LiveGameServiceTests
 
         LiveGameDto game = await GetValueAsync();
 
-        Assert.Equal(4, game.NotesCount);
-        Assert.Equal(new[] { "note 4", "note 3", "note 2" }, game.RecentNotes.Select(n => n.Text));
+        Assert.Equal(6, game.NotesCount);
+        Assert.Equal(new[] { "note 6", "note 5", "note 4", "note 3", "note 2" }, game.RecentNotes.Select(n => n.Text));
     }
 
     /// <summary>L'adversaire corrigé à la main est gardé aux regards suivants, jusqu'à la partie suivante.</summary>

@@ -1,0 +1,29 @@
+// Même disposition que le débrief : objets à gauche, historique et notes à droite, mes parties centrées en bas.
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+.colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.droite {
+  display: grid;
+  gap: 16px;
+}
+
+.parties {
+  width: 100%;
+  max-width: 1180px;
+  justify-self: center;
+}
+
+@media (max-width: 900px) {
+  .colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,43 @@
+<section class="carte bandeau" aria-label="Bilan du matchup">
+  <div class="identite">
+    <app-portrait [nom]="matchup().champion.name" [source]="matchup().champion.imageUrl" [taille]="52" contour="moi" />
+    <span class="texte-aide">contre</span>
+    <app-portrait [nom]="matchup().opponent.name" [source]="matchup().opponent.imageUrl" [taille]="52" contour="adverse" />
+    <div>
+      <p class="libelle-section">{{ surtitre() }} · {{ matchup().roleLabel }}</p>
+      <h1>{{ matchup().champion.name }} contre {{ matchup().opponent.name }}</h1>
+    </div>
+  </div>
+  <dl class="chiffres">
+    <div>
+      <dt>Parties</dt>
+      <dd class="num">{{ parties() }}</dd>
+    </div>
+    <div>
+      <dt>Victoires</dt>
+      <dd class="num">
+        @if (matchup().games > 0) {
+          <span class="taux" [class]="couleurTaux()">{{ taux() }}</span>
+          <small><span class="victoire">{{ matchup().wins }} V</span> · <span class="defaite">{{ matchup().games - matchup().wins }} D</span></small>
+        } @else {
+          --
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Score moyen</dt>
+      <dd class="num">{{ score() }}</dd>
+    </div>
+    <div>
+      <dt>Écart de CS</dt>
+      <dd class="num">
+        @if (ecart(); as e) {
+          <span [class.victoire]="e.signe > 0" [class.defaite]="e.signe < 0">{{ e.texte }}</span>
+          <small>en fin de partie</small>
+        } @else {
+          --
+        }
+      </dd>
+    </div>
+  </dl>
+</section>

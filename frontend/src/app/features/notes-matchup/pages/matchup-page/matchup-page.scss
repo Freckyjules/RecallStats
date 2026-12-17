@@ -1,21 +1,28 @@
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 880px;
-  margin: 48px auto 0;
+  display: block;
 }
 
-h1 {
-  font-size: 28px;
+.entete-notes {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
 }
 
 .notes {
   display: block;
-  margin-top: 20px;
+  margin-top: 12px;
+}
+
+.plus {
+  display: block;
+  margin: 12px auto 0;
+}
+
+.ajout {
+  margin: 20px 0 8px;
 }
 
 .vide {
-  margin: 20px 0 4px;
+  margin: 12px 0 4px;
   color: var(--color-text-muted);
 }

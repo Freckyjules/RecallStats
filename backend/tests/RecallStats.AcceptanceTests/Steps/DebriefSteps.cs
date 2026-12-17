@@ -378,7 +378,7 @@ public class DebriefSteps
     [Then("l'historique du matchup affiche {string}")]
     public void ThenHistoryShows(string text)
     {
-        DebriefHistoryDto history = _state.Displayed!.History;
+        DebriefHistoryDto history = History();
         string shown = history.Count == 0
             ? "Premier débrief sur ce matchup"
             : $"{Count(history.Count, "débrief")} · {Count(history.Wins, "victoire")} · {Count(history.Losses, "défaite")}";
@@ -391,7 +391,7 @@ public class DebriefSteps
     [Then("l'historique du matchup affiche {string} à {string}")]
     public void ThenHistoryAverageIs(string criterion, string average)
     {
-        double? value = _state.Displayed!.History.Averages.Single(a => a.Label == criterion).Average;
+        double? value = History().Averages.Single(a => a.Label == criterion).Average;
         Assert.Equal(average, value is double v ? v.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) : "--");
     }
 
@@ -567,6 +567,12 @@ public class DebriefSteps
         }
 
         _context.LastResponse = await _context.Client.PostAsJsonAsync(DebriefsUrl, _state.Draft, ScenarioContextApi.JsonOptions);
+    }
+
+    // L'historique du débrief ouvert, ou à défaut celui de la page du matchup.
+    private DebriefHistoryDto History()
+    {
+        return _state.Displayed?.History ?? _context.MatchupPage?.History ?? throw new InvalidOperationException("Ni débrief ni page de matchup ouverts.");
     }
 
     private static string Heading(PreviousDebriefDto debrief) => $"{debrief.GameEndAt:dd/MM} · {(debrief.Win ? "Victoire" : "Défaite")} · {debrief.Score}";
