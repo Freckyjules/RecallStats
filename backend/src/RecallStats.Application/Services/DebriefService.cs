@@ -79,6 +79,11 @@ public class DebriefService : IDebriefService
         ChampionDto champion = await _champions.GetAsync(match.ChampionName, ct);
         ChampionDto opponent = await _champions.GetAsync(opponentName, ct);
         List<DebriefCriterionDto> criteria = DebriefCriteria.Describe();
+
+        // La partie débriefée n'est pas l'une des précédentes, même une fois enregistrée.
+        List<GameDebrief> previous = (await _debriefs.GetMatchupAsync(account.Puuid, champion.Id, opponent.Id, role, ct))
+            .Where(d => d.MatchId != match.MatchId)
+            .ToList();
         LaneDuelDto? duel = await ReadDuelAsync(account, match, opponentName, ct);
         if (duel is not null)
         {
@@ -108,7 +113,8 @@ public class DebriefService : IDebriefService
             IsSaved = saved is not null,
             SavedRatings = saved is null ? null : DebriefRatingScale.ToDto(saved.Ratings),
             Criteria = criteria,
-            Previous = await PreviousAsync(account.Puuid, match.MatchId, champion.Id, opponent.Id, role, ct)
+            History = DebriefHistory.Of(previous),
+            Previous = await PreviousAsync(account.Puuid, previous, ct)
         };
     }
 
@@ -247,10 +253,8 @@ public class DebriefService : IDebriefService
         return LeaguePointsChanges.ByMatch(played, snapshots).TryGetValue(match.MatchId, out int change) ? change : null;
     }
 
-    // La partie débriefée n'est pas l'une des précédentes, même une fois enregistrée.
-    private async Task<List<PreviousDebriefDto>> PreviousAsync(string puuid, string matchId, string championId, string opponentId, LaneRole role, CancellationToken ct)
+    private async Task<List<PreviousDebriefDto>> PreviousAsync(string puuid, List<GameDebrief> debriefs, CancellationToken ct)
     {
-        List<GameDebrief> debriefs = (await _debriefs.GetMatchupAsync(puuid, championId, opponentId, role, ct)).Where(d => d.MatchId != matchId).ToList();
         List<string> ids = debriefs.Select(d => d.MatchId).ToList();
         Dictionary<string, string> keyPoints = (await _notes.GetByMatchesAsync(puuid, ids, ct))
             .Where(n => n.MatchId is not null)

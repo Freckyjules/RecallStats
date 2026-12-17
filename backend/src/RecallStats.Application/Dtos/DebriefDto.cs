@@ -7,6 +7,7 @@ public class DebriefDto
     private bool _isSaved;
     private DebriefRatingsDto? _savedRatings;
     private List<DebriefCriterionDto> _criteria;
+    private DebriefHistoryDto _history;
     private List<PreviousDebriefDto> _previous;
 
     /// <summary>Résumé de la partie.</summary>
@@ -37,6 +38,13 @@ public class DebriefDto
         set { _criteria = value; }
     }
 
+    /// <summary>Historique du matchup, calculé sur les débriefs déjà enregistrés.</summary>
+    public DebriefHistoryDto History
+    {
+        get { return _history; }
+        set { _history = value; }
+    }
+
     /// <summary>Débriefs déjà enregistrés sur ce matchup, du plus récent au plus ancien.</summary>
     public List<PreviousDebriefDto> Previous
     {
@@ -51,6 +59,7 @@ public class DebriefDto
         _isSaved = false;
         _savedRatings = null;
         _criteria = new List<DebriefCriterionDto>();
+        _history = new DebriefHistoryDto();
         _previous = new List<PreviousDebriefDto>();
     }
 }
