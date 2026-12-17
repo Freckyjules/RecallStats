@@ -34,6 +34,7 @@
 
     <div class="cote">
       <app-historique-matchup [historique]="d.history" [matchup]="d.game.champion.name + ' contre ' + d.game.opponent.name" />
+      <app-debriefs-precedents [debriefs]="d.previous" />
     </div>
   </div>
 } @else if (erreurChargement()) {

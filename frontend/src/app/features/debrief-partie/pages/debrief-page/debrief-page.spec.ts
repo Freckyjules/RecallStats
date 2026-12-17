@@ -170,6 +170,20 @@ describe('DebriefPage', () => {
     expect(element().querySelector('app-historique-matchup')?.textContent).toContain('Premier débrief sur ce matchup');
   });
 
+  it('relit les débriefs précédents : en-tête, point clé et plaisir de jeu seulement quand il est noté', async () => {
+    const previous = [
+      { matchId: 'EUW1_9', gameEndAt: '2026-12-12T12:00:00Z', win: true, score: '7 / 3 / 9', keyPoint: "Attendre la 6 pour l'all-in", ratings: { ...notesVides(), enjoyment: 4 } },
+      { matchId: 'EUW1_8', gameEndAt: '2026-11-28T12:00:00Z', win: false, score: '2 / 8 / 4', keyPoint: null, ratings: notesVides() },
+    ];
+    await ouvrir({ ...DEBRIEF, previous });
+
+    const lignes = [...element().querySelectorAll('app-debriefs-precedents li')];
+    expect(lignes.map((l) => l.querySelector('.entete')?.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['12/12 · Victoire · 7 / 3 / 9', '28/11 · Défaite · 2 / 8 / 4']);
+    expect(lignes[0].querySelector('.plaisir')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Plaisir de jeu 4 / 5');
+    expect(lignes[1].querySelector('.plaisir')).toBeNull();
+    expect(lignes[1].querySelector('.point-cle')).toBeNull();
+  });
+
   it('ignore le débrief et revient aux statistiques', async () => {
     await ouvrir();
 

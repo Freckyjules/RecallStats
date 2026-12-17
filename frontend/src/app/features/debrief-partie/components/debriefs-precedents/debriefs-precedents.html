@@ -1,0 +1,34 @@
+<section class="carte" aria-label="Débriefs précédents">
+  <p class="libelle-section">Débriefs précédents</p>
+  @if (debriefs().length === 0) {
+    <p class="texte-aide">Premier débrief sur ce matchup</p>
+  } @else {
+    <ol>
+      @for (debrief of debriefs(); track debrief.matchId) {
+        <li>
+          <p class="entete texte-aide num">
+            {{ jour(debrief.gameEndAt) }} ·
+            <span [class.victoire]="debrief.win" [class.defaite]="!debrief.win">{{ debrief.win ? 'Victoire' : 'Défaite' }}</span>
+            @if (debrief.score) {
+              · <span class="score">{{ debrief.score }}</span>
+            }
+          </p>
+          @if (debrief.keyPoint) {
+            <p class="point-cle">{{ debrief.keyPoint }}</p>
+          }
+          @if (debrief.ratings.enjoyment !== null) {
+            <p class="plaisir texte-aide">
+              Plaisir de jeu
+              <span class="mini" aria-hidden="true">
+                @for (segment of segments; track segment) {
+                  <span [class.pleine]="segment <= debrief.ratings.enjoyment!"></span>
+                }
+              </span>
+              <span class="num">{{ debrief.ratings.enjoyment }} / 5</span>
+            </p>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

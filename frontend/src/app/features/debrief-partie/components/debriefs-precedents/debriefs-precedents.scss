@@ -1,0 +1,60 @@
+// Charte : un débrief par ligne, séparés par un filet surface 2 ; plaisir de jeu en petites barres accent 2.
+p {
+  margin: 0;
+}
+
+ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 12px 0;
+  border-top: 1px solid var(--color-surface-2);
+}
+
+.entete {
+  font-size: 12px;
+}
+
+.score {
+  color: var(--color-text);
+}
+
+.point-cle {
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+.plaisir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.mini {
+  display: flex;
+  gap: 3px;
+
+  span {
+    width: 14px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--color-surface-2);
+  }
+
+  .pleine {
+    background: var(--color-accent-2);
+  }
+}
+
+.victoire {
+  color: var(--color-win);
+}
+
+.defaite {
+  color: var(--color-loss);
+}
