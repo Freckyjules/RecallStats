@@ -101,6 +101,13 @@ public class FakeRiotStatsClient : IRiotStatsClient
         return Task.FromResult(events);
     }
 
+    /// <inheritdoc />
+    public Task<LaneDuelDto?> GetLaneDuelAsync(string matchId, string puuid, string opponentChampionName, string region, CancellationToken ct)
+    {
+        ThrowIfUnavailable(puuid);
+        return Task.FromResult<LaneDuelDto?>(null);
+    }
+
     private void ThrowIfUnavailable(string puuid)
     {
         if (_isUnavailable || puuid == _unavailablePuuid)

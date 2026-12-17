@@ -4,7 +4,7 @@ import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { ChangementNote, Evaluation } from '../../components/evaluation/evaluation';
 import { ResumePartie } from '../../components/resume-partie/resume-partie';
-import { Debrief, DebriefRatings, notesVides } from '../../models/debrief';
+import { CleCritere, Debrief, DebriefRatings, notesProposees, notesVides } from '../../models/debrief';
 import { Debriefs } from '../../services/debriefs';
 import { messageDebrief } from '../../services/messages-debrief';
 
@@ -32,6 +32,7 @@ export class DebriefPage {
   protected readonly erreurChargement = signal<string | null>(null);
   protected readonly pointCle = signal('');
   protected readonly notes = signal<DebriefRatings>(notesVides());
+  protected readonly touches = signal<ReadonlySet<CleCritere>>(new Set());
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly adversaire = computed(() => this.debrief()?.game.opponent.name ?? '');
@@ -52,6 +53,7 @@ export class DebriefPage {
 
   protected noter({ cle, valeur }: ChangementNote): void {
     this.notes.update((notes) => ({ ...notes, [cle]: valeur }));
+    this.touches.update((touches) => new Set(touches).add(cle));
     this.erreur.set(null);
   }
 
@@ -87,8 +89,13 @@ export class DebriefPage {
     this.erreurChargement.set(null);
     this.pointCle.set('');
     this.notes.set(notesVides());
+    this.touches.set(new Set());
     this.api.lire(matchId).subscribe({
-      next: (debrief) => this.debrief.set(debrief),
+      next: (debrief) => {
+        // Les notes proposées partent avec le débrief tant que le joueur n'y touche pas.
+        this.notes.set(notesProposees(debrief.criteria));
+        this.debrief.set(debrief);
+      },
       error: (e) => this.erreurChargement.set(messageDebrief(lireProblemDetails(e))),
     });
   }

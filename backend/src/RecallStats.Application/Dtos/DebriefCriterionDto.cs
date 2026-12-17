@@ -7,6 +7,8 @@ public class DebriefCriterionDto
     private string _group;
     private string _label;
     private string? _hint;
+    private int? _suggestion;
+    private string? _reason;
 
     /// <summary>Clé stable du critère, celle de <see cref="DebriefRatingsDto"/> (ex. <c>earlyLane</c>).</summary>
     public string Key
@@ -36,6 +38,20 @@ public class DebriefCriterionDto
         set { _hint = value; }
     }
 
+    /// <summary>Note proposée d'après le déroulé de la partie ; <c>null</c> sans proposition.</summary>
+    public int? Suggestion
+    {
+        get { return _suggestion; }
+        set { _suggestion = value; }
+    }
+
+    /// <summary>Ce qui justifie la proposition, ou pourquoi il n'y en a pas ; <c>null</c> sans rien à dire.</summary>
+    public string? Reason
+    {
+        get { return _reason; }
+        set { _reason = value; }
+    }
+
     /// <summary>Initialise un critère vide.</summary>
     public DebriefCriterionDto()
     {
@@ -43,5 +59,7 @@ public class DebriefCriterionDto
         _group = string.Empty;
         _label = string.Empty;
         _hint = null;
+        _suggestion = null;
+        _reason = null;
     }
 }

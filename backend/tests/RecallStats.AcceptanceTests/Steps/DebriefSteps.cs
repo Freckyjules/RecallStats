@@ -88,6 +88,96 @@ public class DebriefSteps
         // Le faux Riot ne publie aucun déroulé tant qu'un scénario ne le demande pas.
     }
 
+    /// <summary>Pendant une phase de lane, le joueur a tué son adversaire et est mort contre lui, puis finit la phase avec un écart de CS.</summary>
+    /// <param name="phase">La phase, telle qu'à l'écran.</param>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="opponent">Son adversaire.</param>
+    /// <param name="kills">Kills sur l'adversaire.</param>
+    /// <param name="deaths">Morts contre lui.</param>
+    /// <param name="gap">Écart de CS en fin de phase.</param>
+    [Given("pendant {string}, {string} a tué {string} {int} fois, est mort contre lui {int} fois et finit avec {int} CS d'écart")]
+    public void GivenPhaseDuel(string phase, string riotId, string opponent, int kills, int deaths, int gap)
+    {
+        (int from, int to) = PhaseMinutes(phase);
+        LaneDuelDto duel = LaneDuelBuilder.Lane(30, to, gap);
+        LaneDuelBuilder.AddKills(duel, from * 60 + 20, kills, true, false);
+        LaneDuelBuilder.AddKills(duel, from * 60 + 40, deaths, false, false);
+        _context.Riot.LaneDuel = duel;
+    }
+
+    /// <summary>Le joueur a un écart de CS avec son adversaire à 15 minutes.</summary>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="gap">L'écart.</param>
+    /// <param name="opponent">L'adversaire.</param>
+    [Given("{string} a {int} CS d'écart avec {string} à 15 min")]
+    public void GivenGapAtFifteen(string riotId, int gap, string opponent) => _context.Riot.LaneDuel = LaneDuelBuilder.Lane(30, 15, gap);
+
+    /// <summary>Le joueur et son adversaire se sont tués en un contre un.</summary>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="opponent">L'adversaire.</param>
+    /// <param name="kills">Kills sur l'adversaire.</param>
+    /// <param name="deaths">Morts contre lui.</param>
+    [Given("{string} a tué {string} {int} fois et est mort contre lui {int} fois, sans aide d'un côté comme de l'autre")]
+    public void GivenSoloDuels(string riotId, string opponent, int kills, int deaths)
+    {
+        LaneDuelDto duel = LaneDuelBuilder.Lane(30, 15, 0);
+        LaneDuelBuilder.AddKills(duel, 20 * 60, kills, true, true);
+        LaneDuelBuilder.AddKills(duel, 22 * 60, deaths, false, true);
+        _context.Riot.LaneDuel = duel;
+    }
+
+    /// <summary>Le joueur a participé à une part des kills de son équipe.</summary>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="share">La part, en pourcentage.</param>
+    [Given("{string} a participé à {int} % des kills de son équipe")]
+    public void GivenKillParticipation(string riotId, int share)
+    {
+        _context.Riot.NextDetails = new MatchDetails { KillParticipation = share, DurationSeconds = 27 * 60 };
+        _context.Riot.LaneDuel = LaneDuelBuilder.Lane(27, 15, 0);
+    }
+
+    /// <summary>La partie a duré un nombre de minutes donné.</summary>
+    /// <param name="minutes">La durée.</param>
+    [Given("la partie s'est terminée à {int} min")]
+    [Given("la partie a duré {int} min")]
+    public void GivenGameLasted(int minutes)
+    {
+        _context.Riot.NextDetails = new MatchDetails { DurationSeconds = minutes * 60 };
+        _context.Riot.LaneDuel = LaneDuelBuilder.Lane(minutes, 15, 0);
+    }
+
+    /// <summary>Après 30 minutes, le joueur a tué son adversaire sans mourir contre lui.</summary>
+    /// <param name="riotId">Le joueur.</param>
+    /// <param name="opponent">L'adversaire.</param>
+    /// <param name="kills">Kills sur l'adversaire.</param>
+    [Given("après 30 min, {string} a tué {string} {int} fois sans mourir contre lui")]
+    public void GivenLateKills(string riotId, string opponent, int kills)
+    {
+        LaneDuelDto duel = _context.Riot.LaneDuel ?? LaneDuelBuilder.Lane(36, 15, 0);
+        LaneDuelBuilder.AddKills(duel, 31 * 60, kills, true, false);
+        _context.Riot.LaneDuel = duel;
+    }
+
+    /// <summary>Riot donne un déroulé où un critère reçoit une note proposée.</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="rating">La note proposée.</param>
+    [Given("{string} propose {int}")]
+    public async Task GivenCriterionProposesAsync(string criterion, int rating)
+    {
+        if (criterion != "Engagements" || rating != 4)
+        {
+            throw new PendingStepException();
+        }
+
+        GivenSoloDuels(RiotId, "Zed", 2, 1);
+        await WhenDebriefIsDisplayedAsync();
+        ThenCriterionProposes(criterion, rating);
+    }
+
+    /// <summary>Riot ne répond plus.</summary>
+    [Given("le service Riot ne répond pas")]
+    public void GivenRiotIsDown() => _context.Riot.IsUnavailable = true;
+
     /// <summary>Ouvre une page de l'application : la fin de partie est relue.</summary>
     /// <param name="page">La page.</param>
     [When("j'ouvre la page {string}")]
@@ -114,6 +204,10 @@ public class DebriefSteps
         _state.Draft.KeyPoint = keyPoint;
         await SaveAsync();
     }
+
+    /// <summary>Enregistre le débrief tel qu'il est : les notes proposées et non touchées partent avec lui.</summary>
+    [When("j'enregistre le débrief")]
+    public async Task WhenISaveDebriefAsync() => await SaveAsync();
 
     /// <summary>Enregistre un débrief sans rien y mettre.</summary>
     [When("j'enregistre le débrief sans noter de critère ni écrire de point clé")]
@@ -150,14 +244,49 @@ public class DebriefSteps
     [Then("{string} affiche {string}")]
     public void ThenCriterionShows(string criterion, string shown)
     {
-        if (!_state.Touched.Contains(criterion))
-        {
-            // Sans action du joueur, la valeur affichée est la note proposée : elle vient avec US-6.3.
-            throw new PendingStepException();
-        }
+        Assert.Equal(shown, Shown(criterion));
+    }
 
-        int? rating = RatingKeys.Get(_state.Draft.Ratings, Key(criterion));
-        Assert.Equal(shown, rating is null ? "Non noté" : $"{rating} / 5");
+    /// <summary>Vérifie la valeur affichée pour un critère et la raison écrite à côté.</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="shown">Le texte attendu, ex. « Non noté ».</param>
+    /// <param name="reason">La raison attendue.</param>
+    [Then("{string} affiche {string} avec la raison {string}")]
+    public void ThenCriterionShowsWithReason(string criterion, string shown, string reason)
+    {
+        Assert.Equal(shown, Shown(criterion));
+        Assert.Equal(reason, Criterion(criterion).Reason);
+    }
+
+    /// <summary>Vérifie la note proposée d'un critère.</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="rating">La note attendue.</param>
+    [Then("{string} propose {int}")]
+    public void ThenCriterionProposes(string criterion, int rating) => Assert.Equal(rating, Criterion(criterion).Suggestion);
+
+    /// <summary>Vérifie la note proposée d'un critère et sa raison.</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="rating">La note attendue.</param>
+    /// <param name="reason">La raison attendue.</param>
+    [Then("{string} propose {int} avec la raison {string}")]
+    public void ThenCriterionProposesWithReason(string criterion, int rating, string reason)
+    {
+        Assert.Equal(rating, Criterion(criterion).Suggestion);
+        Assert.Equal(reason, Criterion(criterion).Reason);
+    }
+
+    /// <summary>Vérifie qu'aucune note n'est proposée.</summary>
+    [Then("aucun critère n'est proposé")]
+    public void ThenNothingIsProposed() => Assert.All(_state.Displayed!.Criteria, c => Assert.Null(c.Suggestion));
+
+    /// <summary>Vérifie que le débrief s'enregistre quand même, noté à la main.</summary>
+    [Then("je peux noter les critères et enregistrer le débrief")]
+    public async Task ThenICanRateAndSaveAsync()
+    {
+        _context.Riot.IsUnavailable = false;
+        Rate("Engagements", 3);
+        await SaveAsync();
+        Assert.True(_context.LastResponse.IsSuccessStatusCode);
     }
 
     /// <summary>Vérifie les critères de l'évaluation, groupe par groupe, dans l'ordre de l'écran.</summary>
@@ -266,10 +395,30 @@ public class DebriefSteps
         return _state.Displayed!.SavedRatings ?? throw new InvalidOperationException("Aucun débrief n'est enregistré pour cette partie.");
     }
 
+    // Sans action du joueur, la valeur affichée est la note proposée.
+    private string Shown(string criterion)
+    {
+        int? rating = _state.Touched.Contains(criterion) ? RatingKeys.Get(_state.Draft.Ratings, Key(criterion)) : Criterion(criterion).Suggestion;
+        return rating is null ? "Non noté" : $"{rating} / 5";
+    }
+
+    private DebriefCriterionDto Criterion(string criterion) => _state.Displayed!.Criteria.Single(c => c.Label == criterion);
+
     private void Rate(string criterion, int? rating)
     {
         RatingKeys.Set(_state.Draft.Ratings, Key(criterion), rating);
         _state.Touched.Add(criterion);
+    }
+
+    private static (int From, int To) PhaseMinutes(string phase)
+    {
+        return phase switch
+        {
+            "Début de lane" => (0, LaneDuelBuilder.EarlyEndMinute),
+            "Avant le niveau 6" => (LaneDuelBuilder.EarlyEndMinute, LaneDuelBuilder.SixMinute),
+            "Après le niveau 6" => (LaneDuelBuilder.SixMinute, DebriefSuggestions.LaneEndMinute),
+            _ => throw new ArgumentOutOfRangeException(nameof(phase), phase, "Phase inconnue.")
+        };
     }
 
     private static string Key(string criterion) => DebriefCriteria.Describe().Single(c => c.Label == criterion).Key;
@@ -304,6 +453,16 @@ public class DebriefSteps
     private async Task SaveAsync()
     {
         _state.Draft.MatchId = Ended().MatchId;
+
+        // L'écran envoie aussi les notes proposées auxquelles le joueur n'a pas touché.
+        if (_state.Displayed?.Game.MatchId == _state.Draft.MatchId)
+        {
+            foreach (DebriefCriterionDto criterion in _state.Displayed.Criteria.Where(c => !_state.Touched.Contains(c.Label)))
+            {
+                RatingKeys.Set(_state.Draft.Ratings, criterion.Key, criterion.Suggestion);
+            }
+        }
+
         _context.LastResponse = await _context.Client.PostAsJsonAsync(DebriefsUrl, _state.Draft, ScenarioContextApi.JsonOptions);
     }
 

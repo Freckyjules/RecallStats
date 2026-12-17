@@ -50,6 +50,10 @@ export interface DebriefCriterion {
   group: string;
   label: string;
   hint: string | null;
+  /** Note proposée d'après le déroulé de la partie ; `null` sans proposition. */
+  suggestion: number | null;
+  /** Ce qui justifie la proposition, ou pourquoi il n'y en a pas. */
+  reason: string | null;
 }
 
 /** Débrief d'une partie (`GET /api/debriefs/{matchId}`). */
@@ -67,6 +71,15 @@ export interface SaveDebriefRequest {
   matchId: string;
   keyPoint: string | null;
   ratings: DebriefRatings;
+}
+
+/** Notes de départ : celles que propose la partie, les autres non notées. */
+export function notesProposees(criteres: DebriefCriterion[]): DebriefRatings {
+  const notes = notesVides();
+  for (const critere of criteres) {
+    notes[critere.key] = critere.suggestion;
+  }
+  return notes;
 }
 
 /** Aucun critère noté. */

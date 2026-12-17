@@ -78,6 +78,13 @@ public class DebriefService : IDebriefService
         GameDebrief? saved = await _debriefs.FindAsync(account.Puuid, match.MatchId, ct);
         ChampionDto champion = await _champions.GetAsync(match.ChampionName, ct);
         ChampionDto opponent = await _champions.GetAsync(opponentName, ct);
+        List<DebriefCriterionDto> criteria = DebriefCriteria.Describe();
+        LaneDuelDto? duel = await ReadDuelAsync(account, match, opponentName, ct);
+        if (duel is not null)
+        {
+            DebriefSuggestions.Fill(criteria, duel, match.Details, opponent.Name);
+        }
+
         return new DebriefDto
         {
             Game = new DebriefGameDto
@@ -100,7 +107,7 @@ public class DebriefService : IDebriefService
             },
             IsSaved = saved is not null,
             SavedRatings = saved is null ? null : DebriefRatingScale.ToDto(saved.Ratings),
-            Criteria = DebriefCriteria.Describe(),
+            Criteria = criteria,
             Previous = await PreviousAsync(account.Puuid, match.MatchId, champion.Id, opponent.Id, role, ct)
         };
     }
@@ -212,6 +219,19 @@ public class DebriefService : IDebriefService
         catch (ExternalServiceUnavailableException)
         {
             // Riot ne répond pas : le résumé s'affiche sans le score ni les CS.
+        }
+    }
+
+    // Sans le déroulé de la partie, aucune note n'est proposée : le joueur note seul.
+    private async Task<LaneDuelDto?> ReadDuelAsync(TrackedAccount account, PlayedMatch match, string opponentName, CancellationToken ct)
+    {
+        try
+        {
+            return await _riot.GetLaneDuelAsync(match.MatchId, account.Puuid, opponentName, account.Region, ct);
+        }
+        catch (ExternalServiceUnavailableException)
+        {
+            return null;
         }
     }
 

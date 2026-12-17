@@ -19,7 +19,13 @@ export interface ChangementNote {
 export class Evaluation {
   readonly criteres = input.required<DebriefCriterion[]>();
   readonly notes = input.required<DebriefRatings>();
+  /** Critères notés ou effacés par le joueur : leurs barres ne sont plus des propositions. */
+  readonly touches = input<ReadonlySet<CleCritere>>(new Set());
   readonly changer = output<ChangementNote>();
+
+  protected suggeree(critere: DebriefCriterion): boolean {
+    return critere.suggestion !== null && !this.touches().has(critere.key) && this.notes()[critere.key] === critere.suggestion;
+  }
 
   /** Critères rangés par groupe, dans l'ordre reçu. */
   protected readonly groupes = computed(() => {

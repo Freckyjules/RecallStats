@@ -99,6 +99,13 @@ public class FakeRiotTopPlayerClient : IRiotTopPlayerClient
     }
 
     /// <inheritdoc />
+    public Task<LaneDuelDto?> GetLaneDuelAsync(string matchId, string puuid, string opponentChampionName, string region, CancellationToken ct)
+    {
+        // Les meilleurs joueurs ne servent qu'aux objets : leur duel de lane n'est jamais lu.
+        return Task.FromResult<LaneDuelDto?>(null);
+    }
+
+    /// <inheritdoc />
     public Task<IReadOnlyList<RiotMatchPlayerDto>> GetMatchPlayersAsync(string matchId, string region, CancellationToken ct)
     {
         Record($"joueurs:{matchId}");
