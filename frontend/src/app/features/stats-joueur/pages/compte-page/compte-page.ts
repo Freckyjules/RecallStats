@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { CompteAffiche } from '../../../../core/compte/compte-affiche';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
@@ -22,6 +23,10 @@ type Etat = 'chargement' | 'formulaire' | 'compte' | 'erreur';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComptePage implements OnInit {
+  /** Ouverte depuis le compte de l'en-tête : la page propose tout de suite un autre compte, puis revient aux statistiques. */
+  readonly changer = input(false);
+
+  private readonly router = inject(Router);
   private readonly compteSuivi = inject(CompteSuivi);
   private readonly compteAffiche = inject(CompteAffiche);
   private readonly suivi = inject(SuiviPartie);
@@ -45,6 +50,11 @@ export class ComptePage implements OnInit {
       next: (serveurs) => {
         this.serveurs.set(serveurs);
         if (!this.compteAffiche.joueur()) {
+          this.ouvrirFormulaire();
+          return;
+        }
+        if (this.changer()) {
+          this.compte.set({ ...this.compteAffiche.joueur()!, ...decouper(this.compteAffiche.joueur()!.riotId) });
           this.ouvrirFormulaire();
           return;
         }
@@ -78,6 +88,9 @@ export class ComptePage implements OnInit {
         // Nouveau compte : ses parties se lisent tout de suite, sans attendre la prochaine vérification.
         this.suivi.relancer();
         this.synchro.relancer();
+        if (this.changer()) {
+          void this.router.navigateByUrl('/');
+        }
       },
       error: (e) => {
         this.enCours.set(false);
@@ -93,6 +106,10 @@ export class ComptePage implements OnInit {
 
   protected annuler(): void {
     this.erreur.set(null);
+    if (this.changer()) {
+      void this.router.navigateByUrl('/');
+      return;
+    }
     this.etat.set('compte');
   }
 
@@ -113,3 +130,9 @@ export class ComptePage implements OnInit {
   }
 }
 
+
+/** Pseudo et tag d'un Riot ID, pour présenter le compte affiché sans le redemander à l'API. */
+function decouper(riotId: string): { gameName: string; tagLine: string } {
+  const [gameName, tagLine = ''] = riotId.split('#');
+  return { gameName, tagLine };
+}
