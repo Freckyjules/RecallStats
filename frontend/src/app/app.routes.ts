@@ -16,6 +16,13 @@ export const routes: Routes = [
     loadChildren: () => import('./features/partie-en-cours/partie-en-cours.routes').then((m) => m.routes),
   },
   {
+    // Le compte affiché, ouvert sur le choix d'un autre compte : c'est la page du compte de l'en-tête.
+    path: 'compte',
+    loadComponent: () => import('./features/stats-joueur/pages/compte-page/compte-page').then((m) => m.ComptePage),
+    data: { changer: true },
+    title: 'Compte · RecallStats',
+  },
+  {
     path: 'parametres',
     loadChildren: () => import('./features/parametres/parametres.routes').then((m) => m.routes),
   },
