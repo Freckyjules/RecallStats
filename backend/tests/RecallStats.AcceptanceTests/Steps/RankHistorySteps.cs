@@ -174,17 +174,6 @@ public class RankHistorySteps
         Assert.Contains(second, labels);
     }
 
-    /// <summary>Vérifie que deux jours ont un point.</summary>
-    /// <param name="first">Premier jour, JJ/MM/AAAA.</param>
-    /// <param name="second">Second jour, JJ/MM/AAAA.</param>
-    [Then("la courbe affiche des points le {word} et le {word}")]
-    public async Task ThenCurveHasPointsOnAsync(string first, string second)
-    {
-        List<DateOnly> dates = (await _context.CurrentHistoryAsync()).Points.Select(p => p.Date).ToList();
-
-        Assert.Equal(new[] { RankParser.Date(first), RankParser.Date(second) }, dates);
-    }
-
     /// <summary>Vérifie les jours nommés sous la courbe : un par jour joué, comme à l'écran (« mar 1 »).</summary>
     /// <param name="first">Nom du premier jour.</param>
     /// <param name="second">Nom du second jour.</param>
@@ -199,16 +188,6 @@ public class RankHistorySteps
             .ToList();
 
         Assert.Equal(new[] { first, second }, days);
-    }
-
-    /// <summary>Vérifie qu'un jour n'a pas de point.</summary>
-    /// <param name="date">Le jour, JJ/MM/AAAA.</param>
-    [Then("la courbe n'affiche pas de point le {word}")]
-    public async Task ThenCurveHasNoPointOnAsync(string date)
-    {
-        RankHistoryDto history = await _context.CurrentHistoryAsync();
-
-        Assert.DoesNotContain(history.Points, p => p.Date == RankParser.Date(date));
     }
 
     /// <summary>Vérifie le détail d'un point en affichage par partie.</summary>
@@ -243,10 +222,16 @@ public class RankHistorySteps
         await _context.LoadStatsAsync();
     }
 
-    // Le détail tel que l'écran l'affiche au survol : la date, le rang, l'écart de LP, puis le résultat et le champion s'ils sont connus.
+    // Le détail tel que l'écran l'affiche au survol : la date, le rang, l'écart de LP (ou « Pas de partie » un jour creux),
+    // puis le résultat et le champion s'ils sont connus.
     private static List<string> Detail(RankPointDto point)
     {
         List<string> detail = new List<string> { point.Date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture), RankText(point) };
+        if (!point.Played)
+        {
+            detail.Add("Pas de partie");
+        }
+
         if (point.LeaguePointsChange is int change)
         {
             detail.Add(change > 0 ? $"+{change} LP" : $"{change} LP");

@@ -319,17 +319,28 @@ Fonctionnalité: Statistiques du joueur
       Quand je choisis la période "30 derniers jours"
       Alors la courbe affiche 5 points
 
-  Règle: En affichage par jour, un jour sans partie n'a pas de point
+  Règle: En affichage par jour, un jour sans partie garde le rang de la veille
 
     @US-1.4
-    Scénario: Relier directement deux jours joués autour d'un jour sans partie
+    Scénario: Garder le rang à plat les jours sans partie, puis monter le jour joué
+      Étant donné que l'historique de "Zephyr#EUW" en "Solo/Duo" contient les parties suivantes :
+        | date       | résultat | champion | rang  | lp |
+        | 01/12/2026 | Victoire | Ahri     | Or II | 45 |
+        | 04/12/2026 | Victoire | Ahri     | Or II | 63 |
+      Quand je choisis l'affichage "Par jour"
+      Alors la courbe affiche 4 points
+      Et le point du 03/12/2026 correspond à "Or II 45 LP"
+      Et le point du 04/12/2026 correspond à "Or II 63 LP"
+
+    @US-1.4
+    Scénario: Signaler un jour sans partie au survol
       Étant donné que l'historique de "Zephyr#EUW" en "Solo/Duo" contient les parties suivantes :
         | date       | résultat | champion | rang  | lp |
         | 01/12/2026 | Victoire | Ahri     | Or II | 45 |
         | 03/12/2026 | Victoire | Ahri     | Or II | 63 |
       Quand je choisis l'affichage "Par jour"
-      Alors la courbe affiche des points le 01/12/2026 et le 03/12/2026
-      Et la courbe n'affiche pas de point le 02/12/2026
+      Et je survole le point du 02/12/2026
+      Alors le détail affiche "02/12/2026", "Or II 45 LP" et "Pas de partie"
 
   Règle: Sous la courbe, chaque jour joué a sa bande, à son nom
 
