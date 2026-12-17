@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { lireProblemDetails } from '../../../../core/api/problem-details';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { ChangementNote, Evaluation } from '../../components/evaluation/evaluation';
+import { HistoriqueMatchup } from '../../components/historique-matchup/historique-matchup';
 import { ResumePartie } from '../../components/resume-partie/resume-partie';
 import { CleCritere, Debrief, DebriefRatings, notesProposees, notesVides } from '../../models/debrief';
 import { Debriefs } from '../../services/debriefs';
@@ -14,7 +15,7 @@ const LONGUEUR_MAX = 500;
 /** Débrief de la partie qui vient de se terminer : résumé, évaluation et point clé à retenir. */
 @Component({
   selector: 'app-debrief-page',
-  imports: [Evaluation, ResumePartie],
+  imports: [Evaluation, HistoriqueMatchup, ResumePartie],
   templateUrl: './debrief-page.html',
   styleUrl: './debrief-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

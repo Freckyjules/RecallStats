@@ -31,6 +31,7 @@ const DEBRIEF: Debrief = {
     { key: 'allIn', group: 'Combat', label: 'Engagements', hint: null, suggestion: null, reason: null },
     { key: 'enjoyment', group: 'Ressenti', label: 'Plaisir de jeu', hint: null, suggestion: null, reason: null },
   ],
+  history: { count: 0, wins: 0, losses: 0, averages: [] },
   previous: [],
 };
 
@@ -144,6 +145,29 @@ describe('DebriefPage', () => {
     const engagements = element().querySelectorAll('.critere')[1];
     expect(engagements.querySelector('.barres')?.classList).not.toContain('suggeree');
     expect(engagements.querySelector('.valeur')?.textContent?.replace('×', '').trim()).toBe('2 / 5');
+  });
+
+  it("affiche les moyennes du matchup, « -- » pour un critère jamais noté", async () => {
+    const history = {
+      count: 3,
+      wins: 2,
+      losses: 1,
+      averages: [
+        { key: 'allIn' as const, label: 'Engagements', average: 3 },
+        { key: 'scaling' as const, label: 'Scaling', average: null },
+      ],
+    };
+    await ouvrir({ ...DEBRIEF, history });
+
+    const carte = element().querySelector('app-historique-matchup')!;
+    expect(carte.textContent).toContain('3 débriefs · 2 victoires · 1 défaite');
+    expect([...carte.querySelectorAll('.valeur')].map((v) => v.textContent?.trim())).toEqual(['3,0', '--']);
+  });
+
+  it('annonce le premier débrief du matchup', async () => {
+    await ouvrir();
+
+    expect(element().querySelector('app-historique-matchup')?.textContent).toContain('Premier débrief sur ce matchup');
   });
 
   it('ignore le débrief et revient aux statistiques', async () => {

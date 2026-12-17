@@ -178,6 +178,38 @@ public class DebriefSteps
     [Given("le service Riot ne répond pas")]
     public void GivenRiotIsDown() => _context.Riot.IsUnavailable = true;
 
+    /// <summary>Des parties du matchup ont été jouées et débriefées, une par ligne.</summary>
+    /// <param name="matchup">Le matchup, ex. « Mordekaiser vs Teemo ».</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="table">Colonnes date et résultat, puis au choix score, point clé et une colonne par critère noté.</param>
+    [Given("les débriefs suivants sont enregistrés pour le matchup {string} en {string} :")]
+    public async Task GivenDebriefsExistAsync(string matchup, string role, Table table)
+    {
+        string[] champions = matchup.Split(" vs ");
+        foreach (DataTableRow row in table.Rows)
+        {
+            _context.AdvanceTo(new DateTimeOffset(RankParser.Date(row["date"]).ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero));
+            if (table.ContainsColumn("score"))
+            {
+                int[] score = row["score"].Split(" / ").Select(int.Parse).ToArray();
+                _context.Riot.NextDetails = new MatchDetails { Kills = score[0], Deaths = score[1], Assists = score[2], DurationSeconds = 30 * 60 };
+            }
+
+            string matchId = _context.Riot.AddMatch(MatchQueue.SoloDuo, _context.Time.GetUtcNow().AddMinutes(-2), row["résultat"] == "Victoire", champions[0], champions[1], RankParser.Role(role));
+            await _context.SyncMatchesAsync();
+
+            SaveDebriefRequestDto request = new SaveDebriefRequestDto { MatchId = matchId, KeyPoint = table.ContainsColumn("point clé") ? row["point clé"] : null };
+            foreach (DebriefCriterionDto criterion in DebriefCriteria.Describe().Where(c => table.ContainsColumn(c.Label)))
+            {
+                string value = row[criterion.Label];
+                RatingKeys.Set(request.Ratings, criterion.Key, value == "Non noté" ? null : int.Parse(value));
+            }
+
+            HttpResponseMessage response = await _context.Client.PostAsJsonAsync(DebriefsUrl, request, ScenarioContextApi.JsonOptions);
+            response.EnsureSuccessStatusCode();
+        }
+    }
+
     /// <summary>Ouvre une page de l'application : la fin de partie est relue.</summary>
     /// <param name="page">La page.</param>
     [When("j'ouvre la page {string}")]
@@ -193,6 +225,17 @@ public class DebriefSteps
             await GivenDebriefIsWaitingAsync("Mordekaiser contre Teemo");
         }
 
+        await DisplayAsync(Ended().MatchId);
+    }
+
+    /// <summary>Une nouvelle partie du matchup se termine, et son débrief s'ouvre.</summary>
+    /// <param name="matchup">Le matchup, ex. « Mordekaiser contre Teemo ».</param>
+    /// <param name="role">Le rôle.</param>
+    [When("le débrief de la partie {string} en {string} s'affiche")]
+    public async Task WhenMatchupDebriefIsDisplayedAsync(string matchup, string role)
+    {
+        string[] champions = matchup.Split(" contre ");
+        await _noteSteps.GivenGameJustEndedAsync(RiotId, "Solo/Duo", champions[0], champions[1], role);
         await DisplayAsync(Ended().MatchId);
     }
 
@@ -319,6 +362,28 @@ public class DebriefSteps
     {
         DebriefRatingsDto saved = await SavedRatingsAsync(matchup, role);
         Assert.Null(RatingKeys.Get(saved, Key(criterion)));
+    }
+
+    /// <summary>Vérifie l'entête de l'historique du matchup, écrit comme à l'écran.</summary>
+    /// <param name="text">Le texte attendu, ex. « 3 débriefs · 2 victoires · 1 défaite ».</param>
+    [Then("l'historique du matchup affiche {string}")]
+    public void ThenHistoryShows(string text)
+    {
+        DebriefHistoryDto history = _state.Displayed!.History;
+        string shown = history.Count == 0
+            ? "Premier débrief sur ce matchup"
+            : $"{Count(history.Count, "débrief")} · {Count(history.Wins, "victoire")} · {Count(history.Losses, "défaite")}";
+        Assert.Equal(text, shown);
+    }
+
+    /// <summary>Vérifie la moyenne d'un critère dans l'historique, écrite comme à l'écran.</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="average">La moyenne attendue, ex. « 3,0 », ou « -- » sans note.</param>
+    [Then("l'historique du matchup affiche {string} à {string}")]
+    public void ThenHistoryAverageIs(string criterion, string average)
+    {
+        double? value = _state.Displayed!.History.Averages.Single(a => a.Label == criterion).Average;
+        Assert.Equal(average, value is double v ? v.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR")) : "--");
     }
 
     /// <summary>Vérifie que le débrief de la partie terminée s'ouvre sur le bon matchup.</summary>
@@ -465,6 +530,8 @@ public class DebriefSteps
 
         _context.LastResponse = await _context.Client.PostAsJsonAsync(DebriefsUrl, _state.Draft, ScenarioContextApi.JsonOptions);
     }
+
+    private static string Count(int count, string word) => $"{count} {word}{(count > 1 ? "s" : string.Empty)}";
 
     private static string Signed(int value) => value > 0 ? $"+{value}" : value.ToString();
 }

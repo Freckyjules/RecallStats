@@ -31,6 +31,10 @@
         </div>
       }
     </section>
+
+    <div class="cote">
+      <app-historique-matchup [historique]="d.history" [matchup]="d.game.champion.name + ' contre ' + d.game.opponent.name" />
+    </div>
   </div>
 } @else if (erreurChargement()) {
   <section class="carte">
