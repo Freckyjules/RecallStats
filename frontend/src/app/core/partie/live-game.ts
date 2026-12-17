@@ -29,8 +29,8 @@ export interface LiveMatchup {
   averageKills?: number | null;
   averageDeaths?: number | null;
   averageAssists?: number | null;
-  /** Écart moyen de CS avec l'adversaire en fin de partie ; `null` sans ses chiffres. */
-  averageCreepScoreGap?: number | null;
+  /** Écart moyen de CS avec l'adversaire à 15 min, sur les parties déjà relues ; `null` sans aucune. */
+  averageCreepScoreGapAt15?: number | null;
   /** Historique des débriefs du matchup ; absent si l'API est plus ancienne que l'application. */
   history?: MatchupHistory;
   /** Absent si l'API est plus ancienne que l'application. */
