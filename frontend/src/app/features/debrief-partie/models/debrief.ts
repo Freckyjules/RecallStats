@@ -41,10 +41,24 @@ export interface PreviousDebrief {
   ratings: DebriefRatings;
 }
 
+/** Clé d'un critère, celle de ses notes. */
+export type CleCritere = keyof DebriefRatings;
+
+/** Critère de l'évaluation, dans l'ordre de l'écran. */
+export interface DebriefCriterion {
+  key: CleCritere;
+  group: string;
+  label: string;
+  hint: string | null;
+}
+
 /** Débrief d'une partie (`GET /api/debriefs/{matchId}`). */
 export interface Debrief {
   game: DebriefGame;
   isSaved: boolean;
+  /** Notes enregistrées ; `null` tant que le débrief ne l'est pas. */
+  savedRatings: DebriefRatings | null;
+  criteria: DebriefCriterion[];
   previous: PreviousDebrief[];
 }
 

@@ -75,6 +75,7 @@ public class DebriefService : IDebriefService
         }
 
         await CompleteDetailsAsync(account, match, ct);
+        GameDebrief? saved = await _debriefs.FindAsync(account.Puuid, match.MatchId, ct);
         ChampionDto champion = await _champions.GetAsync(match.ChampionName, ct);
         ChampionDto opponent = await _champions.GetAsync(opponentName, ct);
         return new DebriefDto
@@ -97,7 +98,9 @@ public class DebriefService : IDebriefService
                 DurationSeconds = match.Details?.DurationSeconds,
                 LeaguePointsChange = await LeaguePointsChangeAsync(account.Puuid, match, ct)
             },
-            IsSaved = await _debriefs.FindAsync(account.Puuid, match.MatchId, ct) is not null,
+            IsSaved = saved is not null,
+            SavedRatings = saved is null ? null : DebriefRatingScale.ToDto(saved.Ratings),
+            Criteria = DebriefCriteria.Describe(),
             Previous = await PreviousAsync(account.Puuid, match.MatchId, champion.Id, opponent.Id, role, ct)
         };
     }

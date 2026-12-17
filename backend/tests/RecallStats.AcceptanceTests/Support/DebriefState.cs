@@ -8,6 +8,7 @@ public class DebriefState
     private DebriefDto? _displayed;
     private string _matchId;
     private SaveDebriefRequestDto _draft;
+    private HashSet<string> _touched;
 
     /// <summary>Dernier débrief affiché.</summary>
     public DebriefDto? Displayed
@@ -30,11 +31,19 @@ public class DebriefState
         set { _draft = value; }
     }
 
+    /// <summary>Critères notés ou effacés par le joueur, par leur nom à l'écran.</summary>
+    public HashSet<string> Touched
+    {
+        get { return _touched; }
+        set { _touched = value; }
+    }
+
     /// <summary>Initialise un état vide.</summary>
     public DebriefState()
     {
         _displayed = null;
         _matchId = string.Empty;
         _draft = new SaveDebriefRequestDto();
+        _touched = new HashSet<string>();
     }
 }

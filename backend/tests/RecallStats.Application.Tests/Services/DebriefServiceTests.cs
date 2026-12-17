@@ -58,6 +58,23 @@ public class DebriefServiceTests
         Assert.False(result.Value.IsSaved);
     }
 
+    /// <summary>Une fois enregistré, le débrief rend ses notes, et les huit critères restent dans l'ordre de l'écran.</summary>
+    [Fact]
+    public async Task GetAsync_ShouldReturnSavedRatingsAndCriteria_WhenSaved()
+    {
+        SaveDebriefRequestDto request = new SaveDebriefRequestDto { MatchId = "EUW1_1" };
+        request.Ratings.Teamfights = 3;
+        await _service.SaveAsync(request, CancellationToken.None);
+
+        Result<DebriefDto> result = await _service.GetAsync("EUW1_1", CancellationToken.None);
+
+        Assert.True(result.Value.IsSaved);
+        Assert.Equal(3, result.Value.SavedRatings?.Teamfights);
+        Assert.Null(result.Value.SavedRatings?.Enjoyment);
+        Assert.Equal(8, result.Value.Criteria.Count);
+        Assert.Equal(DebriefCriteria.Enjoyment, result.Value.Criteria[^1].Key);
+    }
+
     /// <summary>Le point clé devient une note du matchup, datée de la partie.</summary>
     [Fact]
     public async Task SaveAsync_ShouldStoreKeyPointAsMatchupNote()

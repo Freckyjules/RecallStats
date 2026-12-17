@@ -1,0 +1,20 @@
+@for (groupe of groupes(); track groupe.nom) {
+  <p class="groupe">{{ groupe.nom }}</p>
+  @for (critere of groupe.criteres; track critere.key) {
+    <div class="critere">
+      <span class="nom">
+        {{ critere.label }}
+        @if (critere.hint) {
+          <small>{{ critere.hint }}</small>
+        }
+      </span>
+      <app-barre-note
+        [libelle]="critere.label"
+        [valeur]="notes()[critere.key]"
+        [ressenti]="critere.key === 'enjoyment'"
+        (changer)="changer.emit({ cle: critere.key, valeur: $event })"
+      />
+      <span class="raison"></span>
+    </div>
+  }
+}
