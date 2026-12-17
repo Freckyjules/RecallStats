@@ -126,7 +126,13 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("CreepScoreGapAt15")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("GameEndAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsLaneGapRead")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsRemake")
