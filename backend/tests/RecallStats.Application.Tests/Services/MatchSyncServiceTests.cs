@@ -111,6 +111,22 @@ public class MatchSyncServiceTests
         Assert.Equal(new List<int> { 3118 }, _matches.Matches.Single(m => m.MatchId == "lane_0").PurchasedItems);
     }
 
+    /// <summary>Une fois les objets lus, l'écart de CS à 15 min est relu pour les anciennes parties de lane, une seule fois.</summary>
+    [Fact]
+    public async Task SyncNextAsync_ShouldReadLaneGapOnce_AfterItems()
+    {
+        AddLaneMatch("lane_0", false);
+        AddLaneMatch("remake", true);
+
+        await SyncAsync();
+        await SyncAsync();
+
+        PlayedMatch lane = _matches.Matches.Single(m => m.MatchId == "lane_0");
+        Assert.True(lane.IsLaneGapRead);
+        Assert.Null(lane.CreepScoreGapAt15);
+        Assert.False(_matches.Matches.Single(m => m.MatchId == "remake").IsLaneGapRead);
+    }
+
     private void AddLaneMatch(string id, bool isRemake)
     {
         _riot.Matches.Add(new RiotMatchDto

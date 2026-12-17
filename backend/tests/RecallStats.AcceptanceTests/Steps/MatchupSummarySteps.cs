@@ -31,7 +31,7 @@ public class MatchupSummarySteps
     /// <param name="riotId">Le joueur.</param>
     /// <param name="matchup">Le matchup, ex. « Ahri vs Zed ».</param>
     /// <param name="role">Le rôle.</param>
-    /// <param name="table">Colonnes date, résultat, score, CS et CS adversaire.</param>
+    /// <param name="table">Colonnes date, résultat, score et CS d'écart à 15 min.</param>
     [Given("{string} a joué les parties suivantes sur le matchup {string} en {string} :")]
     public async Task GivenGamesPlayedAsync(string riotId, string matchup, string role, Table table)
     {
@@ -40,16 +40,9 @@ public class MatchupSummarySteps
         {
             _context.AdvanceTo(new DateTimeOffset(RankParser.Date(row["date"]).ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero));
             int[] score = row["score"].Split(" / ").Select(int.Parse).ToArray();
-            _context.Riot.NextDetails = new MatchDetails
-            {
-                Kills = score[0],
-                Deaths = score[1],
-                Assists = score[2],
-                CreepScore = int.Parse(row["CS"]),
-                DurationSeconds = 30 * 60,
-                Opponent = new OpponentDetails { CreepScore = int.Parse(row["CS adversaire"]) }
-            };
-            _context.Riot.AddMatch(MatchQueue.SoloDuo, _context.Time.GetUtcNow().AddMinutes(-2), row["résultat"] == "Victoire", champions[0], champions[1], RankParser.Role(role));
+            _context.Riot.NextDetails = new MatchDetails { Kills = score[0], Deaths = score[1], Assists = score[2], DurationSeconds = 30 * 60 };
+            string matchId = _context.Riot.AddMatch(MatchQueue.SoloDuo, _context.Time.GetUtcNow().AddMinutes(-2), row["résultat"] == "Victoire", champions[0], champions[1], RankParser.Role(role));
+            _context.Riot.SetLaneDuel(matchId, LaneDuelBuilder.Lane(30, 15, int.Parse(row["CS d'écart à 15 min"])));
         }
 
         await _context.SyncMatchesAsync();
@@ -85,14 +78,14 @@ public class MatchupSummarySteps
     /// <param name="rate">Le taux de victoires.</param>
     /// <param name="record">Les victoires et défaites.</param>
     /// <param name="score">Le score moyen.</param>
-    /// <param name="gap">L'écart de CS moyen.</param>
+    /// <param name="gap">L'écart de CS moyen à 15 min.</param>
     [Then("le bilan affiche {string}, {string}, {string}, {string} et {string}")]
     public void ThenSummaryShows(string games, string rate, string record, string score, string gap)
     {
         MatchupDto matchup = Page();
         Assert.Equal(new[] { games, rate, record }, Record(matchup));
         Assert.Equal(score, $"{One(matchup.AverageKills)} / {One(matchup.AverageDeaths)} / {One(matchup.AverageAssists)}");
-        double average = matchup.AverageCreepScoreGap ?? throw new InvalidOperationException("Aucun écart de CS.");
+        double average = matchup.AverageCreepScoreGapAt15 ?? throw new InvalidOperationException("Aucun écart de CS.");
         long rounded = (long)Math.Round(average, MidpointRounding.AwayFromZero);
         Assert.Equal(gap, rounded > 0 ? $"+{rounded}" : rounded.ToString(French));
     }

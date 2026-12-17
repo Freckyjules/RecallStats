@@ -17,6 +17,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     private readonly Dictionary<string, List<RiotItemEventDto>> _itemEvents;
     private bool _isUnavailable;
     private LaneDuelDto? _laneDuel;
+    private readonly Dictionary<string, LaneDuelDto> _laneDuels;
     private MatchDetails? _nextDetails;
 
     /// <summary>Simule une panne de Riot : tout appel lève une exception.</summary>
@@ -33,6 +34,11 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
         set { _laneDuel = value; }
     }
 
+    /// <summary>Publie le duel de lane d'une partie précise, à la place du duel commun.</summary>
+    /// <param name="matchId">La partie.</param>
+    /// <param name="duel">Son duel.</param>
+    public void SetLaneDuel(string matchId, LaneDuelDto duel) => _laneDuels[matchId] = duel;
+
     /// <summary>Détail donné à la prochaine partie publiée.</summary>
     public MatchDetails? NextDetails
     {
@@ -43,6 +49,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     /// <summary>Initialise un Riot sans joueur, sans classement ni partie.</summary>
     public FakeRiot()
     {
+        _laneDuels = new Dictionary<string, LaneDuelDto>();
         _players = new Dictionary<string, RiotAccountDto>(StringComparer.OrdinalIgnoreCase);
         _summoners = new Dictionary<string, RiotSummonerDto>(StringComparer.OrdinalIgnoreCase);
         _entries = new Dictionary<RankedQueue, RiotLeagueEntryDto>();
@@ -246,7 +253,7 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     public Task<LaneDuelDto?> GetLaneDuelAsync(string matchId, string puuid, string opponentChampionName, string region, CancellationToken ct)
     {
         ThrowIfUnavailable();
-        return Task.FromResult(_laneDuel);
+        return Task.FromResult(_laneDuels.TryGetValue(matchId, out LaneDuelDto? known) ? known : _laneDuel);
     }
 
     private RiotLeagueEntryDto GetOrCreateEntry(RankedQueue queue)
