@@ -4,39 +4,21 @@
     <p class="texte-aide">Vérifie les champions et le rôle, et qu'un compte est suivi.</p>
   </section>
 } @else if (matchup(); as m) {
-  <section class="carte" aria-label="Matchup">
-    <app-matchup [matchup]="m" />
-  </section>
-
-  @if (m.items; as objets) {
-    <section class="carte" aria-label="Objets">
-      <app-objets-matchup
-        [objets]="objets"
-        [avancement]="synchro.texteObjets()"
-        [meilleurs]="meilleurs.affiche()"
-        [source]="meilleurs.source()"
-        (choisirSource)="meilleurs.choisir($event)"
+  <app-fiche-matchup [matchup]="m">
+    <section class="carte" aria-label="Mes notes">
+      <div class="entete-carte"><h2>Mes notes</h2></div>
+      <app-editeur-note
+        libelleAnnuler="Effacer"
+        [enCours]="enCours()"
+        [erreur]="erreur()"
+        (valider)="ajouter($event)"
+        (annuler)="editeur()?.vider()"
       />
+      @if (notes().length > 0) {
+        <app-liste-notes class="notes" [notes]="notes()" (change)="chargerNotes()" />
+      } @else {
+        <p class="vide">Aucune note sur ce matchup</p>
+      }
     </section>
-  }
-
-  <section class="carte" aria-label="Mes notes">
-    <div class="entete-carte"><h2>Mes notes</h2></div>
-    <app-editeur-note
-      libelleAnnuler="Effacer"
-      [enCours]="enCours()"
-      [erreur]="erreur()"
-      (valider)="ajouter($event)"
-      (annuler)="editeur()?.vider()"
-    />
-    @if (notes().length > 0) {
-      <app-liste-notes class="notes" [notes]="notes()" (change)="chargerNotes()" />
-    } @else {
-      <p class="vide">Aucune note sur ce matchup</p>
-    }
-  </section>
-
-  <section class="carte" aria-label="Mes parties du matchup">
-    <app-parties-du-matchup [matchup]="ref()" [nomAdversaire]="m.opponent.name" />
-  </section>
+  </app-fiche-matchup>
 }

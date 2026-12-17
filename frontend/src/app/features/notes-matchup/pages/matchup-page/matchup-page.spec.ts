@@ -31,7 +31,8 @@ describe('MatchupPage', () => {
     http.expectOne((r) => r.url === '/api/matchups' && r.params.get('role') === 'Mid').flush(MATCHUP);
     notes().flush([]);
     await fixture.whenStable();
-    expect(element().textContent).toContain('Mon historique : 5 parties, 60,0 %');
+    const chiffres = [...element().querySelectorAll('dd')].map((d) => d.textContent?.replace(/\s+/g, ''));
+    expect(chiffres.slice(0, 2)).toEqual(['5parties', '60%3V·2D']);
     expect(element().textContent).toContain('Aucune note sur ce matchup');
     http.expectOne((r) => r.url === '/api/games' && r.params.get('opponentId') === 'Zed' && r.params.get('count') === '5').flush({ games: [], hasMore: false, hasMissingDetails: false });
     await fixture.whenStable();

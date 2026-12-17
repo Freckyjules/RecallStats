@@ -1,10 +1,18 @@
 :host {
   display: block;
-  max-width: 880px;
-  margin: 48px auto 0;
+}
+
+// La fiche du matchup prend toute la largeur ; les autres états restent dans une carte centrée.
+.ecran {
+  display: grid;
+  gap: 16px;
 }
 
 .partie {
+  width: 100%;
+  max-width: 880px;
+  justify-self: center;
+  margin-top: 32px;
   padding: 32px 20px;
   text-align: center;
 }
@@ -21,19 +29,19 @@ h1 {
   margin: 20px 0 12px;
 }
 
-.corriger {
-  margin: 20px 0 8px;
-}
+.entete-partie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
 
-.objets {
-  max-width: 800px;
-  margin: 28px auto 0;
-}
+  .indicateur {
+    margin: 0;
+  }
 
-.parties {
-  max-width: 900px;
-  margin: 28px auto 0;
-  text-align: left;
+  .bouton-secondaire {
+    margin-left: auto;
+  }
 }
 
 .champion {

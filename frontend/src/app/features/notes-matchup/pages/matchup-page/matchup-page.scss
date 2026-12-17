@@ -1,13 +1,5 @@
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 880px;
-  margin: 48px auto 0;
-}
-
-h1 {
-  font-size: 28px;
+  display: block;
 }
 
 .notes {

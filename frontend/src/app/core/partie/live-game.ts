@@ -17,6 +17,12 @@ export interface LiveMatchup {
   games: number;
   wins: number;
   winRate: number;
+  /** Score moyen sur les parties dont Riot a donné le détail ; `null` sans détail. */
+  averageKills?: number | null;
+  averageDeaths?: number | null;
+  averageAssists?: number | null;
+  /** Écart moyen de CS avec l'adversaire en fin de partie ; `null` sans ses chiffres. */
+  averageCreepScoreGap?: number | null;
   /** Absent si l'API est plus ancienne que l'application. */
   items?: MatchupItems;
 }
