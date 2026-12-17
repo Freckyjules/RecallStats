@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using RecallStats.AcceptanceTests.Support;
+using RecallStats.Application.Debriefs;
 using RecallStats.Application.Dtos;
 using RecallStats.Domain.Entities;
 using RecallStats.Domain.Enums;
@@ -118,6 +119,79 @@ public class DebriefSteps
     [When("j'enregistre le débrief sans noter de critère ni écrire de point clé")]
     public async Task WhenISaveEmptyDebriefAsync() => await SaveAsync();
 
+    /// <summary>Note un critère, puis enregistre le débrief.</summary>
+    /// <param name="criterion">Le critère, tel qu'à l'écran.</param>
+    /// <param name="rating">La note, de 0 à 5.</param>
+    [When("je note {string} à {int} et que j'enregistre le débrief")]
+    public async Task WhenIRateAndSaveAsync(string criterion, int rating)
+    {
+        Rate(criterion, rating);
+        await SaveAsync();
+    }
+
+    /// <summary>Le débrief est ouvert et un critère y est déjà noté.</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="rating">La note.</param>
+    [Given("le débrief note {string} à {int}")]
+    public async Task GivenDebriefRatesAsync(string criterion, int rating)
+    {
+        await WhenDebriefIsDisplayedAsync();
+        Rate(criterion, rating);
+    }
+
+    /// <summary>Efface la note d'un critère, qui redevient non noté.</summary>
+    /// <param name="criterion">Le critère.</param>
+    [When("j'efface la note de {string}")]
+    public void WhenIClearRating(string criterion) => Rate(criterion, null);
+
+    /// <summary>Vérifie la valeur affichée pour un critère : la note choisie, ou « Non noté ».</summary>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="shown">Le texte attendu, ex. « Non noté ».</param>
+    [Then("{string} affiche {string}")]
+    public void ThenCriterionShows(string criterion, string shown)
+    {
+        if (!_state.Touched.Contains(criterion))
+        {
+            // Sans action du joueur, la valeur affichée est la note proposée : elle vient avec US-6.3.
+            throw new PendingStepException();
+        }
+
+        int? rating = RatingKeys.Get(_state.Draft.Ratings, Key(criterion));
+        Assert.Equal(shown, rating is null ? "Non noté" : $"{rating} / 5");
+    }
+
+    /// <summary>Vérifie les critères de l'évaluation, groupe par groupe, dans l'ordre de l'écran.</summary>
+    /// <param name="table">Colonnes groupe et critère.</param>
+    [Then("l'évaluation propose les critères suivants, dans cet ordre :")]
+    public void ThenCriteriaAre(Table table)
+    {
+        List<DebriefCriterionDto> criteria = _state.Displayed!.Criteria;
+        Assert.Equal(table.Rows.Select(r => $"{r["groupe"]} · {r["critère"]}"), criteria.Select(c => $"{c.Group} · {c.Label}"));
+    }
+
+    /// <summary>Vérifie la note enregistrée d'un critère, sur la dernière partie du matchup.</summary>
+    /// <param name="matchup">Le matchup, ex. « Ahri vs Zed ».</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="criterion">Le critère.</param>
+    /// <param name="rating">La note attendue.</param>
+    [Then("le débrief enregistré pour le matchup {string} en {string} note {string} à {int}")]
+    public async Task ThenSavedRatingIsAsync(string matchup, string role, string criterion, int rating)
+    {
+        DebriefRatingsDto saved = await SavedRatingsAsync(matchup, role);
+        Assert.Equal(rating, RatingKeys.Get(saved, Key(criterion)));
+    }
+
+    /// <summary>Vérifie qu'un critère est enregistré sans note.</summary>
+    /// <param name="matchup">Le matchup.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="criterion">Le critère.</param>
+    [Then("le débrief enregistré pour le matchup {string} en {string} laisse {string} non noté")]
+    public async Task ThenSavedRatingIsEmptyAsync(string matchup, string role, string criterion)
+    {
+        DebriefRatingsDto saved = await SavedRatingsAsync(matchup, role);
+        Assert.Null(RatingKeys.Get(saved, Key(criterion)));
+    }
+
     /// <summary>Vérifie que le débrief de la partie terminée s'ouvre sur le bon matchup.</summary>
     /// <param name="matchup">Le titre attendu, ex. « Mordekaiser contre Teemo ».</param>
     [Then("le débrief {string} s'affiche")]
@@ -174,12 +248,31 @@ public class DebriefSteps
     [Then("aucun débrief n'est enregistré pour le matchup {string} en {string}")]
     public async Task ThenNoDebriefIsStoredAsync(string matchup, string role)
     {
+        await DisplayLatestAsync(matchup, role);
+        Assert.False(_state.Displayed!.IsSaved);
+    }
+
+    private async Task DisplayLatestAsync(string matchup, string role)
+    {
         string[] champions = matchup.Split(" vs ");
         List<RecentGameDto> recent = await _context.Client.GetFromJsonAsync<List<RecentGameDto>>("/api/matchup-notes/recent-games", ScenarioContextApi.JsonOptions) ?? new List<RecentGameDto>();
         RecentGameDto game = recent.First(g => g.Champion.Id == champions[0] && g.Opponent.Id == champions[1] && g.Role == RankParser.Role(role));
         await DisplayAsync(game.MatchId);
-        Assert.False(_state.Displayed!.IsSaved);
     }
+
+    private async Task<DebriefRatingsDto> SavedRatingsAsync(string matchup, string role)
+    {
+        await DisplayLatestAsync(matchup, role);
+        return _state.Displayed!.SavedRatings ?? throw new InvalidOperationException("Aucun débrief n'est enregistré pour cette partie.");
+    }
+
+    private void Rate(string criterion, int? rating)
+    {
+        RatingKeys.Set(_state.Draft.Ratings, Key(criterion), rating);
+        _state.Touched.Add(criterion);
+    }
+
+    private static string Key(string criterion) => DebriefCriteria.Describe().Single(c => c.Label == criterion).Key;
 
     private bool HasEndedGame()
     {
