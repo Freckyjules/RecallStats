@@ -317,10 +317,10 @@ Fonctionnalité: Notes de matchup
     @US-3.6 @smoke
     Scénario: Faire le bilan de mes parties sur le matchup
       Étant donné que "Zephyr#EUW" a joué les parties suivantes sur le matchup "Ahri vs Zed" en "Mid" :
-        | date       | résultat | score      | CS  | CS adversaire |
-        | 01/12/2026 | Victoire | 8 / 2 / 6  | 210 | 200           |
-        | 02/12/2026 | Défaite  | 3 / 6 / 4  | 180 | 195           |
-        | 03/12/2026 | Victoire | 7 / 2 / 11 | 220 | 200           |
+        | date       | résultat | score      | CS d'écart à 15 min |
+        | 01/12/2026 | Victoire | 8 / 2 / 6  | 10                  |
+        | 02/12/2026 | Défaite  | 3 / 6 / 4  | -15                 |
+        | 03/12/2026 | Victoire | 7 / 2 / 11 | 20                  |
       Quand j'ouvre la page du matchup "Ahri vs Zed" en "Mid"
       Alors le bilan affiche "3 parties", "67 %", "2 V · 1 D", "6,0 / 3,3 / 7,0" et "+5"
 

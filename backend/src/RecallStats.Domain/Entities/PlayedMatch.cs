@@ -17,6 +17,8 @@ public class PlayedMatch : IItemGame
     private string _opponentChampionName;
     private List<int>? _purchasedItems;
     private MatchDetails? _details;
+    private bool _isLaneGapRead;
+    private int? _creepScoreGapAt15;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -102,6 +104,20 @@ public class PlayedMatch : IItemGame
         set { _details = value; }
     }
 
+    /// <summary>Le déroulé de la partie a été lu pour l'écart de CS à 15 min, qu'il ait pu être calculé ou non.</summary>
+    public bool IsLaneGapRead
+    {
+        get { return _isLaneGapRead; }
+        set { _isLaneGapRead = value; }
+    }
+
+    /// <summary>Écart de CS avec l'adversaire de lane à 15 min ; <c>null</c> si la partie s'est arrêtée avant ou sans adversaire connu.</summary>
+    public int? CreepScoreGapAt15
+    {
+        get { return _creepScoreGapAt15; }
+        set { _creepScoreGapAt15 = value; }
+    }
+
     /// <summary>Initialise une partie vide.</summary>
     public PlayedMatch()
     {
@@ -117,5 +133,7 @@ public class PlayedMatch : IItemGame
         _opponentChampionName = string.Empty;
         _purchasedItems = null;
         _details = null;
+        _isLaneGapRead = false;
+        _creepScoreGapAt15 = null;
     }
 }

@@ -178,6 +178,26 @@ public class EfPlayedMatchRepository : IPlayedMatchRepository
         _context.ChangeTracker.Clear();
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PlayedMatch>> GetWithoutLaneGapAsync(string puuid, int count, CancellationToken ct)
+    {
+        return await LaneMatches(puuid)
+            .Where(m => !m.IsLaneGapRead)
+            .OrderByDescending(m => m.GameEndAt)
+            .Take(count)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task SetLaneGapAsync(string puuid, string matchId, int? gap, CancellationToken ct)
+    {
+        PlayedMatch match = await _context.PlayedMatches.SingleAsync(m => m.Puuid == puuid && m.MatchId == matchId, ct);
+        match.IsLaneGapRead = true;
+        match.CreepScoreGapAt15 = gap;
+        await _context.SaveChangesAsync(ct);
+        _context.ChangeTracker.Clear();
+    }
+
     private IQueryable<PlayedMatch> LaneMatches(string puuid)
     {
         return _context.PlayedMatches.AsNoTracking()

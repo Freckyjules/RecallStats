@@ -12,7 +12,7 @@ export interface BilanMatchup {
   averageKills?: number | null;
   averageDeaths?: number | null;
   averageAssists?: number | null;
-  averageCreepScoreGap?: number | null;
+  averageCreepScoreGapAt15?: number | null;
 }
 
 const UNE_DECIMALE = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -47,7 +47,7 @@ export class BandeauMatchup {
       : [averageKills, averageDeaths, averageAssists].map((v) => UNE_DECIMALE.format(v)).join(' / ');
   });
   protected readonly ecart = computed(() => {
-    const ecart = this.matchup().averageCreepScoreGap;
+    const ecart = this.matchup().averageCreepScoreGapAt15;
     if (ecart == null) {
       return null;
     }
