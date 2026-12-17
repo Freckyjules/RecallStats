@@ -12,6 +12,10 @@ public class MatchupDto
     private int _games;
     private int _wins;
     private double _winRate;
+    private double? _averageKills;
+    private double? _averageDeaths;
+    private double? _averageAssists;
+    private double? _averageCreepScoreGap;
     private MatchupItemsDto _items;
 
     /// <summary>Champion du joueur.</summary>
@@ -70,6 +74,34 @@ public class MatchupDto
         set { _items = value; }
     }
 
+    /// <summary>Ennemis tués en moyenne, sur les parties dont Riot a donné le détail ; <c>null</c> sans détail.</summary>
+    public double? AverageKills
+    {
+        get { return _averageKills; }
+        set { _averageKills = value; }
+    }
+
+    /// <summary>Morts en moyenne ; <c>null</c> sans détail.</summary>
+    public double? AverageDeaths
+    {
+        get { return _averageDeaths; }
+        set { _averageDeaths = value; }
+    }
+
+    /// <summary>Assistances en moyenne ; <c>null</c> sans détail.</summary>
+    public double? AverageAssists
+    {
+        get { return _averageAssists; }
+        set { _averageAssists = value; }
+    }
+
+    /// <summary>Écart moyen de CS avec l'adversaire en fin de partie ; <c>null</c> sans ses chiffres.</summary>
+    public double? AverageCreepScoreGap
+    {
+        get { return _averageCreepScoreGap; }
+        set { _averageCreepScoreGap = value; }
+    }
+
     /// <summary>Initialise un matchup vide.</summary>
     public MatchupDto()
     {
@@ -80,6 +112,10 @@ public class MatchupDto
         _games = 0;
         _wins = 0;
         _winRate = 0;
+        _averageKills = null;
+        _averageDeaths = null;
+        _averageAssists = null;
+        _averageCreepScoreGap = null;
         _items = new MatchupItemsDto();
     }
 }
