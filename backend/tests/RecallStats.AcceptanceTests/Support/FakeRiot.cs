@@ -132,12 +132,15 @@ public class FakeRiot : IRiotAccountClient, IRiotStatsClient
     /// <param name="gameEndAt">Fin de la partie.</param>
     /// <param name="win">Résultat.</param>
     /// <param name="championName">Champion joué.</param>
-    public void PlayGame(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName)
+    /// <param name="opponentName">Champion ennemi du même rôle.</param>
+    /// <param name="role">Rôle réellement joué.</param>
+    /// <returns>L'identifiant de la partie.</returns>
+    public string PlayGame(RankedQueue queue, DateTimeOffset gameEndAt, bool win, string championName, string opponentName = "Zed", LaneRole role = LaneRole.Mid)
     {
         RiotLeagueEntryDto entry = GetOrCreateEntry(queue);
         entry.Wins += win ? 1 : 0;
         entry.Losses += win ? 0 : 1;
-        AddMatch(queue == RankedQueue.SoloDuo ? MatchQueue.SoloDuo : MatchQueue.Flex, gameEndAt, win, championName);
+        return AddMatch(queue == RankedQueue.SoloDuo ? MatchQueue.SoloDuo : MatchQueue.Flex, gameEndAt, win, championName, opponentName, role);
     }
 
     /// <inheritdoc />

@@ -10,6 +10,12 @@
       }
       Partie en cours
     </a>
+    @if (debrief(); as id) {
+      <a [routerLink]="['/debrief', id]" routerLinkActive="actif" ariaCurrentWhenActive="page">
+        <span class="pastille pastille-debrief" aria-hidden="true"></span>
+        Débrief
+      </a>
+    }
   </nav>
 
   <div class="actions">

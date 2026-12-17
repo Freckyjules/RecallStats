@@ -17,6 +17,8 @@ import { ProfilCompte } from '../../compte/profil-compte';
 export class EnTete {
   /** Une partie est ouverte dans le jeu : le lien porte une pastille. */
   readonly enJeu = input(false);
+  /** Partie terminée dont le débrief attend : l'onglet « Débrief » apparaît, avec une pastille. */
+  readonly debrief = input<string | null>(null);
   /** L'application PC a des paramètres ; un navigateur n'en a pas. */
   readonly parametres = input(false);
 
