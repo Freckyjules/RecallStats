@@ -16,6 +16,8 @@ export interface RankPoint {
   leaguePointsChange: number | null;
   win: boolean | null;
   championName: string | null;
+  /** Faux pour un jour sans partie, en affichage par jour : le point reprend le rang de la veille. */
+  played: boolean;
 }
 
 /** Repère de l'axe vertical : une division ou un palier. */

@@ -6,7 +6,7 @@ import { RankHistory, RankPoint } from '../../models/rank-history';
 import { EvolutionRang } from './evolution-rang';
 
 function point(lp: number, score: number): RankPoint {
-  return { recordedAt: '2026-12-11T12:00:00Z', date: '2026-12-11', rankLabel: 'Or II', leaguePoints: lp, score, leaguePointsChange: null, win: null, championName: null };
+  return { recordedAt: '2026-12-11T12:00:00Z', date: '2026-12-11', rankLabel: 'Or II', leaguePoints: lp, score, leaguePointsChange: null, win: null, championName: null, played: true };
 }
 
 function historique(points: RankPoint[]): RankHistory {
