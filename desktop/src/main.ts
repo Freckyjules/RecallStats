@@ -13,6 +13,8 @@ const APP_URL = new URL(app.isPackaged ? `${APP_SCHEME}://recallstats/` : (proce
 const SERVER_URL = process.env['RECALLSTATS_SERVER'] ?? 'https://recallstats-api.tradia.tech';
 const RETRY_MS = 3_000;
 const BACKGROUND = '#0e1014';
+/** Hauteur de l'en-tête du front (52 px), sans son filet du bas : les boutons de Windows ne doivent pas le couvrir. */
+const TITLE_BAR_HEIGHT = 51;
 
 const UNREACHABLE_PAGE = `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html lang="fr"><title>RecallStats</title>
 <body style="margin:0;height:100vh;display:grid;place-items:center;background:${BACKGROUND};color:#e8eaf0;font:16px system-ui">
@@ -45,6 +47,9 @@ function createWindow(settings: WindowSettings): void {
     title: 'RecallStats',
     backgroundColor: BACKGROUND,
     autoHideMenuBar: true,
+    // Pas de barre de titre Windows : l'en-tête de la page en tient lieu, et Windows y dessine ses trois boutons.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: BACKGROUND, symbolColor: '#8b91a1', height: TITLE_BAR_HEIGHT },
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,

@@ -39,6 +39,6 @@ describe('App', () => {
     TestBed.inject(SuiviPartie).partie.set({ status: 'InGame' } as LiveGame);
     await fixture.whenStable();
 
-    expect(bouton().textContent).toContain('Vérifier les mises à jour');
+    expect(bouton().getAttribute('aria-label')).toBe('Vérifier les mises à jour');
   });
 });

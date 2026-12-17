@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { CompteAffiche } from '../../../../core/compte/compte-affiche';
 import { SuiviPartie } from '../../../../core/partie/suivi-partie';
 import { SynchroParties } from '../../../../core/synchro/synchro-parties';
@@ -140,6 +140,26 @@ describe('ComptePage', () => {
 
     expect(element().querySelector('.riot-id')?.textContent).toContain('Nova#NA1');
     expect(TestBed.inject(CompteAffiche).joueur()).toEqual({ riotId: 'Nova#NA1', region: 'NA' });
+  });
+
+  it("s'ouvre sur le choix d'un autre compte depuis l'en-tête, puis revient aux statistiques", async () => {
+    const nova = { riotId: 'Nova#NA1', gameName: 'Nova', tagLine: 'NA1', region: 'NA' };
+    const navigation = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    TestBed.inject(CompteAffiche).choisir(ZEPHYR);
+    fixture = TestBed.createComponent(ComptePage);
+    fixture.componentRef.setInput('changer', true);
+    fixture.detectChanges();
+    http.expectOne('/api/tracked-account/regions').flush(SERVEURS);
+    http.expectOne('/api/tracked-account/all').flush([nova, ZEPHYR]);
+    await fixture.whenStable();
+
+    expect(element().querySelector('h1')?.textContent).toBe('Changer de compte');
+    [...element().querySelectorAll<HTMLButtonElement>('app-joueurs-suivis button')][0].click();
+    http.expectOne({ method: 'PUT', url: '/api/tracked-account' }).flush(nova);
+    await fixture.whenStable();
+
+    expect(TestBed.inject(CompteAffiche).joueur()?.riotId).toBe('Nova#NA1');
+    expect(navigation).toHaveBeenCalledWith('/');
   });
 
   it('garde le compte suivi quand le joueur annule le changement', async () => {
