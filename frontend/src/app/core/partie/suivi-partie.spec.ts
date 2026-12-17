@@ -51,6 +51,21 @@ describe('SuiviPartie', () => {
 
     expect(naviguer).toHaveBeenLastCalledWith('/');
   });
+
+  it('ouvre le débrief dès que Riot publie la partie terminée, une seule fois', () => {
+    const ouvrir = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const champion = { id: 'Mordekaiser', name: 'Mordekaiser', imageUrl: '' };
+    const jeu = { matchId: 'EUW1_1', date: '2026-12-17', queueLabel: 'Solo/Duo', champion, opponent: { ...champion, id: 'Teemo', name: 'Teemo' }, role: 'Top' as const, roleLabel: 'Top', win: true };
+    const fin: LiveGame = { ...ATTENTE, notePrompt: { champion, gameStartedAt: '2026-12-17T12:00:00Z', game: jeu } };
+
+    regarder(fin);
+    vi.advanceTimersByTime(DELAI_REGARD_MS);
+    regarder(fin);
+
+    expect(ouvrir).toHaveBeenCalledTimes(1);
+    expect(ouvrir).toHaveBeenCalledWith(['/debrief', 'EUW1_1']);
+    expect(suivi.debriefEnAttente()).toBe('EUW1_1');
+  });
 });
 
 describe("SuiviPartie dans l'application PC", () => {

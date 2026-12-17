@@ -22,6 +22,8 @@ export class SuiviPartie {
   private regard: Subscription | undefined;
   private minuterie: ReturnType<typeof setTimeout> | undefined;
   private publication: ReturnType<typeof setTimeout> | undefined;
+  /** Dernier débrief ouvert de lui-même : il ne s'ouvre qu'une fois, même si le joueur va ailleurs. */
+  private debriefOuvert: string | null = null;
 
   /** Dernière situation connue ; `null` tant que le jeu n'a pas été regardé. */
   readonly partie = signal<LiveGame | null>(null);
@@ -30,6 +32,8 @@ export class SuiviPartie {
 
   /** Une partie est ouverte dans le jeu, prise en charge ou non. */
   readonly enJeu = computed(() => (this.partie()?.status ?? 'Waiting') !== 'Waiting');
+  /** Partie terminée et publiée par Riot dont le débrief attend ; `null` s'il n'y en a pas. */
+  readonly debriefEnAttente = computed(() => this.partie()?.notePrompt?.game?.matchId ?? null);
 
   /** Regarde tout de suite, puis toutes les quelques secondes. */
   demarrer(): void {
@@ -93,6 +97,13 @@ export class SuiviPartie {
     } else if (etaitEnJeu && !this.enJeu()) {
       void this.router.navigateByUrl('/');
       this.attendrePublication(ESSAIS_PUBLICATION);
+    }
+
+    // Dès que Riot publie la partie terminée, son débrief s'ouvre.
+    const debrief = this.debriefEnAttente();
+    if (debrief && debrief !== this.debriefOuvert) {
+      this.debriefOuvert = debrief;
+      void this.router.navigate(['/debrief', debrief]);
     }
   }
 

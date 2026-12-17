@@ -1,0 +1,40 @@
+<section class="carte bandeau" aria-label="Résumé de la partie">
+  <div class="identite">
+    <app-portrait [nom]="partie().champion.name" [source]="partie().champion.imageUrl" [taille]="52" contour="moi" />
+    <span class="texte-aide">contre</span>
+    <app-portrait [nom]="partie().opponent.name" [source]="partie().opponent.imageUrl" [taille]="52" contour="adverse" />
+    <div>
+      <p class="libelle-section">Débrief de partie · {{ anciennete() }}</p>
+      <h1>{{ partie().champion.name }} contre {{ partie().opponent.name }}</h1>
+      <p class="texte-aide">
+        <span [class.victoire]="partie().win" [class.defaite]="!partie().win">{{ partie().win ? 'Victoire' : 'Défaite' }}</span>
+        · {{ partie().roleLabel }} · {{ partie().queueLabel }}
+      </p>
+    </div>
+  </div>
+  <dl class="chiffres">
+    <div>
+      <dt>Score</dt>
+      <dd class="num">{{ score() }}</dd>
+    </div>
+    <div>
+      <dt>CS</dt>
+      <dd class="num">
+        {{ partie().creepScore ?? '--' }}
+        @if (ecartCs(); as ecart) {
+          <span class="ecart" [class.victoire]="ecart > 0" [class.defaite]="ecart < 0">{{ signe(ecart) }}</span>
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Durée</dt>
+      <dd class="num">{{ duree() }}</dd>
+    </div>
+    @if (partie().leaguePointsChange; as lp) {
+      <div>
+        <dt>LP</dt>
+        <dd class="num" [class.victoire]="lp > 0" [class.defaite]="lp < 0">{{ signe(lp) }}</dd>
+      </div>
+    }
+  </dl>
+</section>

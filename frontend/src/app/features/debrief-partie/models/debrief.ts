@@ -1,0 +1,61 @@
+import { Champion, LaneRole } from '../../../core/partie/live-game';
+
+/** Notes de 0 à 5 d'un débrief, une par critère ; `null` pour un critère non noté. */
+export interface DebriefRatings {
+  earlyLane: number | null;
+  preSix: number | null;
+  postSix: number | null;
+  waveManagement: number | null;
+  allIn: number | null;
+  teamfights: number | null;
+  scaling: number | null;
+  enjoyment: number | null;
+}
+
+/** Résumé de la partie en haut du débrief ; les chiffres manquent quand Riot n'a pas donné le détail. */
+export interface DebriefGame {
+  matchId: string;
+  gameEndAt: string;
+  queueLabel: string;
+  champion: Champion;
+  opponent: Champion;
+  role: LaneRole;
+  roleLabel: string;
+  win: boolean;
+  kills: number | null;
+  deaths: number | null;
+  assists: number | null;
+  creepScore: number | null;
+  opponentCreepScore: number | null;
+  durationSeconds: number | null;
+  leaguePointsChange: number | null;
+}
+
+/** Débrief déjà enregistré sur le matchup. */
+export interface PreviousDebrief {
+  matchId: string;
+  gameEndAt: string;
+  win: boolean;
+  score: string | null;
+  keyPoint: string | null;
+  ratings: DebriefRatings;
+}
+
+/** Débrief d'une partie (`GET /api/debriefs/{matchId}`). */
+export interface Debrief {
+  game: DebriefGame;
+  isSaved: boolean;
+  previous: PreviousDebrief[];
+}
+
+/** Débrief à enregistrer (`POST /api/debriefs`). */
+export interface SaveDebriefRequest {
+  matchId: string;
+  keyPoint: string | null;
+  ratings: DebriefRatings;
+}
+
+/** Aucun critère noté. */
+export function notesVides(): DebriefRatings {
+  return { earlyLane: null, preSix: null, postSix: null, waveManagement: null, allIn: null, teamfights: null, scaling: null, enjoyment: null };
+}

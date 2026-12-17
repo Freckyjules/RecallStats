@@ -1,0 +1,46 @@
+// La page prend toute la largeur de la fenêtre : évaluation à gauche, historique du matchup à droite.
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+.colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.evaluation {
+  grid-column: 1;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.message-erreur {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
