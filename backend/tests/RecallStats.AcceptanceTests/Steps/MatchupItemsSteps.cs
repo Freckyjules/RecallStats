@@ -47,6 +47,21 @@ public class MatchupItemsSteps
         }
     }
 
+    /// <summary>Joue des parties qui ne diffèrent que par leur objet de départ.</summary>
+    /// <param name="riotId">Le compte suivi.</param>
+    /// <param name="champion">Le champion joué.</param>
+    /// <param name="opponent">L'adversaire.</param>
+    /// <param name="role">Le rôle.</param>
+    /// <param name="table">Colonnes parties, victoires et objet de départ.</param>
+    [Given("{string} a joué {string} contre {string} en {string} avec ces objets de départ :")]
+    public void GivenStarters(string riotId, string champion, string opponent, string role, DataTable table)
+    {
+        foreach (DataTableRow row in table.Rows)
+        {
+            Play(champion, opponent, role, row, new[] { row["objet de départ"], "Malfaisance", "Flamme-ombre", "Coiffe de Rabadon" });
+        }
+    }
+
     /// <summary>Joue des parties qui ne diffèrent que par leur quatrième objet.</summary>
     /// <param name="riotId">Le compte suivi.</param>
     /// <param name="champion">Le champion joué.</param>
@@ -182,6 +197,15 @@ public class MatchupItemsSteps
     [Given("ses achats ont été, dans l'ordre, {string}, {string}, {string} et {string}")]
     public void GivenFourPurchases(string first, string second, string third, string fourth) => _games[^1].Buy(first, second, third, fourth);
 
+    /// <summary>Achète cinq objets dans la dernière partie.</summary>
+    /// <param name="first">Premier achat.</param>
+    /// <param name="second">Deuxième achat.</param>
+    /// <param name="third">Troisième achat.</param>
+    /// <param name="fourth">Quatrième achat.</param>
+    /// <param name="fifth">Cinquième achat.</param>
+    [Given("ses achats ont été, dans l'ordre, {string}, {string}, {string}, {string} et {string}")]
+    public void GivenFivePurchases(string first, string second, string third, string fourth, string fifth) => _games[^1].Buy(first, second, third, fourth, fifth);
+
     /// <summary>Achète un objet dans la dernière partie, puis annule.</summary>
     /// <param name="riotId">Le compte suivi.</param>
     /// <param name="item">L'objet.</param>
@@ -254,6 +278,16 @@ public class MatchupItemsSteps
     /// <param name="build">L'enchaînement attendu.</param>
     [Then("l'enchaînement affiché est {string}")]
     public void ThenFirstBuildIs(string build) => Assert.Equal(build, Text(Displayed.Builds[0]));
+
+    /// <summary>Vérifie les objets de départ affichés, dans l'ordre.</summary>
+    /// <param name="table">Colonnes objet, parties et victoires.</param>
+    [Then("les objets de départ affichés sont :")]
+    public void ThenStartersAre(DataTable table) => AssertPicks(table, Displayed.Starters);
+
+    /// <summary>Vérifie l'objet de départ le plus joué.</summary>
+    /// <param name="item">L'objet attendu.</param>
+    [Then("l'objet de départ affiché est {string}")]
+    public void ThenFirstStarterIs(string item) => Assert.Equal(item, Displayed.Starters[0].Item.Name);
 
     /// <summary>Vérifie le top 3 du quatrième ou du cinquième objet.</summary>
     /// <param name="position">La position, telle qu'à l'écran.</param>

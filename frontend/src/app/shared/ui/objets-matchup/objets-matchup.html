@@ -17,6 +17,23 @@
     <p class="vide">{{ meilleurs() ? 'Aucune partie des meilleurs joueurs sur ce matchup' : 'Aucun objet connu sur ce matchup' }}</p>
   }
 } @else {
+  @if (departs().length > 0) {
+    <section class="depart" aria-label="Objet de départ">
+      <h3>Objet de départ</h3>
+      <ol>
+        @for (choix of departs(); track choix.item.id) {
+          <li [class.fiable]="choix.isReliable">
+            <app-portrait [nom]="choix.item.name" [source]="choix.item.imageUrl" [taille]="28" />
+            <span class="nom">{{ choix.item.name }}</span>
+            <span class="chiffres num">
+              <ng-container *ngTemplateOutlet="chiffres; context: { $implicit: choix }" />
+            </span>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
   @if (affiches().builds.length > 0) {
     <h3>Trois premiers objets</h3>
     <ol>

@@ -16,8 +16,13 @@ public static class ItemCategories
     /// <returns>Sa place dans un build.</returns>
     public static ItemCategory Of(DataDragonItemResponse item, IReadOnlyDictionary<string, DataDragonItemResponse> all)
     {
+        if (item.Tags.Intersect(_excludedTags).Any())
+        {
+            return ItemCategory.Consumable;
+        }
+
         // Sans composant, c'est un objet de départ, un composant simple ou les bottes de base.
-        if (!item.Gold.Purchasable || item.From.Count == 0 || item.Tags.Intersect(_excludedTags).Any())
+        if (!item.Gold.Purchasable || item.From.Count == 0)
         {
             return ItemCategory.Other;
         }

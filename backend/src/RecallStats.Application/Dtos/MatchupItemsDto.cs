@@ -8,6 +8,7 @@ public class MatchupItemsDto
     private List<ItemPickDto> _fourth;
     private List<ItemPickDto> _fifth;
     private List<ItemPickDto> _boots;
+    private List<ItemPickDto> _starters;
 
     /// <summary>Nombre de parties du matchup dont les objets sont connus.</summary>
     public int Games
@@ -44,6 +45,13 @@ public class MatchupItemsDto
         set { _boots = value; }
     }
 
+    /// <summary>Objets de départ les plus joués : le premier achat de la partie, hors potions et balises.</summary>
+    public List<ItemPickDto> Starters
+    {
+        get { return _starters; }
+        set { _starters = value; }
+    }
+
     /// <summary>Initialise un matchup sans objet connu.</summary>
     public MatchupItemsDto()
     {
@@ -52,5 +60,6 @@ public class MatchupItemsDto
         _fourth = new List<ItemPickDto>();
         _fifth = new List<ItemPickDto>();
         _boots = new List<ItemPickDto>();
+        _starters = new List<ItemPickDto>();
     }
 }
