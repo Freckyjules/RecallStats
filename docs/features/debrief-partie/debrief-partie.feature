@@ -119,7 +119,7 @@ Fonctionnalité: Débrief de partie
 
       Exemples:
         | phase             | kills | morts | écart | note | raison                                              |
-        | Début de lane     | 0     | 0     | 4     | 3    | 22 CS contre 18, aucun kill ni mort face à Teemo    |
+        | Début de lane     | 0     | 0     | 4     | 3    | aucun kill ni mort face à Teemo, 4 CS d'avance      |
         | Avant le niveau 6 | 0     | 1     | 0     | 2    | 1 mort face à Teemo, CS à égalité                   |
         | Après le niveau 6 | 2     | 0     | 14    | 5    | 2 kills sur Teemo, 14 CS d'avance                   |
         | Après le niveau 6 | 0     | 4     | -12   | 0    | 4 morts face à Teemo, 12 CS de retard               |
