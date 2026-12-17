@@ -111,5 +111,24 @@ public class RiotStatsClientTests
         Assert.Equal(new[] { (3118, false), (3118, true), (4645, false) }, events.Select(e => (e.ItemId, e.IsUndo)));
     }
 
+    /// <summary>Le duel garde le niveau et les CS des deux joueurs, et seuls les kills entre eux ; un kill sans aide est un un contre un.</summary>
+    [Fact]
+    public async Task GetLaneDuelAsync_ShouldReadFramesAndKillsBetweenBothPlayers()
+    {
+        RiotStatsClient client = Client(uri => uri.AbsolutePath.EndsWith("/timeline") ? """
+            { "info": { "participants": [ { "participantId": 1, "puuid": "moi" }, { "participantId": 3, "puuid": "e2" }, { "participantId": 4, "puuid": "e1" } ], "frames": [
+              { "timestamp": 0, "participantFrames": { "1": { "level": 1, "minionsKilled": 0, "jungleMinionsKilled": 0 }, "3": { "level": 1, "minionsKilled": 0 } }, "events": [] },
+              { "timestamp": 60012, "participantFrames": { "1": { "level": 2, "minionsKilled": 7, "jungleMinionsKilled": 1 }, "3": { "level": 2, "minionsKilled": 5 } }, "events": [
+                { "type": "CHAMPION_KILL", "timestamp": 75000, "killerId": 1, "victimId": 3 },
+                { "type": "CHAMPION_KILL", "timestamp": 90000, "killerId": 3, "victimId": 1, "assistingParticipantIds": [4] },
+                { "type": "CHAMPION_KILL", "timestamp": 95000, "killerId": 4, "victimId": 1 } ] } ] } }
+            """ : SwappedMatch);
+
+        LaneDuelDto? duel = await client.GetLaneDuelAsync("EUW1_1", "moi", "Zed", "EUW", CancellationToken.None);
+
+        Assert.Equal(new[] { (0, 1, 0, 0), (1, 2, 8, 5) }, duel!.Frames.Select(f => (f.Minute, f.PlayerLevel, f.PlayerCreepScore, f.OpponentCreepScore)));
+        Assert.Equal(new[] { (75, true, true), (90, false, false) }, duel.Kills.Select(k => (k.AtSeconds, k.ByPlayer, k.IsSolo)));
+    }
+
     private static RiotStatsClient Client(Func<Uri, string?> respond) => new RiotStatsClient(new HttpClient(new StubHttpHandler(respond)));
 }
