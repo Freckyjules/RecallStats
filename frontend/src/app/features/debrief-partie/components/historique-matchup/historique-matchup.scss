@@ -1,0 +1,58 @@
+// Charte : une barre de 8 px par critère, accent, accent 2 pour le plaisir de jeu ; moyenne à droite, « -- » sans note.
+h2 {
+  margin: 2px 0 4px;
+  font-size: 17px;
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.barre {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-surface-2);
+
+  span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 4px;
+    background: var(--color-accent);
+  }
+}
+
+.ressenti {
+  .nom {
+    color: var(--color-accent-2);
+  }
+
+  .barre span {
+    background: var(--color-accent-2);
+  }
+}
+
+.valeur {
+  text-align: right;
+  color: var(--color-text-muted);
+}
+
+.note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}

@@ -56,6 +56,21 @@ export interface DebriefCriterion {
   reason: string | null;
 }
 
+/** Moyenne d'un critère sur les débriefs du matchup ; `null` s'il n'a jamais été noté. */
+export interface DebriefAverage {
+  key: CleCritere;
+  label: string;
+  average: number | null;
+}
+
+/** Historique du matchup : débriefs, résultats et moyennes. */
+export interface DebriefHistory {
+  count: number;
+  wins: number;
+  losses: number;
+  averages: DebriefAverage[];
+}
+
 /** Débrief d'une partie (`GET /api/debriefs/{matchId}`). */
 export interface Debrief {
   game: DebriefGame;
@@ -63,6 +78,7 @@ export interface Debrief {
   /** Notes enregistrées ; `null` tant que le débrief ne l'est pas. */
   savedRatings: DebriefRatings | null;
   criteria: DebriefCriterion[];
+  history: DebriefHistory;
   previous: PreviousDebrief[];
 }
 
