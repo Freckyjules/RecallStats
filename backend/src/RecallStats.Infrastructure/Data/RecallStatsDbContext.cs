@@ -21,6 +21,9 @@ public class RecallStatsDbContext : DbContext
     /// <summary>Notes personnelles de matchup.</summary>
     public DbSet<MatchupNote> MatchupNotes => Set<MatchupNote>();
 
+    /// <summary>Débriefs de partie, un par partie et par compte.</summary>
+    public DbSet<GameDebrief> GameDebriefs => Set<GameDebrief>();
+
     /// <summary>Joueurs Diamant I et plus, avec leurs champions de prédilection.</summary>
     public DbSet<TopPlayer> TopPlayers => Set<TopPlayer>();
 
