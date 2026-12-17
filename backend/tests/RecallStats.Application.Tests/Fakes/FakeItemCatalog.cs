@@ -10,7 +10,7 @@ public class FakeItemCatalog : IItemCatalog
     {
         Item(1001, "Bottes", ItemCategory.Other),
         Item(1056, "Anneau de Doran", ItemCategory.Other),
-        Item(2139, "Élixir de sorcellerie", ItemCategory.Other),
+        Item(2139, "Élixir de sorcellerie", ItemCategory.Consumable),
         Item(3802, "Chapitre perdu", ItemCategory.Other),
         Item(3020, "Chaussures de sorcier", ItemCategory.Boots),
         Item(3111, "Sandales de Mercure", ItemCategory.Boots),
