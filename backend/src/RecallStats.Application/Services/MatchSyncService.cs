@@ -84,10 +84,22 @@ public class MatchSyncService : IMatchSyncService
             }
 
             // Les objets demandent un appel de plus par partie : ils passent après les parties elles-mêmes, dans la même limite d'appels.
-            foreach (string id in await _matches.GetIdsWithoutItemsAsync(account.Puuid, ChunkSize - chunk.Count, ct))
+            IReadOnlyList<string> withoutItems = await _matches.GetIdsWithoutItemsAsync(account.Puuid, ChunkSize - chunk.Count, ct);
+            foreach (string id in withoutItems)
             {
                 IReadOnlyList<RiotItemEventDto> events = await _riot.GetItemEventsAsync(id, account.Puuid, account.Region, ct);
                 await _matches.SetPurchasedItemsAsync(account.Puuid, id, ItemPurchases.Kept(events), ct);
+            }
+
+            // L'écart de CS à 15 min demande deux appels par partie : il passe en dernier, avec ce qui reste d'appels.
+            int laneGapBudget = (ChunkSize - chunk.Count - withoutItems.Count) / 2;
+            if (laneGapBudget > 0)
+            {
+                foreach (PlayedMatch match in await _matches.GetWithoutLaneGapAsync(account.Puuid, laneGapBudget, ct))
+                {
+                    LaneDuelDto? duel = await _riot.GetLaneDuelAsync(match.MatchId, account.Puuid, match.OpponentChampionName, account.Region, ct);
+                    await _matches.SetLaneGapAsync(account.Puuid, match.MatchId, duel is null ? null : LaneGaps.At15(duel), ct);
+                }
             }
 
             return new MatchSyncDto

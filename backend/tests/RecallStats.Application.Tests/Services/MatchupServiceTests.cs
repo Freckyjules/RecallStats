@@ -19,34 +19,34 @@ public class MatchupServiceTests
         _service = new MatchupService(new FakeRequestedPlayer(), _matches, new FakeGameDebriefRepository(), new FakeChampionCatalog(), new FakeItemCatalog());
     }
 
-    /// <summary>Le score et l'écart de CS sont des moyennes sur les seules parties qui ont leur détail.</summary>
+    /// <summary>Le score se moyenne sur les parties qui ont leur détail, l'écart de CS sur celles relues à 15 min.</summary>
     [Fact]
-    public async Task DescribeAsync_ShouldAverageScoreAndCreepScoreGap_OnDetailedGamesOnly()
+    public async Task DescribeAsync_ShouldAverageScore_AndCreepScoreGapAtFifteen()
     {
-        Add(true, new MatchDetails { Kills = 8, Deaths = 2, Assists = 6, CreepScore = 210, Opponent = new OpponentDetails { CreepScore = 200 } });
-        Add(false, new MatchDetails { Kills = 4, Deaths = 6, Assists = 2, CreepScore = 180 });
-        Add(true, null);
+        Add(true, new MatchDetails { Kills = 8, Deaths = 2, Assists = 6 }, 10);
+        Add(false, new MatchDetails { Kills = 4, Deaths = 6, Assists = 2 }, null);
+        Add(true, null, 20);
 
         MatchupDto matchup = await _service.DescribeAsync("puuid", "Ahri", "Zed", LaneRole.Mid, CancellationToken.None);
 
         Assert.Equal((3, 2), (matchup.Games, matchup.Wins));
         Assert.Equal((6.0, 4.0, 4.0), (matchup.AverageKills, matchup.AverageDeaths, matchup.AverageAssists));
-        Assert.Equal(10.0, matchup.AverageCreepScoreGap);
+        Assert.Equal(15.0, matchup.AverageCreepScoreGapAt15);
     }
 
     /// <summary>Sans aucun détail, le score et l'écart restent inconnus.</summary>
     [Fact]
     public async Task DescribeAsync_ShouldLeaveAveragesEmpty_WhenNoDetail()
     {
-        Add(true, null);
+        Add(true, null, null);
 
         MatchupDto matchup = await _service.DescribeAsync("puuid", "Ahri", "Zed", LaneRole.Mid, CancellationToken.None);
 
         Assert.Null(matchup.AverageKills);
-        Assert.Null(matchup.AverageCreepScoreGap);
+        Assert.Null(matchup.AverageCreepScoreGapAt15);
     }
 
-    private void Add(bool win, MatchDetails? details)
+    private void Add(bool win, MatchDetails? details, int? gapAt15)
     {
         _matches.Matches.Add(new PlayedMatch
         {
@@ -57,7 +57,8 @@ public class MatchupServiceTests
             ChampionName = "Ahri",
             OpponentChampionName = "Zed",
             GameEndAt = new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero).AddHours(_matches.Matches.Count),
-            Details = details
+            Details = details,
+            CreepScoreGapAt15 = gapAt15
         });
     }
 }

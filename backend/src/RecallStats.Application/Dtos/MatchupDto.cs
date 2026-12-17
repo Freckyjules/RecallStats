@@ -15,7 +15,7 @@ public class MatchupDto
     private double? _averageKills;
     private double? _averageDeaths;
     private double? _averageAssists;
-    private double? _averageCreepScoreGap;
+    private double? _averageCreepScoreGapAt15;
     private DebriefHistoryDto _history;
     private MatchupItemsDto _items;
 
@@ -96,11 +96,11 @@ public class MatchupDto
         set { _averageAssists = value; }
     }
 
-    /// <summary>Écart moyen de CS avec l'adversaire en fin de partie ; <c>null</c> sans ses chiffres.</summary>
-    public double? AverageCreepScoreGap
+    /// <summary>Écart moyen de CS avec l'adversaire à 15 min, sur les parties déjà relues ; <c>null</c> sans aucune.</summary>
+    public double? AverageCreepScoreGapAt15
     {
-        get { return _averageCreepScoreGap; }
-        set { _averageCreepScoreGap = value; }
+        get { return _averageCreepScoreGapAt15; }
+        set { _averageCreepScoreGapAt15 = value; }
     }
 
     /// <summary>Historique des débriefs du matchup : nombre, résultats et moyenne de chaque critère.</summary>
@@ -123,7 +123,7 @@ public class MatchupDto
         _averageKills = null;
         _averageDeaths = null;
         _averageAssists = null;
-        _averageCreepScoreGap = null;
+        _averageCreepScoreGapAt15 = null;
         _history = new DebriefHistoryDto();
         _items = new MatchupItemsDto();
     }

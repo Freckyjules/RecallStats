@@ -156,5 +156,21 @@ public class FakePlayedMatchRepository : IPlayedMatchRepository
         return Task.CompletedTask;
     }
 
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PlayedMatch>> GetWithoutLaneGapAsync(string puuid, int count, CancellationToken ct)
+    {
+        IReadOnlyList<PlayedMatch> result = LaneMatches(puuid).Where(m => !m.IsLaneGapRead).OrderByDescending(m => m.GameEndAt).Take(count).ToList();
+        return Task.FromResult(result);
+    }
+
+    /// <inheritdoc />
+    public Task SetLaneGapAsync(string puuid, string matchId, int? gap, CancellationToken ct)
+    {
+        PlayedMatch match = _matches.Single(m => m.Puuid == puuid && m.MatchId == matchId);
+        match.IsLaneGapRead = true;
+        match.CreepScoreGapAt15 = gap;
+        return Task.CompletedTask;
+    }
+
     private IEnumerable<PlayedMatch> LaneMatches(string puuid) => _matches.Where(m => m.Puuid == puuid && !m.IsRemake && m.Role is not null && m.OpponentChampionName.Length > 0);
 }

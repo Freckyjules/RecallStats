@@ -113,4 +113,18 @@ public interface IPlayedMatchRepository
     /// <param name="itemIds">Les objets achetés, dans l'ordre.</param>
     /// <param name="ct">Jeton d'annulation.</param>
     Task SetPurchasedItemsAsync(string puuid, string matchId, IReadOnlyList<int> itemIds, CancellationToken ct);
+
+    /// <summary>Liste les parties de lane dont l'écart de CS à 15 min n'a pas encore été lu, des plus récentes aux plus anciennes.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="count">Nombre au plus.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    /// <returns>Les parties à lire.</returns>
+    Task<IReadOnlyList<PlayedMatch>> GetWithoutLaneGapAsync(string puuid, int count, CancellationToken ct);
+
+    /// <summary>Garde l'écart de CS à 15 min d'une partie, et note qu'il a été lu.</summary>
+    /// <param name="puuid">Le joueur.</param>
+    /// <param name="matchId">La partie.</param>
+    /// <param name="gap">L'écart, ou <c>null</c> s'il n'a pas pu être calculé.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    Task SetLaneGapAsync(string puuid, string matchId, int? gap, CancellationToken ct);
 }

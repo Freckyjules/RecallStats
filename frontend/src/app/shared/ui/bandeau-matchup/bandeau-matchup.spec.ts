@@ -11,7 +11,7 @@ const MATCHUP: BilanMatchup = {
   averageKills: 6,
   averageDeaths: 3.33,
   averageAssists: 7,
-  averageCreepScoreGap: 5,
+  averageCreepScoreGapAt15: 5,
 };
 
 describe('BandeauMatchup', () => {
@@ -29,7 +29,7 @@ describe('BandeauMatchup', () => {
     const element = await afficher(MATCHUP);
 
     expect(element.querySelector('h1')?.textContent).toBe('Ahri contre Zed');
-    expect(chiffres(element)).toEqual(['3parties', '67%2V·1D', '6,0/3,3/7,0', '+5enfindepartie']);
+    expect(chiffres(element)).toEqual(['3parties', '67%2V·1D', '6,0/3,3/7,0', '+5à15min']);
   });
 
   it.each([
@@ -43,7 +43,7 @@ describe('BandeauMatchup', () => {
   });
 
   it('remplace par « -- » ce qui manque', async () => {
-    const element = await afficher({ ...MATCHUP, games: 0, wins: 0, winRate: 0, averageKills: null, averageCreepScoreGap: null });
+    const element = await afficher({ ...MATCHUP, games: 0, wins: 0, winRate: 0, averageKills: null, averageCreepScoreGapAt15: null });
 
     expect(chiffres(element)).toEqual(['0partie', '--', '--', '--']);
   });
