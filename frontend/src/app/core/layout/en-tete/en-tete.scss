@@ -21,18 +21,11 @@ button,
   -webkit-app-region: no-drag;
 }
 
-// Seul dégradé autorisé par la charte : celui du logo.
+// Logo de la colonne de recall, sans fond : public/logo.svg.
 .logo {
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-bg);
-  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
+  width: 30px;
+  height: 30px;
 }
 
 .nom {
