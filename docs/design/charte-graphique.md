@@ -31,7 +31,7 @@ Règles :
 
 - Le texte sur un bouton ou un filtre actif (fond accent) utilise la couleur de **fond** (`--color-bg`).
 - Pas d'autre couleur sans passer par cette charte (et la mettre à jour).
-- Le logo associe l'accent et l'accent 2 en dégradé ; c'est le seul dégradé autorisé.
+- Le logo est une colonne de lumière qui monte d'un tourbillon couché au sol, dans l'esprit du retour à la base, dessiné pour l'application (`frontend/public/logo.svg`). Il a ses propres bleus, des dégradés et un liseré bleu nuit qui garde sa forme sur fond clair ; il est sans fond. C'est le seul élément en dégradé. Icônes tirées du SVG : `desktop/build/icon.ico` (application et installeur, de 16 à 256 px) et `frontend/public/favicon.ico` (onglet).
 
 ## Typographie
 
