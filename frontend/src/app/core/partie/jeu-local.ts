@@ -42,9 +42,23 @@ export interface WindowSettings {
   mode: WindowMode;
 }
 
+/** Rang daté lu sur LeagueOfGraphs par l'application PC. */
+export interface ImportedRank {
+  queue: 'SoloDuo' | 'Flex';
+  tier: string;
+  division: string;
+  leaguePoints: number;
+  recordedAt: string;
+}
+
+/** Lecture de l'historique : réussie, abandonnée (fenêtre fermée) ou profil introuvable. */
+export type RankImportReading = { status: 'read'; points: ImportedRank[] } | { status: 'cancelled' } | { status: 'not-found' };
+
 /** Pont ajouté à la page par l'application PC (`desktop/src/preload.ts`) ; absent dans un navigateur. */
 export interface PontPc {
   readGame(): Promise<ObservedGame | null>;
+  /** Ouvre la page du profil et lit son historique ; `null` si le joueur est mal formé. */
+  readRankHistory(player: { riotId: string; region: string }): Promise<RankImportReading | null>;
   /** Cherche une mise à jour tout de suite. */
   checkUpdate(): Promise<UpdateCheck>;
   /** Attend la fin du téléchargement en cours. */

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { PcScreen, WindowMode, WindowSettings } from '../../../../core/partie/jeu-local';
 import { Filtres, OptionFiltre } from '../../../../shared/ui/filtres/filtres';
+import { ImportRang } from '../../components/import-rang/import-rang';
 
 /** Écran du plan, placé en pourcentage comme sur le bureau Windows. */
 interface EcranPlace {
@@ -12,10 +13,10 @@ interface EcranPlace {
   hauteur: number;
 }
 
-/** Paramètres de l'application PC : l'écran et l'affichage de sa fenêtre. */
+/** Paramètres de l'application PC : sa fenêtre et l'import de l'historique de rang. */
 @Component({
   selector: 'app-parametres-page',
-  imports: [Filtres],
+  imports: [Filtres, ImportRang],
   templateUrl: './parametres-page.html',
   styleUrl: './parametres-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
