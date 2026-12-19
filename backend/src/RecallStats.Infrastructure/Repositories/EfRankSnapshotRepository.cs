@@ -27,8 +27,14 @@ public class EfRankSnapshotRepository : IRankSnapshotRepository
     }
 
     /// <inheritdoc />
-    public async Task AddRangeAsync(IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct)
+    public async Task ReplaceImportedAsync(string puuid, RankedQueue queue, IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct)
     {
+        List<RankSnapshot> previous = await _context.RankSnapshots
+            .Where(s => s.Puuid == puuid && s.Queue == queue && s.IsImported)
+            .ToListAsync(ct);
+
+        // Un seul enregistrement : l'ancien import ne disparaît que si le nouveau est écrit.
+        _context.RankSnapshots.RemoveRange(previous);
         _context.RankSnapshots.AddRange(snapshots);
         await _context.SaveChangesAsync(ct);
         _context.ChangeTracker.Clear();

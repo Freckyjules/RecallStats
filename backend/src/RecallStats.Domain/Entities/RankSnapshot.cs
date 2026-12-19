@@ -15,6 +15,7 @@ public class RankSnapshot
     private string? _matchId;
     private bool? _win;
     private string? _championName;
+    private bool _isImported;
 
     /// <summary>Identifiant technique attribué par la base.</summary>
     public int Id
@@ -86,6 +87,13 @@ public class RankSnapshot
         set { _championName = value; }
     }
 
+    /// <summary>Relevé repris d'un historique extérieur, qu'un nouvel import remplace.</summary>
+    public bool IsImported
+    {
+        get { return _isImported; }
+        set { _isImported = value; }
+    }
+
     /// <summary>Initialise un relevé vide.</summary>
     public RankSnapshot()
     {
@@ -99,5 +107,6 @@ public class RankSnapshot
         _matchId = null;
         _win = null;
         _championName = null;
+        _isImported = false;
     }
 }

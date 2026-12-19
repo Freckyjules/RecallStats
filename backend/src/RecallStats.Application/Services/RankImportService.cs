@@ -55,20 +55,26 @@ public class RankImportService : IRankImportService
         await _refreshLock.Semaphore.WaitAsync(ct);
         try
         {
-            List<RankSnapshot> added = new List<RankSnapshot>();
+            int added = 0;
             DateTimeOffset now = _timeProvider.GetUtcNow();
             foreach (IGrouping<RankedQueue, ImportedRankDto> queue in request.Points.GroupBy(p => p.Queue))
             {
-                DateTimeOffset end = await _snapshots.GetFirstRecordedAtAsync(account.Puuid, queue.Key, ct) ?? now;
-                added.AddRange(queue
+                IReadOnlyList<RankSnapshot> known = await _snapshots.GetAsync(account.Puuid, queue.Key, null, null, ct);
+                DateTimeOffset end = known.FirstOrDefault(s => !s.IsImported)?.RecordedAt ?? now;
+                List<RankSnapshot> imported = RankImportCleaning.Clean(queue.ToList())
                     .Where(p => p.RecordedAt < end)
-                    .DistinctBy(p => p.RecordedAt)
-                    .OrderBy(p => p.RecordedAt)
-                    .Select(p => ToSnapshot(account.Puuid, p)));
+                    .Select(p => ToSnapshot(account.Puuid, p))
+                    .ToList();
+
+                // Une lecture sans rien d'antérieur à l'application ne doit pas effacer un import précédent.
+                if (imported.Count > 0)
+                {
+                    await _snapshots.ReplaceImportedAsync(account.Puuid, queue.Key, imported, ct);
+                    added += imported.Count;
+                }
             }
 
-            await _snapshots.AddRangeAsync(added, ct);
-            return new RankImportResultDto { Added = added.Count, Ignored = request.Points.Count - added.Count };
+            return new RankImportResultDto { Added = added, Ignored = request.Points.Count - added };
         }
         finally
         {
@@ -85,7 +91,8 @@ public class RankImportService : IRankImportService
             Tier = point.Tier,
             Division = point.Division,
             LeaguePoints = point.LeaguePoints,
-            RecordedAt = point.RecordedAt.ToUniversalTime()
+            RecordedAt = point.RecordedAt.ToUniversalTime(),
+            IsImported = true
         };
     }
 }
