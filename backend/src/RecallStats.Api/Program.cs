@@ -76,6 +76,7 @@ builder.Services.AddScoped<ITrackedAccountService, TrackedAccountService>();
 builder.Services.AddScoped<IAccountProfileService, AccountProfileService>();
 builder.Services.AddScoped<IPlayerStatsService, PlayerStatsService>();
 builder.Services.AddScoped<IRankHistoryService, RankHistoryService>();
+builder.Services.AddScoped<IRankImportService, RankImportService>();
 builder.Services.AddScoped<IRankSurveyService, RankSurveyService>();
 builder.Services.AddScoped<IMatchSyncService, MatchSyncService>();
 builder.Services.AddScoped<IRoleStatsService, RoleStatsService>();

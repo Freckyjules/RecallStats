@@ -14,12 +14,15 @@ namespace RecallStats.Api.Controllers;
 public class RankHistoryController : ControllerBase
 {
     private readonly IRankHistoryService _rankHistoryService;
+    private readonly IRankImportService _rankImportService;
 
     /// <summary>Initialise le contrôleur avec le service de l'évolution du rang.</summary>
     /// <param name="rankHistoryService">Le service applicatif de l'évolution du rang.</param>
-    public RankHistoryController(IRankHistoryService rankHistoryService)
+    /// <param name="rankImportService">Le service applicatif de l'import d'un historique.</param>
+    public RankHistoryController(IRankHistoryService rankHistoryService, IRankImportService rankImportService)
     {
         _rankHistoryService = rankHistoryService;
+        _rankImportService = rankImportService;
     }
 
     /// <summary>Renvoie la courbe d'évolution du rang, construite à partir des relevés de l'application.</summary>
@@ -40,6 +43,31 @@ public class RankHistoryController : ControllerBase
         }
 
         Result<RankHistoryDto> result = await _rankHistoryService.GetAsync(query, ct);
+        if (result.IsFailure)
+        {
+            return this.ToProblem(result.Error);
+        }
+
+        return Ok(result.Value);
+    }
+
+    /// <summary>Ajoute à l'historique les rangs antérieurs au premier relevé de l'application.</summary>
+    /// <param name="request">Les rangs lus par l'application PC.</param>
+    /// <param name="ct">Jeton d'annulation de la requête.</param>
+    /// <returns><c>200</c> avec le bilan, <c>400</c> si un rang est inconnu, <c>404</c> si aucun compte n'est suivi.</returns>
+    [HttpPost("import")]
+    [EndpointSummary("Import d'un historique de rang")]
+    [ProducesResponseType<RankImportResultDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<RankImportResultDto>> ImportAsync([FromBody] RankImportRequestDto request, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        Result<RankImportResultDto> result = await _rankImportService.ImportAsync(request, ct);
         if (result.IsFailure)
         {
             return this.ToProblem(result.Error);
