@@ -3,6 +3,8 @@ import { autoUpdater } from 'electron-updater';
 import { join } from 'node:path';
 import { createAppContent } from './app-content';
 import { readGame } from './live-client';
+import { isImportPlayer } from './rank-import';
+import { readRankHistory } from './rank-import-window';
 import { UpdateManager } from './update-manager';
 import { Screen, WINDOW_SIZE, WindowChoice, WindowSettings, WindowSettingsView } from './window-settings';
 
@@ -137,6 +139,7 @@ if (!app.requestSingleInstanceLock()) {
       updates.start();
     }
     handle('read-game', () => readGame());
+    handle('read-rank-history', (player) => (isImportPlayer(player) ? readRankHistory(player, mainWindow) : null));
     handle('check-update', () => updates.check());
     handle('finish-update-download', () => updates.finishDownload());
     handle('ready-update', () => updates.readyVersion());
