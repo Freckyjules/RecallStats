@@ -6,14 +6,14 @@ public class RankImportResultDto
     private int _added;
     private int _ignored;
 
-    /// <summary>Relevés ajoutés à l'historique.</summary>
+    /// <summary>Relevés importés, à la place de ceux d'un import précédent.</summary>
     public int Added
     {
         get { return _added; }
         set { _added = value; }
     }
 
-    /// <summary>Relevés laissés de côté : déjà connus, postérieurs au début de l'historique ou dans le futur.</summary>
+    /// <summary>Relevés laissés de côté : doublons, aberrants, postérieurs au début des relevés de l'application ou dans le futur.</summary>
     public int Ignored
     {
         get { return _ignored; }
