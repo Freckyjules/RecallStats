@@ -34,7 +34,7 @@ Fonctionnalité: Import de l'historique de rang
       Et le dernier point correspond à "Or II 45 LP"
 
     @US-1.11
-    Scénario: Importer deux fois sans doubler la courbe
+    Scénario: Un nouvel import remplace le précédent
       Étant donné que j'ai importé l'historique suivant :
         | file     | date       | rang     | lp |
         | Solo/Duo | 01/11/2026 | Argent I | 80 |
@@ -43,7 +43,7 @@ Fonctionnalité: Import de l'historique de rang
         | file     | date       | rang     | lp |
         | Solo/Duo | 01/11/2026 | Argent I | 80 |
         | Solo/Duo | 05/11/2026 | Or IV    | 12 |
-      Alors l'import annonce 0 relevé ajouté et 2 ignorés
+      Alors l'import annonce 2 relevés ajoutés et 0 ignoré
       Et la courbe affiche 2 points
 
   Règle: Chaque file a son propre historique
@@ -57,3 +57,19 @@ Fonctionnalité: Import de l'historique de rang
       Et que je choisis la file "Flex" pour l'évolution
       Alors la courbe affiche 1 point
       Et le dernier point correspond à "Fer II 96 LP"
+
+  Règle: Les relevés aberrants du site ne sont pas repris
+
+    @US-1.11
+    Scénario: Écarter les allers-retours impossibles
+      Quand j'importe l'historique suivant :
+        | file     | date       | rang      | lp |
+        | Solo/Duo | 01/11/2026 | Bronze I  | 5  |
+        | Solo/Duo | 02/11/2026 | Fer I     | 76 |
+        | Solo/Duo | 03/11/2026 | Bronze I  | 5  |
+        | Solo/Duo | 04/11/2026 | Fer I     | 76 |
+        | Solo/Duo | 05/11/2026 | Bronze I  | 5  |
+        | Solo/Duo | 06/11/2026 | Argent IV | 10 |
+      Alors l'import annonce 2 relevés ajoutés et 4 ignorés
+      Et la courbe affiche 2 points
+      Et le dernier point correspond à "Argent IV 10 LP"
