@@ -1,0 +1,25 @@
+<section class="carte" aria-label="Historique de rang">
+  <h2>Historique de rang</h2>
+
+  @if (!disponible) {
+    <p class="texte-aide">L'historique s'importe depuis l'application PC.</p>
+  } @else if (joueur(); as j) {
+    <p class="texte-aide">
+      Ajoute à ta courbe les rangs que LeagueOfGraphs connaît d'avant RecallStats, pour {{ j.riotId }}. Une fenêtre s'ouvre sur ton profil et se ferme
+      toute seule. Si le site demande une vérification, fais-la dans cette fenêtre.
+    </p>
+
+    <button type="button" class="bouton-secondaire" [disabled]="enCours()" (click)="importer()">
+      {{ enCours() ? 'Import en cours…' : 'Importer mon historique' }}
+    </button>
+  } @else {
+    <p class="texte-aide">Choisis d'abord un compte à suivre.</p>
+  }
+
+  @if (message()) {
+    <p class="texte-aide" role="status">{{ message() }}</p>
+  }
+  @if (erreur()) {
+    <p class="message-erreur" role="alert">{{ erreur() }}</p>
+  }
+</section>

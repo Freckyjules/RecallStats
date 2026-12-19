@@ -27,6 +27,14 @@ public class EfRankSnapshotRepository : IRankSnapshotRepository
     }
 
     /// <inheritdoc />
+    public async Task AddRangeAsync(IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct)
+    {
+        _context.RankSnapshots.AddRange(snapshots);
+        await _context.SaveChangesAsync(ct);
+        _context.ChangeTracker.Clear();
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<RankSnapshot>> GetAsync(string puuid, RankedQueue queue, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct)
     {
         IQueryable<RankSnapshot> query = _context.RankSnapshots.AsNoTracking().Where(s => s.Puuid == puuid && s.Queue == queue);

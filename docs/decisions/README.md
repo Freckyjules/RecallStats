@@ -65,3 +65,4 @@ Ce que ça implique, en bien comme en moins bien.
 | [0017](0017-parties-des-meilleurs-joueurs-cherchees-sans-limite.md) | Parties des meilleurs joueurs cherchées sans limite, à partir de Diamant I | Acceptée |
 | [0018](0018-parties-des-joueurs-master-lues-une-seule-fois.md) | Toutes les parties des joueurs Master et plus, lues une seule fois | Acceptée, part des appels remplacée par [0019](0019-lecture-master-a-parts-egales.md) |
 | [0019](0019-lecture-master-a-parts-egales.md) | Lecture « Master + » à parts égales avec la recherche des spécialistes | Acceptée |
+| [0020](0020-import-de-l-historique-depuis-leagueofgraphs.md) | Import de l'historique de rang depuis LeagueOfGraphs | Acceptée |
