@@ -29,6 +29,13 @@ public class FakeRankSnapshotRepository : IRankSnapshotRepository
     }
 
     /// <inheritdoc />
+    public Task AddRangeAsync(IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct)
+    {
+        _snapshots.AddRange(snapshots);
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
     public Task<IReadOnlyList<RankSnapshot>> GetAsync(string puuid, RankedQueue queue, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct)
     {
         IReadOnlyList<RankSnapshot> result = _snapshots

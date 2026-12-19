@@ -11,6 +11,11 @@ public interface IRankSnapshotRepository
     /// <param name="ct">Jeton d'annulation.</param>
     Task AddAsync(RankSnapshot snapshot, CancellationToken ct);
 
+    /// <summary>Enregistre plusieurs relevés d'un coup.</summary>
+    /// <param name="snapshots">Les relevés.</param>
+    /// <param name="ct">Jeton d'annulation.</param>
+    Task AddRangeAsync(IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct);
+
     /// <summary>Lit les relevés d'une file, du plus ancien au plus récent.</summary>
     /// <param name="puuid">Identifiant Riot du joueur.</param>
     /// <param name="queue">La file.</param>
