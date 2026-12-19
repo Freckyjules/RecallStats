@@ -38,7 +38,7 @@ describe('ImportRang', () => {
 
     expect(lire).toHaveBeenCalledWith({ riotId: 'Zephyr#EUW', region: 'EUW' });
     expect(requete.request.body).toEqual({ points: [RANG] });
-    expect(element.textContent).toContain('Relevés ajoutés : 1');
+    expect(element.textContent).toContain('Relevés importés : 1');
   });
 
   it('n’envoie rien quand la fenêtre est fermée', async () => {
