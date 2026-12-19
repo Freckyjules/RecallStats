@@ -33,7 +33,7 @@ export class ImportRang {
       const lecture = await this.pont.readRankHistory(joueur);
       if (lecture?.status === 'read') {
         const { added, ignored } = await firstValueFrom(this.api.importer(lecture.points));
-        this.message.set(`Relevés ajoutés : ${added}. Déjà couverts par ton historique : ${ignored}.`);
+        this.message.set(`Relevés importés : ${added}. Écartés (doublons ou déjà suivis) : ${ignored}.`);
       } else if (lecture?.status === 'cancelled') {
         this.message.set('Import annulé.');
       } else {

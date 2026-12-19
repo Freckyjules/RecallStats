@@ -59,6 +59,31 @@ public class RankImportServiceTests
         Assert.Equal(2, result.Value.Ignored);
     }
 
+    /// <summary>Un nouvel import remplace le précédent sans toucher aux relevés de l'application.</summary>
+    [Fact]
+    public async Task ImportAsync_ShouldReplaceOnlyImportedSnapshots_WhenImportedAgain()
+    {
+        _snapshots.Snapshots.Add(new RankSnapshot { Puuid = "puuid", Tier = "GOLD", Division = "I", RecordedAt = Now });
+        await _service.ImportAsync(Request(Point(10, "GOLD"), Point(9, "GOLD")), CancellationToken.None);
+
+        await _service.ImportAsync(Request(Point(8, "SILVER")), CancellationToken.None);
+
+        Assert.Equal(new[] { "GOLD", "SILVER" }, _snapshots.Snapshots.Select(s => s.Tier).Order());
+    }
+
+    /// <summary>De deux points collés, seul le second est le rang atteint.</summary>
+    [Fact]
+    public async Task ImportAsync_ShouldKeepTheSecondPoint_WhenTwoShareTheSameMoment()
+    {
+        ImportedRankDto before = Point(1, "SILVER");
+        ImportedRankDto after = Point(1, "GOLD");
+        after.RecordedAt = before.RecordedAt.AddMilliseconds(1);
+
+        await _service.ImportAsync(Request(before, after), CancellationToken.None);
+
+        Assert.Equal("GOLD", Assert.Single(_snapshots.Snapshots).Tier);
+    }
+
     private static RankImportRequestDto Request(params ImportedRankDto[] points) => new RankImportRequestDto { Points = points.ToList() };
 
     private static ImportedRankDto Point(int daysAgo, string tier) =>

@@ -193,6 +193,9 @@ namespace RecallStats.Infrastructure.Data.Migrations
                         .HasMaxLength(4)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsImported")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("LeaguePoints")
                         .HasColumnType("INTEGER");
 

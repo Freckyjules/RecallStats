@@ -29,8 +29,9 @@ public class FakeRankSnapshotRepository : IRankSnapshotRepository
     }
 
     /// <inheritdoc />
-    public Task AddRangeAsync(IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct)
+    public Task ReplaceImportedAsync(string puuid, RankedQueue queue, IReadOnlyList<RankSnapshot> snapshots, CancellationToken ct)
     {
+        _snapshots.RemoveAll(s => s.Puuid == puuid && s.Queue == queue && s.IsImported);
         _snapshots.AddRange(snapshots);
         return Task.CompletedTask;
     }
